@@ -22,13 +22,7 @@ A simple web platform for Kenyan small-scale farmers: Real-time crop prices, wea
 ## Demo
 Live: https://codegeekbrian.github.io/soko-na-hali-ya-hewa/
 
-## Project Report Integration
-This aligns with Kirinyaga University Computing & IT guidelines:
-- **Chapter 4**: UI in index.html; DFD in docs/.
-- **Chapter 5**: Test on Chrome/Firefox; Screenshots in docs/.
 
-## Contributing
-Fork & PR. Update for more crops/markets.
 
 ## License
 
