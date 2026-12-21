@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ground: #0d1b14;
+  --color-card: #14281e;
+  --color-ink: #f3ebdd;
+  --color-soft: #9db0a3;
+  --color-gold: #f2b44b;
+  --color-up: #7fd6a0;
+  --color-down: #e8825a;
+  --color-line: rgb(243 235 221 / 0.1);
+  --color-warn: #3a2f12;
+  --font-head: Fraunces, Georgia, "Times New Roman", serif;
+  --font-sans: Inter, system-ui, sans-serif;
+}
+
+@layer components {
+  .glass {
+    background: rgb(24 46 35 / 0.52);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgb(243 235 221 / 0.16);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  }
+  .tab-glow { background: radial-gradient(closest-side, rgb(242 180 75 / 0.3), transparent); }
+  .glow { filter: drop-shadow(0 0 7px rgb(242 180 75 / 0.6)); }
+
+  .bars-3d { perspective: 520px; perspective-origin: 50% -20%; }
+  .bars-3d > div { transform-style: preserve-3d; }
+  .bar-3d { position: relative; width: 22px; transform-style: preserve-3d; box-shadow: 0 10px 18px rgb(0 0 0 / 0.35); }
+  .bar-3d > i { position: absolute; left: 100%; top: 0; width: 22px; height: 100%; transform-origin: left; transform: rotateY(90deg); background: linear-gradient(180deg, #c8892c, #7d4c12); }
+  .bar-3d::before {
+    content: ""; position: absolute; inset: 0; border-radius: 3px;
+    background: linear-gradient(180deg, #f7c766, #d08a25);
+  }
+  .bar-3d::after {
+    content: ""; position: absolute; left: 0; top: 0; width: 22px; height: 22px;
+    transform-origin: top; transform: rotateX(-90deg); background: #fbdd93;
+  }
+
+  .orb {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff1c9 0, #f8c75d 35%, #d8892a 70%, #8c4f12 100%);
+    box-shadow: 0 0 22px rgb(242 180 75 / 0.55), inset -6px -8px 12px rgb(80 40 0 / 0.35);
+  }
+}
+
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .orb { animation: bob 4s ease-in-out infinite; }
+  .rise { animation: rise 0.6s ease both; }
+}
+
+@media (min-width: 64rem) {
+  #view { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #view > :is(h2, p, nav, div:has(> button)), #view > nav + section, #view > section:has(+ p) { grid-column: 1 / -1; }
+  #view > div:has(> article) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+}
+
+#view > * { min-width: 0; }
+#view > .wide { grid-column: 1 / -1; }
+.wide > * { min-width: 0; }
+.scroll-row { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: .5rem; }
+.scroll-row > * { flex: 0 0 auto; scroll-snap-align: start; }
+.bars-3d { touch-action: pan-y; cursor: grab; user-select: none; }
+.bar-3d.dim::before, .bar-3d.dim::after, .bar-3d.dim > i { filter: saturate(.35) brightness(.7); }
+.bars-3d button { transform-style: preserve-3d; }
+.bars-3d .bar-3d { transform: rotateX(var(--rx, -16deg)) rotateY(var(--ry, -32deg)); }
+.scrub { touch-action: pan-y; cursor: crosshair; }
+.scrub-line { position: absolute; top: 0; bottom: 0; left: var(--x, 95%); border-left: 1px dashed var(--color-soft); pointer-events: none; }
+.scrub-out { display: block; }

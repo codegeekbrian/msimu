@@ -1,0 +1,16 @@
+export const DATA_URLS = {
+  forecasts: './sample-data/forecasts.sample.json',
+  history: './sample-data/history.sample.json',
+  weather: './sample-data/weather.sample.json',
+  news: './sample-data/news.sample.json',
+};
+export const MAX_AGE_DAYS = 10;
+export const DEFAULT_LANG = 'sw';
+export const HISTORY_RANGES = [3, 6, 12];
+export const DEFAULT_ACRES = { maize: 4, beans: 3, potatoes: 3 };
+export const EXTRA_CROPS = ['frenchbeans', 'snowpeas', 'onions', 'garlic', 'chia', 'avocado'];
+export const HOME_WIDGETS = ['crops', 'weather', 'ideas'];
+export const DEFAULT_WIDGETS = ['crops', 'weather'];
+export const DEFAULT_MINE = ['maize', 'beans'];
+export const LIVE_WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=0.05&longitude=37.65&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Africa%2FNairobi&forecast_days=5';
+export const MAX_ACRES = 50;

@@ -1,0 +1,12 @@
+{
+  "name": "soko-frontend",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i styles/input.css -o dist/styles.css --minify",
+    "watch": "tailwindcss -i styles/input.css -o dist/styles.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
