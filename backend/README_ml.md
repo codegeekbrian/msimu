@@ -1,7 +1,15 @@
-# Msimu backend — crop suitability baseline
+# My crop suitability experiment
 
-This folder contains an experimental crop-suitability training notebook: `01_crop_suitability_baseline.ipynb`.
+I am using `01_crop_suitability_baseline.ipynb` to compare a few machine-learning baselines for crop suitability as part of Msimu.
 
-The notebook expects `Crop_recommendation.csv` (columns: N, P, K, temperature, humidity, ph, rainfall, label), performs schema checks, trains an Extra Trees classifier, evaluates it with stratified cross-validation and a holdout set, and exports a model plus metadata to `artifacts/`.
+## Running the notebook
 
-**Important:** this widely used benchmark dataset is not validated for Meru County or Kenya. Treat results as a technical baseline only, not as agronomic advice. Production use requires verified Kenyan soil, weather and crop-outcome data, location/season-aware validation, documented data provenance, and agronomist review. Do not fabricate missing observations.
+I need Python with `pandas`, `numpy`, `scikit-learn`, `matplotlib` and `joblib`. I also need to provide a `Crop_recommendation.csv` file with these columns: `N`, `P`, `K`, `temperature`, `humidity`, `ph`, `rainfall` and `label`. The notebook checks the file and required columns before training.
+
+The notebook compares Random Forest, Extra Trees and HistGradientBoosting using stratified cross-validation, then evaluates the selected model on a holdout split. It saves the model and run metadata in an `artifacts/` directory.
+
+## Current limitations
+
+This is an early experiment, not a finished Msimu recommendation service. The benchmark data has not been verified as representative of Meru County or Kenya. Its random split does not show whether a model will work in another location or season. Values outside the observed training-data ranges are flagged, but those ranges are not agronomic suitability thresholds.
+
+Before I use this for farmer-facing recommendations, I need to verify the dataset's source and units, find locally relevant soil, weather and crop-outcome records, test on independent locations and seasons, and get agronomic input. I will not treat benchmark scores as proof of field performance or fill data gaps with invented observations.
