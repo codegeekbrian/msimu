@@ -67,3 +67,8 @@ Notebook 03 now retrieves selected public Hugging Face datasets and searches the
 Hugging Face search results are saved as discovery candidates and are not bulk-downloaded. The notebook skips gated/private repositories and applies a per-repository size limit. The optional public-file connector can retrieve a verified stable URL from another provider when registered in `PUBLIC_URL_DATASETS`; it does not bypass access controls.
 
 New reports include `huggingface_download_log.csv`, `huggingface_discovery_candidates.csv` and `public_url_download_log.csv`. The existing Kaggle workflow and reports remain in place.
+
+
+## Freshness and bandwidth policy
+
+I do not download large datasets by default. Hugging Face imports are restricted to 50 MB per file, 100 MB per repository and 250 MB total per notebook run. Repositories with unknown file sizes are skipped. The importer records the Hub repository last-modified date and flags records whose repository metadata is older than two years or unknown. This is not a guarantee that the actual observations are up to date: I must inspect the dataset's date column and coverage period. I prefer small, relevant Kenya datasets over large global datasets. Kaggle's large optional weather download remains disabled unless explicitly enabled.
