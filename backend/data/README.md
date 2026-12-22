@@ -72,3 +72,8 @@ New reports include `huggingface_download_log.csv`, `huggingface_discovery_candi
 ## Freshness and bandwidth policy
 
 I do not download large datasets by default. Hugging Face imports are restricted to 50 MB per file, 100 MB per repository and 250 MB total per notebook run. Repositories with unknown file sizes are skipped. The importer records the Hub repository last-modified date and flags records whose repository metadata is older than two years or unknown. This is not a guarantee that the actual observations are up to date: I must inspect the dataset's date column and coverage period. I prefer small, relevant Kenya datasets over large global datasets. Kaggle's large optional weather download remains disabled unless explicitly enabled.
+
+
+### Additional Kenya price-index dataset (not raw observed prices)
+
+- [Kenya real-time prices](https://huggingface.co/datasets/electricsheepafrica/africa-kenya-real-time-prices) — a compact Kenya market-price index dataset with monthly time coverage shown through 2026-03-01 in the current Hub preview. It includes confidence/trust indicators and a `spatially_interpolated` field. Treat this as a derived/indexed signal, not as a replacement for the WFP market-price observations or live current prices. The notebook includes it in the curated metadata-first import list, subject to the file-size and total download caps.
