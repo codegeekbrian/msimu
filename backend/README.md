@@ -23,7 +23,7 @@ I use **only the `develop` branch** for this work.
 5. Open the saved notebook version and use its **Output** area to inspect or download files written under `/kaggle/working/`.
 6. Push the executed notebook back to `develop` so I can inspect the actual outputs.
 
-The notebook displays its summary tables and clickable report links directly in the editor. It also writes ordinary CSV/JSON reports directly under `/kaggle/working/`; these become outputs of the saved notebook version, not a separate Kaggle Dataset automatically. I keep large raw datasets outside GitHub.
+The notebook combines all readable tabular sources into **one file: `msimu_kenya_unified_dataset.csv`**, saved directly under `/kaggle/working/`. The file uses shared columns for date, county, location, crop, commodity, weather/soil/production/price/demand values and units. It also keeps source identity and original source fields (prefixed `source__`) so differing schemas are not discarded. Fields that a source does not provide remain blank. The CSV contains all rows from readable CSV inputs (processed in chunks); non-CSV tabular files are read and appended. Raster/vector files are inventoried separately and are not yet converted into observations. I keep large raw datasets outside GitHub.
 
 ## Kenya data preparation
 
@@ -37,7 +37,7 @@ The initial geographical focus is Meru County, with a data structure that can la
 
 These starter datasets are not all Kenya-specific or farm-level. I use them to develop the pipeline, not to claim validated Kenyan prediction performance. County and national production totals are not farm-level yield labels. A price index is not the same as an observed market transaction price, and drought bulletins are not direct crop-yield measurements.
 
-Before joining sources, I check geography, dates, crop naming, units, spatial and temporal resolution, provenance, licence and missingness. I do not merge datasets in the inventory stage.
+Before modelling, I check geography, dates, crop naming, units, spatial and temporal resolution, provenance, licence and missingness in the unified file. A shared CSV schema makes records easier to inspect and filter; it does not mean that different measurements are interchangeable or that every row is suitable for every model.
 
 ## Environment
 
