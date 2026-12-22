@@ -46,3 +46,8 @@ The notebooks use Python and common data-science libraries, including pandas, Nu
 ## Current boundary
 
 The existing crop benchmark and the initial Kaggle starter datasets do not establish real-world performance in Kenya. The first goal is to prove that the data pipeline runs end to end, then separate exploratory experiments from any Kenya-specific evaluation. I will not present non-Kenyan data as Kenyan ground truth.
+
+
+### Download budgets and freshness checks
+
+The Hugging Face importer is metadata-first and uses conservative download limits: 50 MB per file, 100 MB per repository and 250 MB total per notebook run. Repositories with unknown file sizes are skipped rather than downloaded blindly. The notebook records the Hub repository's last-modified date and flags stale/unknown repository updates. This is a repository freshness signal only; it does not prove that the underlying observations are recent. Review the data's own date coverage before modelling. Public Kaggle downloads are also limited by the configured per-source settings; large optional datasets remain disabled by default.
