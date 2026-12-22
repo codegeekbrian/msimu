@@ -10,7 +10,7 @@ I use this folder for data preparation, experiments and model evaluation for Msi
 | `02_crop_suitability_validation.ipynb` | Train candidate models, select using validation data, and evaluate once on a held-out test set | Evaluation workflow |
 | `03_kenya_data_inventory.ipynb` | Discover, import and audit datasets from Kaggle, Hugging Face and registered public-file sources | Inventory stage |
 
-Notebook 03 now searches and collects only datasets needed for the farmer decision system. Its seven permitted data families are weather, soil, location, crop history, agricultural production, market prices and market demand. Meru County is the first geographic priority. Kaggle, Hugging Face and other public portals are searched only for those topics; unrelated generic or synthetic agriculture datasets are excluded. Discovery candidates are not automatically treated as training data.
+Notebook 03 now searches and collects only datasets needed for the farmer decision system. Its seven permitted data families are weather, soil, location, crop history, agricultural production, market prices and market demand. Meru County is the first geographic priority. Kaggle, Hugging Face, GitHub, Kenya government portals, research repositories and public geospatial registries are searched only for those topics; unrelated generic or synthetic agriculture datasets are excluded. Relevant leads now include KAMIS, the Kenya Agricultural Observatory, ICPAC soil layers, HarvestStat Africa, CHIRPS rainfall, AFA county statistics and selected Kenya crop census repositories. Discovery candidates are not automatically treated as training data.
 
 ## Kaggle and GitHub workflow
 
