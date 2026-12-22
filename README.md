@@ -19,7 +19,7 @@ Suitability and profitability are different questions. A crop may be agronomical
 |---|---|
 | `backend/01_crop_suitability_baseline.ipynb` | Initial crop-classification benchmark |
 | `backend/02_crop_suitability_validation.ipynb` | Train/validation/test evaluation workflow |
-| `backend/03_kenya_data_inventory.ipynb` | Inventory and structural audit of attached Kenya datasets |
+| `backend/03_kenya_data_inventory.ipynb` | Multi-source discovery, import and structural audit of Kenya/East Africa datasets |
 | `backend/data/` | Data staging guidance and source organisation |
 | `backend/README_ml.md` | Notes on the initial crop-suitability experiment |
 | `docs/data-contract.md` | Current frontend data contract |
@@ -30,7 +30,7 @@ Suitability and profitability are different questions. A crop may be agronomical
 - I have completed an initial benchmark using the public `Crop_recommendation.csv` dataset.
 - I have added a separate validation workflow with training, validation and held-out test partitions.
 - I am now preparing a multi-source Kenya data foundation, initially focused on Meru County.
-- The Kenya data inventory notebook profiles files attached in Kaggle. It does not download datasets, merge them, or train a Kenya-specific model.
+- The multi-source data inventory notebook retrieves selected public Kaggle and Hugging Face datasets, searches for additional Kenya/East Africa/Africa candidates, scans attached Kaggle inputs and audits files. It does not automatically merge sources or certify datasets for Kenya-specific modelling.
 
 The benchmark dataset is not evidence of performance on Kenyan farms. Its results are a starting point for experimentation, not a field-validated recommendation.
 
@@ -46,7 +46,7 @@ I plan to work with multiple complementary sources, potentially including:
 
 I will preserve each source's provenance, licence, coverage, units, time period and spatial resolution. I will only combine datasets after checking that their geography, dates, crop definitions and measurement units are compatible. Modelled or gridded estimates will remain distinguishable from direct field observations.
 
-See [the data staging guide](backend/data/README.md) and [the backend workflow](backend/README.md).
+Notebook 03 supports Kaggle, Hugging Face Hub and registered public direct-file URLs. See [the data staging guide](backend/data/README.md) and [the backend workflow](backend/README.md).
 
 ## Working workflow
 
