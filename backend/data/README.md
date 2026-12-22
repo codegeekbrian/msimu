@@ -1,114 +1,54 @@
-# Kenya agricultural data staging
+# Kaggle-first data workflow
 
-I am building a multi-source data foundation for Msimu. The first geographical focus is **Meru County, Kenya**, while the structure should allow me to add other counties without redesigning the workflow.
+I am using Kaggle datasets as the starting point for Msimu so I can test the end-to-end data workflow without manually downloading files from multiple external websites.
 
-The aim is to bring together complementary information for crop suitability and market analysis. I will not assume that every source can be joined directly to every other source.
+The initial geographic goal remains **Meru County, Kenya**, with a structure that can later expand across Kenya. However, I will not describe a dataset as Kenyan ground truth unless its publisher, geographic coverage, measurement method and licence support that claim.
 
-## Suggested directory structure
+## Kaggle datasets used for the first proof of concept
 
-Keep source files grouped by source and preserve the original files:
+Notebook 03 automatically attempts to retrieve these public Kaggle datasets with `kagglehub`:
 
-```text
-backend/data/
-  README.md
-  raw/
-    kenya/
-      chirps/
-      weather/
-      soil/
-      production/
-      knbs/
-      market/
-      boundaries/
-      other/
-  interim/
-  processed/
-  metadata/
-```
-
-The raw, interim and processed directories are staging conventions. Large datasets should normally live in Kaggle Datasets or another suitable storage location, not in Git.
-
-## Candidate source families
-
-| Data family | What I need it for | Examples to investigate |
+| Dataset | What I use it to test | Limitation |
 |---|---|---|
-| Rainfall and weather | Seasonal and growing-condition features | CHIRPS, Kenya Meteorological Department products, Kenya Agricultural Observatory Platform |
-| Soil | Soil characteristics relevant to crop suitability | SoilGrids, Kenya SOTER/KENSOTER, locally measured soil data |
-| Production and agriculture | Crop area, production and agricultural context | KNBS, Ministry of Agriculture and KALRO publications or datasets |
-| Market | Historical prices by crop, market and date | Kenya Agri Atlas, market information systems and KNBS tables |
-| Geography | Consistent county and sub-county references | Official administrative boundary datasets |
+| [Smart Farming Data 2024 (SF24)](https://www.kaggle.com/datasets/datasetengineer/smart-farming-data-2024-sf24) | Tabular ingestion and crop-feature processing using soil nutrient and environmental variables | Described as California data; exploratory only, not Kenyan ground truth |
+| [Who Eats the Food We Grow?](https://www.kaggle.com/datasets/dorbicycle/world-foodfeed-production) | Historical, country-level agricultural production data and trend handling | Global, aggregated and historical; not farm-level yield labels |
+| [NOAA GSOD](https://www.kaggle.com/datasets/noaa/gsod) | Optional test of daily station-weather ingestion | Large global dataset; disabled by default and must be filtered for actual Kenyan station coverage |
 
-These are candidate sources, not a statement that all required records are already downloaded, accessible or suitable. I need to verify the actual files, coverage, licence and definitions before using them.
+The first two are the default starter downloads. NOAA GSOD is optional because of its size. The dataset list is maintained in one cell in Notebook 03.
 
-## Source manifest
+These datasets are enough to test whether the ingestion, profiling and feature-processing workflow runs. They do **not** establish that the model predicts Kenyan farm outcomes accurately. I will keep exploratory results separate from Kenya-specific evaluation.
 
-For every dataset, I should record at least:
+## How the notebook works
 
-- Dataset ID and file name.
-- Publisher, dataset title and source URL.
-- Date accessed and version or publication date.
-- Licence and redistribution conditions.
-- Geographic coverage and spatial resolution.
-- Time coverage, time zone and temporal resolution.
-- Crop names or commodity definitions.
-- Measurement units and collection method.
-- Whether values are direct observations, administrative aggregates, interpolations or modelled estimates.
-- Known limitations, missingness and quality flags.
+I run [Notebook 03](../03_kenya_data_inventory.ipynb) in Kaggle:
 
-A source manifest can be maintained as CSV or JSON under `metadata/`. I should preserve source identifiers through every transformation so that a processed feature can be traced back to its source.
+1. Enable Internet in the Kaggle notebook settings so `kagglehub` can retrieve public datasets.
+2. Run all cells. The notebook attempts to download the configured Kaggle datasets automatically.
+3. It also scans datasets already attached under `/kaggle/input/`, so existing Kaggle inputs are included without changing the code.
+4. It profiles supported CSV, Parquet and Excel files and inventories common geospatial formats.
+5. It writes audit reports to `/kaggle/working/artifacts/`.
 
-## Data integration rules
+If internet access is unavailable or a Kaggle dataset cannot be retrieved, the notebook records the error and continues with any attached inputs. I should not need to manually download each public dataset. Large optional datasets are disabled by default.
 
-Before joining datasets, I check:
+## Generated reports
 
-1. **Geography:** county, sub-county, ward, market or grid-cell coverage must be understood. Similar place names do not guarantee matching boundaries.
-2. **Time:** observation dates, reporting periods and seasonal definitions must align with the modelling target.
-3. **Units:** rainfall, soil properties, production, yield and prices must use documented compatible units.
-4. **Crop identity:** crop and commodity names, varieties, grades and market definitions must be mapped explicitly.
-5. **Provenance and licence:** I must be able to identify where a value came from and whether I may use and redistribute it.
-6. **Quality and uncertainty:** missing values, measurement methods, spatial resolution and uncertainty must be retained and assessed.
-
-I will not treat gridded rainfall or soil estimates as direct farm measurements. I will not treat annual county or national production totals as farm-level yield labels. I will not infer farm profitability from crop prices alone; costs, yields, losses, transport and market access may also matter.
-
-## Kaggle inventory notebook
-
-I use [`03_kenya_data_inventory.ipynb`](../03_kenya_data_inventory.ipynb) to discover and profile supported tabular files attached to a Kaggle session. It currently checks CSV, Parquet, Excel and related tabular files in its configured input and staging locations.
-
-The notebook creates:
-
-- `kenya_dataset_inventory.json`
-- `kenya_dataset_file_profiles.csv`
-
-Both are written to `/kaggle/working/artifacts/`. The inventory reports file-level structure such as columns, data types, row counts, missingness and duplicate counts where readable. It is a first-pass structural audit, not a complete data-quality assessment. It does not automatically download external sources, decide whether datasets are compatible, merge data or train a model.
-
-## Working process
-
-I pull the latest `develop` branch into Kaggle, attach the source datasets, run the inventory notebook, inspect the resulting profiles and then push the executed notebook back to `develop`. I keep large raw files in Kaggle or an appropriate data store and commit documentation, code and manageable metadata to GitHub.
-
-## Dataset collection for Notebook 03
-
-Notebook 03 is designed to inspect multiple Kaggle inputs in one run. Attach the datasets together through Kaggle's **Add Input** panel; Kaggle exposes them under `/kaggle/input/<dataset-slug>/`. The notebook currently profiles CSV, Parquet and Excel tables, and inventories common geospatial formats (GeoTIFF, NetCDF, GeoJSON, Shapefile, GeoPackage and KML) for a later spatial-processing stage.
-
-Prioritise these source families:
-
-1. Rainfall: CHIRPS and, where available, Kenya Meteorological Department observations.
-2. Climate: ERA5-Land or KMD temperature, humidity and related variables.
-3. Soil: SoilGrids, ISRIC/Kenya SOTER or KALRO soil observations.
-4. Crop production: KNBS/KALRO crop area, production and yield statistics.
-5. Market prices: Kenya Agri Atlas, AgData Hub or KNBS market/farm-gate price series.
-6. Farm input costs: seed, fertiliser, crop protection, labour, irrigation and transport costs.
-7. Geography: official county, sub-county and ward boundaries.
-
-Start with Meru County coverage, but retain Kenya-wide datasets where available. Keep every source file unchanged and document its publisher, source URL, download date, licence, geographic and temporal coverage, units, resolution, and whether values are observed, modelled or aggregated.
-
-### Notebook 03 outputs
-
-After running the notebook in Kaggle, review the generated files in `/kaggle/working/artifacts/`:
-
-- `kenya_dataset_inventory.json` — full file inventory and provenance placeholders.
-- `kenya_dataset_file_profiles.csv` — dimensions, missingness, duplicates, types and hashes.
-- `kenya_dataset_role_summary.csv` — heuristic dataset-family suggestions and possible date/location/crop columns.
+- `kenya_dataset_inventory.json` — discovered files, download log, role suggestions and readiness summary.
+- `kenya_dataset_file_profiles.csv` — dimensions, missingness, duplicates, data types and file hashes.
+- `kenya_dataset_role_summary.csv` — heuristic role suggestions and possible date, location and crop columns.
 - `kenya_data_readiness.csv` — detected versus not-detected dataset families.
-- `kenya_source_metadata_template.csv` — metadata register to complete for every source.
+- `kenya_source_metadata_template.csv` — metadata register for source details that need verification.
+- `kaggle_download_log.csv` — success/failure record for automatic Kaggle downloads.
 
-The role detector is only a starting point and must be reviewed. Notebook 03 does not automatically download from external portals, perform spatial extraction, merge datasets or train models. Those steps follow only after coverage, units, provenance and join compatibility have been checked.
+## Data interpretation rules
+
+I distinguish:
+- Farm-level observations from county/national aggregates.
+- Measured soil/weather values from gridded or modelled estimates.
+- Historical production statistics from individual farm yield labels.
+- Crop suitability from profitability.
+
+I do not merge datasets just because they contain a crop name or a location. Before modelling, I check units, geography, time periods, crop definitions, source provenance, licence and missingness. Market prices alone are not profit: costs, yields, losses, transport and market access can also matter.
+
+## GitHub and Kaggle workflow
+
+I use **only the `develop` branch** for this work. I pull the latest `develop` notebook into Kaggle, run it, inspect the generated reports and outputs, then push the executed notebook back to `develop`. Large raw datasets stay in Kaggle rather than GitHub.
