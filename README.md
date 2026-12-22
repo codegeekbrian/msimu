@@ -1,29 +1,68 @@
-# Soko na Hali ya Hewa 🌽☀️
+# Msimu 🌱
 
-A simple web platform for Kenyan small-scale farmers: Real-time crop prices, weather alerts, and buyer connections. Addresses food insecurity and low incomes in Rift Valley/Western Kenya.
+I am building Msimu as a machine-learning decision-support system for farmers in Kenya. The goal is to help farmers compare crop options using relevant agricultural and market information, understand the conditions behind a recommendation, and assess possible market returns without presenting estimates as certainties.
 
-## Features
-- **Crop Prices**: Select market (Eldoret, Kisumu, Nakuru) for maize/beans/potatoes (KSh/kg).
-- **Weather Alerts**: Enter location for forecasts via OpenWeatherMap API.
-- **Buyers Directory**: Contacts for co-ops and traders.
-- Mobile-first, no login needed.
+## Project direction
 
-## Tech Stack
-- HTML5 / CSS3 / Vanilla JS
-- Free APIs: OpenWeatherMap
-- Hosting: GitHub Pages
+I am starting with **Meru County** and designing the data workflow so it can expand to other counties in Kenya.
 
-## Setup
-1. Clone: `git clone https://github.com/codegeekbrian/soko-na-hali-ya-hewa.git`
-2. Get API Key: [openweathermap.org](https://openweathermap.org/api) → Add to script.js.
-3. Open `index.html` in browser or deploy to GitHub Pages.
-4. Update prices in `data.json` weekly.
+The work has two connected tracks:
 
-## Demo
-Live: https://codegeekbrian.github.io/soko-na-hali-ya-hewa/
+- **Crop suitability:** assess which crops may be suitable under observed soil, weather and agronomic conditions.
+- **Market analysis:** study historical market prices and related information to estimate possible price trends and returns, with uncertainty clearly communicated.
 
+Suitability and profitability are different questions. A crop may be agronomically suitable without being the most profitable option. I will keep those outputs separate and combine them only when the underlying data supports it.
 
+## Repository structure
+
+| Path | Purpose |
+|---|---|
+| `backend/01_crop_suitability_baseline.ipynb` | Initial crop-classification benchmark |
+| `backend/02_crop_suitability_validation.ipynb` | Train/validation/test evaluation workflow |
+| `backend/03_kenya_data_inventory.ipynb` | Inventory and structural audit of attached Kenya datasets |
+| `backend/data/` | Data staging guidance and source organisation |
+| `backend/README_ml.md` | Notes on the initial crop-suitability experiment |
+| `docs/data-contract.md` | Current frontend data contract |
+| `frontend/` | Frontend application |
+
+## Current status
+
+- I have completed an initial benchmark using the public `Crop_recommendation.csv` dataset.
+- I have added a separate validation workflow with training, validation and held-out test partitions.
+- I am now preparing a multi-source Kenya data foundation, initially focused on Meru County.
+- The Kenya data inventory notebook profiles files attached in Kaggle. It does not download datasets, merge them, or train a Kenya-specific model.
+
+The benchmark dataset is not evidence of performance on Kenyan farms. Its results are a starting point for experimentation, not a field-validated recommendation.
+
+## Data approach
+
+I plan to work with multiple complementary sources, potentially including:
+
+- Rainfall and weather observations or gridded estimates.
+- Soil properties and soil maps.
+- Crop production and agricultural statistics.
+- Historical market prices and market metadata.
+- Administrative boundaries and location reference data.
+
+I will preserve each source's provenance, licence, coverage, units, time period and spatial resolution. I will only combine datasets after checking that their geography, dates, crop definitions and measurement units are compatible. Modelled or gridded estimates will remain distinguishable from direct field observations.
+
+See [the data staging guide](backend/data/README.md) and [the backend workflow](backend/README.md).
+
+## Working workflow
+
+I use GitHub's `develop` branch as the working branch and Kaggle to run notebooks:
+
+1. I pull the latest `develop` branch into Kaggle.
+2. I attach the relevant datasets and run the notebook.
+3. I push the executed notebook, including its outputs, back to `develop`.
+4. I review the outputs, errors and evaluation results before making the next changes.
+
+Large raw datasets should stay in Kaggle Datasets or another suitable data store rather than being committed to this repository.
+
+## Important limitations
+
+Msimu is under development. It does not yet provide field-validated crop recommendations or reliable farm-level profit forecasts. Any future estimates will need transparent assumptions, uncertainty ranges, independent evaluation and local agronomic review.
 
 ## License
 
-MIT. For Kenyan farmers! 🇰🇪
+The repository licence and the licences of individual datasets govern reuse. Dataset licences must be checked separately before redistribution.
