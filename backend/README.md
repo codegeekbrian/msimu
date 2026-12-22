@@ -23,7 +23,7 @@ I use **only the `develop` branch** for this work.
 5. Open the saved notebook version and use its **Output** area to inspect or download files written under `/kaggle/working/`.
 6. Push the executed notebook back to `develop` so I can inspect the actual outputs.
 
-The notebook combines all readable tabular sources into **one file: `msimu_kenya_unified_dataset.csv`**, saved directly under `/kaggle/working/`. The file uses shared columns for date, county, location, crop, commodity, weather/soil/production/price/demand values and units. It also keeps source identity and original source fields (prefixed `source__`) so differing schemas are not discarded. Fields that a source does not provide remain blank. The CSV contains all rows from readable CSV inputs (processed in chunks); non-CSV tabular files are read and appended. Raster/vector files are inventoried separately and are not yet converted into observations. I keep large raw datasets outside GitHub.
+The notebook combines readable tabular sources into **one modelling input: `msimu_kenya_unified_dataset.csv`**, saved under `/kaggle/working/`. Only that CSV and `kenya_dataset_inventory.json` are final deliverables. Raw downloads and temporary cache files are kept under `/kaggle/temp/msimu_cache/`, outside Kaggle's Output panel. I do not need to download discovery logs, file profiles, role summaries or source folders individually. The CSV retains shared fields plus original source fields prefixed with `source__`; missing fields remain blank. Raster/vector files are inventoried but not yet converted into observations.
 
 ## Kenya data preparation
 
