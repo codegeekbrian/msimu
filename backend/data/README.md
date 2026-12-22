@@ -1,77 +1,63 @@
 # Multi-source data workflow
 
-I am building Msimu's data foundation from multiple public sources so I can test the end-to-end workflow without manually downloading files one by one. Notebook 03 supports Kaggle, Hugging Face Hub and registered public direct-file URLs.
+I build Msimu's data foundation from multiple relevant sources and run the collection notebooks in Kaggle. The first geographic priority is **Meru County, Kenya**, followed by the rest of Kenya and relevant East African data where appropriate.
 
-The initial geographic goal remains **Meru County, Kenya**, with a structure that can later expand across Kenya. However, I will not describe a dataset as Kenyan ground truth unless its publisher, geographic coverage, measurement method and licence support that claim.
+## Required data families
 
-## Kaggle datasets used for the first proof of concept
+I only collect data that contributes to:
+- Weather
+- Soil
+- Location and administrative boundaries
+- Crop history
+- Agricultural production and yield
+- Market prices
+- Market demand and supply signals
 
-Notebook 03 automatically attempts to retrieve these public Kaggle datasets with `kagglehub`:
+## Current and newly added sources
 
-| Dataset | What I use it to test | Limitation |
+| Source | Data contribution | Important limitation |
 |---|---|---|
-| [Smart Farming Data 2024 (SF24)](https://www.kaggle.com/datasets/datasetengineer/smart-farming-data-2024-sf24) | Tabular ingestion and crop-feature processing using soil nutrient and environmental variables | Described as California data; exploratory only, not Kenyan ground truth |
-| [Who Eats the Food We Grow?](https://www.kaggle.com/datasets/dorbicycle/world-foodfeed-production) | Historical, country-level agricultural production data and trend handling | Global, aggregated and historical; not farm-level yield labels |
-| [NOAA GSOD](https://www.kaggle.com/datasets/noaa/gsod) | Optional test of daily station-weather ingestion | Large global dataset; disabled by default and must be filtered for actual Kenyan station coverage |
+| [WFP Kenya food prices](https://huggingface.co/datasets/electricsheepafrica/africa-wfp-food-prices-for-kenya) | Market, commodity, date, price type, currency and price observations | Filter actual Meru markets and retain observed/aggregate flags |
+| [FEWS NET Kenya monthly staple prices](https://huggingface.co/datasets/electricsheepafrica/africa-fewsnet-staple-food-price-data-for-kenya-monthly-125) | Additional historical monthly price observations | Verify latest observation dates and market coverage |
+| [Kenya real-time price index](https://huggingface.co/datasets/electricsheepafrica/africa-kenya-real-time-prices) | Market-level indexed price signals | Derived/indexed data, not observed transaction prices |
+| [Kenya subnational CHIRPS](https://huggingface.co/datasets/electricsheepafrica/africa-ken-rainfall-subnational) | Historical and recent subnational rainfall indicators | Existing notebook role detection is updated for fields such as rfh, r1h and r3h |
+| [CHIRPS v3](https://www.chc.ucsb.edu/data/chirps3) | 1981–near-present rainfall at 0.05-degree resolution | Register source and extract only the Kenya/Meru subset; do not download the global archive |
+| [KNBS National Agriculture Production Report 2025](https://repository.knbs.or.ke/entities/publication/91c19a3d-3d5d-48ab-8726-97607c7453e4) | County-level crop production annexes for 2020–2024 | County aggregates, not farm-level yield labels; PDF cached for extraction/review |
+| [HarvestStat Africa](https://huggingface.co/datasets/CircuitNotion/africa-crop-yield) | Crop, season, area, production and yield records | Unified data restricted to East African Community countries; filter KE for Kenya-only modelling |
+| [Kisumu crop production](https://huggingface.co/datasets/electricsheepafrica/africa-kenya-kisumu-county-crop-production-data-2014-2016) | Monthly production estimates, stocks and crop conditions | Kisumu-only; not Meru ground truth |
+| [UN Comtrade Kenya imports](https://huggingface.co/datasets/electricsheepafrica/africa-comtrade-kenya-imports-by-commodity) | National commodity import/trade signals | Trade is a proxy, not direct county demand |
+| [SoilHive OCP Kenya Cluster 1](https://soilhive.ag/datasets/48) | 5,107 soil samples from 2024–2025; pH, N, P, K, SOC, CEC and texture | Access-restricted; request permission |
+| [SoilHive OCP Kenya Cluster 2](https://soilhive.ag/datasets/51) | 8,616 soil samples from 2024–2025; pH, N, K, organic matter and texture | Access-restricted; request permission |
+| [SoilHive Yara Kenya](https://soilhive.ag/datasets/40) | 2023 Kenya H3 soil polygons; pH, N, K, organic matter, Ca and Mg | Access-restricted; request permission |
+| [SoilHive AfSIS](https://soilhive.ag/datasets/) | Africa-wide modelled soil layers | Verify depth, resolution, uncertainty and Meru coverage |
+| [ISRIC SoilGrids](https://docs.isric.org/globaldata/soilgrids/) | Global 250 m modelled pH, SOC, N, CEC and texture layers | REST API currently paused; use stable bulk/WMS products |
 
-The first two are the default starter downloads. NOAA GSOD is optional because of its size. The dataset list is maintained in one cell in Notebook 03.
+The SoilHive sample counts are catalogue counts, not downloaded records. Access restrictions are respected. I distinguish measured soil samples from modelled raster predictions.
 
-These datasets are enough to test whether the ingestion, profiling and feature-processing workflow runs. They do **not** establish that the model predicts Kenyan farm outcomes accurately. I will keep exploratory results separate from Kenya-specific evaluation.
+## Kaggle workflow and outputs
 
-## How the notebook works
+I use **only the `develop` branch**.
 
-I run [Notebook 03](../03_kenya_data_inventory.ipynb) in Kaggle:
+1. Pull the latest `develop` notebook into Kaggle.
+2. Enable Internet for configured public dataset retrieval.
+3. Run all cells.
+4. Notebook 03 writes `msimu_kenya_unified_dataset.csv` and `kenya_dataset_inventory.json` into `/kaggle/working/`.
+5. Select **Save Version** and retain the run outputs. Kaggle attaches files written under `/kaggle/working/` to that saved notebook version, where they appear in the Output section.
+6. Push the executed notebook back to `develop` for inspection.
 
-1. Enable Internet in the Kaggle notebook settings so `kagglehub` can retrieve public datasets.
-2. Run all cells. The notebook attempts to download the configured Kaggle datasets automatically.
-3. It also scans datasets already attached under `/kaggle/input/`, so existing Kaggle inputs are included without changing the code.
-4. It profiles supported CSV, Parquet and Excel files and inventories common geospatial formats.
-5. It writes audit reports to `/kaggle/working/artifacts/`.
+GitHub's editor changes the notebook source; it cannot write into Kaggle's live runtime or publish files into Kaggle's Output dashboard. The notebook must execute in Kaggle to create those output files.
 
-If internet access is unavailable or a Kaggle dataset cannot be retrieved, the notebook records the error and continues with any attached inputs. I should not need to manually download each public dataset. Large optional datasets are disabled by default.
+Raw downloads and intermediate cache files stay under `/kaggle/temp/msimu_cache/`. I do not need to download every source folder or intermediate report to my computer.
 
-## Final outputs (kept deliberately minimal)
+## Interpretation and modelling rules
 
-- `msimu_kenya_unified_dataset.csv` — the single combined tabular input for the modelling notebooks.
-- `kenya_dataset_inventory.json` — optional audit metadata, including source logs and readiness details.
+- The unified CSV is an auditable source-row collection, not a fully joined training matrix.
+- HarvestStat is restricted to East African Community countries; use `country_code == 'KE'` for Kenya-only training.
+- The derived `crop_yield_ml.csv` export is excluded from the unified file to avoid double-counting the underlying HarvestStat records.
+- Kisumu records are labelled as Kisumu-only and are not Meru observations.
+- County/national production totals are not farm-level yield labels.
+- A price index is not an observed transaction price.
+- Imports and production totals are not direct measures of local market demand.
+- Weather, soil, crop and price records must be aligned using verified geography, date/season and crop keys before modelling.
 
-Intermediate download folders, discovery candidates, file profiles, role summaries and temporary logs are stored under `/kaggle/temp/msimu_cache/`, not in Kaggle's Output panel. I do not download these one by one.
-
-## Data interpretation rules
-
-I distinguish:
-- Farm-level observations from county/national aggregates.
-- Measured soil/weather values from gridded or modelled estimates.
-- Historical production statistics from individual farm yield labels.
-- Crop suitability from profitability.
-
-I do not merge datasets just because they contain a crop name or a location. Before modelling, I check units, geography, time periods, crop definitions, source provenance, licence and missingness. Market prices alone are not profit: costs, yields, losses, transport and market access can also matter.
-
-## GitHub and Kaggle workflow
-
-I use **only the `develop` branch** for this work. I pull the latest `develop` notebook into Kaggle, run it, inspect the generated reports and outputs, then push the executed notebook back to `develop`. Large raw datasets stay in Kaggle rather than GitHub.
-
-
-## Hugging Face datasets added
-
-Notebook 03 now retrieves selected public Hugging Face datasets and searches the Hub for additional Kenya/East Africa/Africa candidates. The initial curated list includes:
-
-- [Kenya WFP food prices](https://huggingface.co/datasets/electricsheepafrica/africa-wfp-food-prices-for-kenya) — market prices by commodity, market and date.
-- [Kenya Kisumu crop production](https://huggingface.co/datasets/electricsheepafrica/africa-kenya-kisumu-county-crop-production-data-2014-2016) — historical county production estimates and crop conditions; not Meru farm-level yield data.
-- [Kenya World Bank agricultural indicators](https://huggingface.co/datasets/electricsheepafrica/africa-world-bank-agriculture-and-rural-development-indicators-for-kenya) — national context, not farm observations.
-- [Africa FAOSTAT producer prices](https://huggingface.co/datasets/electricsheepafrica/africa-producer-prices-producer-price-lcu-tonne) — filter Kenya and verify units and crop definitions.
-- [East African crop advisory](https://huggingface.co/datasets/gimmy256/ea-crop-advisory) — advisory text, not measured farm data.
-
-Hugging Face search results are saved as discovery candidates and are not bulk-downloaded. The notebook skips gated/private repositories and applies a per-repository size limit. The optional public-file connector can retrieve a verified stable URL from another provider when registered in `PUBLIC_URL_DATASETS`; it does not bypass access controls.
-
-New reports include `huggingface_download_log.csv`, `huggingface_discovery_candidates.csv` and `public_url_download_log.csv`. The existing Kaggle workflow and reports remain in place.
-
-
-## Freshness and bandwidth policy
-
-I do not download large datasets by default. Hugging Face imports are restricted to 50 MB per file, 100 MB per repository and 250 MB total per notebook run. Repositories with unknown file sizes are skipped. The importer records the Hub repository last-modified date and flags records whose repository metadata is older than two years or unknown. This is not a guarantee that the actual observations are up to date: I must inspect the dataset's date column and coverage period. I prefer small, relevant Kenya datasets over large global datasets. Kaggle's large optional weather download remains disabled unless explicitly enabled.
-
-
-### Additional Kenya price-index dataset (not raw observed prices)
-
-- [Kenya real-time prices](https://huggingface.co/datasets/electricsheepafrica/africa-kenya-real-time-prices) — a compact Kenya market-price index dataset with monthly time coverage shown through 2026-03-01 in the current Hub preview. It includes confidence/trust indicators and a `spatially_interpolated` field. Treat this as a derived/indexed signal, not as a replacement for the WFP market-price observations or live current prices. The notebook includes it in the curated metadata-first import list, subject to the file-size and total download caps.
+I train and evaluate crop suitability, yield and market price/demand as distinct tasks. I keep the same training/validation/test split logic across candidate models and use temporal or geographic separation where supported. Future predictions should load the saved compact model and required features, not repeat the full data discovery and download process.
