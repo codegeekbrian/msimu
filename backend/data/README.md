@@ -30,14 +30,12 @@ I run [Notebook 03](../03_kenya_data_inventory.ipynb) in Kaggle:
 
 If internet access is unavailable or a Kaggle dataset cannot be retrieved, the notebook records the error and continues with any attached inputs. I should not need to manually download each public dataset. Large optional datasets are disabled by default.
 
-## Generated reports
+## Final outputs (kept deliberately minimal)
 
-- `kenya_dataset_inventory.json` — discovered files, download log, role suggestions and readiness summary.
-- `kenya_dataset_file_profiles.csv` — dimensions, missingness, duplicates, data types and file hashes.
-- `kenya_dataset_role_summary.csv` — heuristic role suggestions and possible date, location and crop columns.
-- `kenya_data_readiness.csv` — detected versus not-detected dataset families.
-- `kenya_source_metadata_template.csv` — metadata register for source details that need verification.
-- `kaggle_download_log.csv` — success/failure record for automatic Kaggle downloads.
+- `msimu_kenya_unified_dataset.csv` — the single combined tabular input for the modelling notebooks.
+- `kenya_dataset_inventory.json` — optional audit metadata, including source logs and readiness details.
+
+Intermediate download folders, discovery candidates, file profiles, role summaries and temporary logs are stored under `/kaggle/temp/msimu_cache/`, not in Kaggle's Output panel. I do not download these one by one.
 
 ## Data interpretation rules
 
