@@ -8,16 +8,16 @@ I use this folder for the data preparation, experiments and model evaluation tha
 |---|---|---|
 | `01_crop_suitability_baseline.ipynb` | Compare initial crop-suitability classification models on the benchmark dataset | Initial benchmark |
 | `02_crop_suitability_validation.ipynb` | Train candidate models, select using validation data, and evaluate once on a held-out test set | Evaluation workflow |
-| `03_kenya_data_inventory.ipynb` | Discover and profile tabular datasets attached in Kaggle for the Kenya data work | Inventory stage |
+| `03_kenya_data_inventory.ipynb` | Discover, automatically import and audit datasets from Kaggle and Hugging Face, plus registered public file URLs | Inventory stage |
 
-I should run the notebooks in sequence where their outputs or assumptions depend on earlier work. Notebook 03 is now Kaggle-first: it attempts to download a small public Kaggle starter set automatically with `kagglehub`, scans any inputs already attached under `/kaggle/input/`, and profiles the discovered files. It does not require me to manually download each starter dataset.
+I should run the notebooks in sequence where their outputs or assumptions depend on earlier work. Notebook 03 is now multi-source: it retrieves curated public Kaggle datasets with `kagglehub`, retrieves selected public Hugging Face dataset repositories with `huggingface_hub`, searches the Hub for additional Kenya/East Africa/Africa candidates, and supports explicitly registered public CSV/Parquet/ZIP URLs from other providers. It scans `/kaggle/input/` and profiles discovered files. Gated/private sources are skipped and failures are logged.
 
 ## Kaggle and GitHub workflow
 
 I use **only the `develop` branch** for this work.
 
 1. Pull the latest `develop` branch into Kaggle.
-2. Enable Kaggle Internet so Notebook 03 can retrieve its configured public Kaggle datasets automatically (any existing `/kaggle/input/` datasets are also scanned).
+2. Enable Kaggle Internet so Notebook 03 can retrieve configured public Kaggle and Hugging Face datasets (any existing `/kaggle/input/` datasets are also scanned).
 3. Run all cells and inspect the download log, warnings, errors and outputs.
 4. Save the executed notebook and push it back to `develop`.
 5. Review the executed notebook from GitHub before changing the next stage.
@@ -28,9 +28,10 @@ I keep large raw datasets outside GitHub. The inventory notebook writes its repo
 
 The initial geographical focus is Meru County, but I want the data structure to support expansion across Kenya. I expect to work with several complementary datasets:
 
-- Public Kaggle farming datasets for exploratory crop-feature and ingestion tests.
-- Global historical production data for country-level context.
-- Optional global station weather data, subject to Kenyan station-coverage checks.
+- Kenya WFP food prices and historical crop-production records hosted on Hugging Face.
+- Kenya national agricultural indicators and Africa-wide FAOSTAT producer prices for context.
+- East African crop-advisory text for a separate knowledge track.
+- Public Kaggle farming datasets, global production context and optional weather data for ingestion tests.
 
 These starter datasets are not all Kenya-specific. I use them to prove the pipeline can ingest and process data, not to claim validated Kenyan prediction performance.
 
