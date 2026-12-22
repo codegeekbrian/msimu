@@ -1,6 +1,6 @@
-# Kaggle-first data workflow
+# Multi-source data workflow
 
-I am using Kaggle datasets as the starting point for Msimu so I can test the end-to-end data workflow without manually downloading files from multiple external websites.
+I am building Msimu's data foundation from multiple public sources so I can test the end-to-end workflow without manually downloading files one by one. Notebook 03 supports Kaggle, Hugging Face Hub and registered public direct-file URLs.
 
 The initial geographic goal remains **Meru County, Kenya**, with a structure that can later expand across Kenya. However, I will not describe a dataset as Kenyan ground truth unless its publisher, geographic coverage, measurement method and licence support that claim.
 
@@ -52,3 +52,18 @@ I do not merge datasets just because they contain a crop name or a location. Bef
 ## GitHub and Kaggle workflow
 
 I use **only the `develop` branch** for this work. I pull the latest `develop` notebook into Kaggle, run it, inspect the generated reports and outputs, then push the executed notebook back to `develop`. Large raw datasets stay in Kaggle rather than GitHub.
+
+
+## Hugging Face datasets added
+
+Notebook 03 now retrieves selected public Hugging Face datasets and searches the Hub for additional Kenya/East Africa/Africa candidates. The initial curated list includes:
+
+- [Kenya WFP food prices](https://huggingface.co/datasets/electricsheepafrica/africa-wfp-food-prices-for-kenya) — market prices by commodity, market and date.
+- [Kenya Kisumu crop production](https://huggingface.co/datasets/electricsheepafrica/africa-kenya-kisumu-county-crop-production-data-2014-2016) — historical county production estimates and crop conditions; not Meru farm-level yield data.
+- [Kenya World Bank agricultural indicators](https://huggingface.co/datasets/electricsheepafrica/africa-world-bank-agriculture-and-rural-development-indicators-for-kenya) — national context, not farm observations.
+- [Africa FAOSTAT producer prices](https://huggingface.co/datasets/electricsheepafrica/africa-producer-prices-producer-price-lcu-tonne) — filter Kenya and verify units and crop definitions.
+- [East African crop advisory](https://huggingface.co/datasets/gimmy256/ea-crop-advisory) — advisory text, not measured farm data.
+
+Hugging Face search results are saved as discovery candidates and are not bulk-downloaded. The notebook skips gated/private repositories and applies a per-repository size limit. The optional public-file connector can retrieve a verified stable URL from another provider when registered in `PUBLIC_URL_DATASETS`; it does not bypass access controls.
+
+New reports include `huggingface_download_log.csv`, `huggingface_discovery_candidates.csv` and `public_url_download_log.csv`. The existing Kaggle workflow and reports remain in place.
