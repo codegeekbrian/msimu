@@ -84,3 +84,31 @@ Both are written to `/kaggle/working/artifacts/`. The inventory reports file-lev
 ## Working process
 
 I pull the latest `develop` branch into Kaggle, attach the source datasets, run the inventory notebook, inspect the resulting profiles and then push the executed notebook back to `develop`. I keep large raw files in Kaggle or an appropriate data store and commit documentation, code and manageable metadata to GitHub.
+
+## Dataset collection for Notebook 03
+
+Notebook 03 is designed to inspect multiple Kaggle inputs in one run. Attach the datasets together through Kaggle's **Add Input** panel; Kaggle exposes them under `/kaggle/input/<dataset-slug>/`. The notebook currently profiles CSV, Parquet and Excel tables, and inventories common geospatial formats (GeoTIFF, NetCDF, GeoJSON, Shapefile, GeoPackage and KML) for a later spatial-processing stage.
+
+Prioritise these source families:
+
+1. Rainfall: CHIRPS and, where available, Kenya Meteorological Department observations.
+2. Climate: ERA5-Land or KMD temperature, humidity and related variables.
+3. Soil: SoilGrids, ISRIC/Kenya SOTER or KALRO soil observations.
+4. Crop production: KNBS/KALRO crop area, production and yield statistics.
+5. Market prices: Kenya Agri Atlas, AgData Hub or KNBS market/farm-gate price series.
+6. Farm input costs: seed, fertiliser, crop protection, labour, irrigation and transport costs.
+7. Geography: official county, sub-county and ward boundaries.
+
+Start with Meru County coverage, but retain Kenya-wide datasets where available. Keep every source file unchanged and document its publisher, source URL, download date, licence, geographic and temporal coverage, units, resolution, and whether values are observed, modelled or aggregated.
+
+### Notebook 03 outputs
+
+After running the notebook in Kaggle, review the generated files in `/kaggle/working/artifacts/`:
+
+- `kenya_dataset_inventory.json` — full file inventory and provenance placeholders.
+- `kenya_dataset_file_profiles.csv` — dimensions, missingness, duplicates, types and hashes.
+- `kenya_dataset_role_summary.csv` — heuristic dataset-family suggestions and possible date/location/crop columns.
+- `kenya_data_readiness.csv` — detected versus not-detected dataset families.
+- `kenya_source_metadata_template.csv` — metadata register to complete for every source.
+
+The role detector is only a starting point and must be reviewed. Notebook 03 does not automatically download from external portals, perform spatial extraction, merge datasets or train models. Those steps follow only after coverage, units, provenance and join compatibility have been checked.
