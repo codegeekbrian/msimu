@@ -1,52 +1,51 @@
 # Backend and modelling workflow
 
-I use this folder for data preparation, experiments and model evaluation for Msimu. I run the notebooks in Kaggle and keep the notebook source and executed results in this repository.
+I use this folder for data preparation, model training, validation and testing for Msimu. I run the notebooks in Kaggle and keep notebook source and executed results on GitHub.
 
 ## Notebook sequence
 
-| Notebook | Purpose | Status |
-|---|---|---|
-| `01_crop_suitability_baseline.ipynb` | Compare initial crop-suitability classification models on the benchmark dataset | Initial benchmark |
-| `02_crop_suitability_validation.ipynb` | Train candidate models, select using validation data, and evaluate once on a held-out test set | Evaluation workflow |
-| `03_kenya_data_inventory.ipynb` | Discover, import and audit datasets from Kaggle, Hugging Face and registered public-file sources | Inventory stage |
+| Notebook | Purpose |
+|---|---|
+| `01_crop_suitability_baseline.ipynb` | Initial crop-suitability benchmark |
+| `02_crop_suitability_validation.ipynb` | Train candidate models, select on validation data and evaluate on a held-out test set |
+| `03_kenya_data_inventory.ipynb` | Collect and audit the relevant Kenya/East Africa datasets used to prepare modelling inputs |
 
-Notebook 03 now searches and collects only datasets needed for the farmer decision system. Its seven permitted data families are weather, soil, location, crop history, agricultural production, market prices and market demand. Meru County is the first geographic priority. Kaggle, Hugging Face, GitHub, Kenya government portals, research repositories and public geospatial registries are searched only for those topics; unrelated generic or synthetic agriculture datasets are excluded. Relevant leads now include KAMIS, the Kenya Agricultural Observatory, ICPAC soil layers, HarvestStat Africa, CHIRPS rainfall, AFA county statistics and selected Kenya crop census repositories. Discovery candidates are not automatically treated as training data.
+I keep the work on the `develop` branch only. Meru County is the first geographic priority, followed by the rest of Kenya and relevant East African records where they support regional training.
 
-## Kaggle and GitHub workflow
+## Data scope
 
-I use **only the `develop` branch** for this work.
+I collect only the seven required families: weather, soil, location, crop history, agricultural production, market prices and market demand.
+
+The current collection includes Kenya WFP market-price observations, Kenya price-index signals, CHIRPS subnational rainfall, NDMA drought context, HarvestStat crop statistics, Kisumu production history, UN Comtrade trade data and KNBS/AFA crop-production tables. The FEWS NET Kenya monthly staple-price repository is now included in the curated Hugging Face import list.
+
+New source additions are registered in Notebook 03:
+- KNBS National Agriculture Production Report 2025, covering 2020–2024 with county-level crop annexes.
+- CHIRPS v3, covering 1981 to near-present at 0.05-degree resolution. The notebook registers the source but does not download the global archive.
+- SoilHive OCP Kenya Cluster 1 and 2 (2024–2025) and Yara Kenya (2023). These datasets are access-restricted; I request permission rather than attempting to bypass access controls.
+- SoilHive AfSIS layers and ISRIC SoilGrids as soil-map sources. Modelled raster values remain distinct from measured soil samples; SoilGrids' REST API is currently paused, so I use its stable bulk/WMS alternatives when a spatial extraction is needed.
+
+The KNBS 2025 PDF is downloaded to the temporary Kaggle cache. SoilHive catalogue sample counts are not counted as downloaded training records. I check actual Meru coverage, date ranges, units, licence and measurement type before using any source.
+
+## Unified data and modelling inputs
+
+Notebook 03 writes `msimu_kenya_unified_dataset.csv` and `kenya_dataset_inventory.json` directly into `/kaggle/working/`. It keeps raw source downloads and intermediate files under `/kaggle/temp/msimu_cache/`.
+
+The unified CSV is an auditable source-row table, not a joined training matrix. It preserves source fields and source provenance. HarvestStat records are limited to East African Community countries before merging; I filter `country_code == KE` for Kenya-only experiments. The derived `crop_yield_ml.csv` export is excluded from the unified table to avoid double-counting the underlying HarvestStat data. Kisumu production records remain labelled as Kisumu-only data, not Meru observations. Price indices, observed prices, county production totals and trade proxies remain distinct evidence types.
+
+## Kaggle output workflow
 
 1. Pull the latest `develop` branch into Kaggle.
-2. Enable Kaggle Internet so Notebook 03 can retrieve configured public datasets.
-3. Run all cells and inspect the tables, download logs, warnings and errors.
-4. To retain generated reports in Kaggle, select **Save Version → Save & Run All** and wait for the run to finish.
-5. Open the saved notebook version and use its **Output** area to inspect or download files written under `/kaggle/working/`.
-6. Push the executed notebook back to `develop` so I can inspect the actual outputs.
+2. Enable Internet for configured public dataset retrieval.
+3. Run the notebook.
+4. Select **Save Version** and retain the run outputs. Files written to `/kaggle/working/` are then attached to that saved Kaggle notebook version and visible in its Output section.
+5. Push the executed notebook back to `develop` so I can inspect the actual run outputs.
 
-The notebook combines readable tabular sources into **one modelling input: `msimu_kenya_unified_dataset.csv`**, saved under `/kaggle/working/`. Only that CSV and `kenya_dataset_inventory.json` are final deliverables. Raw downloads and temporary cache files are kept under `/kaggle/temp/msimu_cache/`, outside Kaggle's Output panel. I do not need to download discovery logs, file profiles, role summaries or source folders individually. The CSV retains shared fields plus original source fields prefixed with `source__`; missing fields remain blank. Raster/vector files are inventoried but not yet converted into observations.
+GitHub's editor can update notebook source, but it cannot write into a live Kaggle runtime or attach files to Kaggle's Output dashboard. The notebook creates those files during its Kaggle execution.
 
-## Kenya data preparation
+## Training and evaluation rules
 
-The initial geographical focus is Meru County, with a data structure that can later expand across Kenya. I expect to work with several complementary sources:
+The existing benchmark experiment used 2,200 generic records and achieved 99.70% validation accuracy and 99.39% held-out test accuracy. This is a benchmark result, not evidence of Kenyan farm-level performance.
 
-- Kenya WFP food-price observations and Kenya price-index context.
-- National and county crop-production statistics.
-- NDMA county drought early-warning records.
-- Kenya rainfall, weather, soil and input-cost sources as they are identified and validated.
-- Public Kaggle farming datasets and broader regional/global datasets for ingestion tests only.
+For Kenya-specific modelling, I keep separate tasks for crop suitability, yield prediction and market price/demand prediction. I do not treat county production totals as farm-level yield labels, price indices as observed transaction prices, or national imports as direct county demand. Training, validation and test sets must be created together with temporal and/or geographic separation to reduce leakage. Model comparisons use the same splits and report suitable metrics, not accuracy alone.
 
-These starter datasets are not all Kenya-specific or farm-level. I use them to develop the pipeline, not to claim validated Kenyan prediction performance. County and national production totals are not farm-level yield labels. A price index is not the same as an observed market transaction price, and drought bulletins are not direct crop-yield measurements.
-
-Before modelling, I check geography, dates, crop naming, units, spatial and temporal resolution, provenance, licence and missingness in the unified file. A shared CSV schema makes records easier to inspect and filter; it does not mean that different measurements are interchangeable or that every row is suitable for every model.
-
-## Environment
-
-The notebooks use Python and common data-science libraries, including pandas, NumPy and scikit-learn. Supporting readers are installed in the Kaggle runtime when needed.
-
-## Current boundary
-
-The farmer-facing system should answer five questions: which crops suit a specific location; what to plant in a particular season; expected yield; which crops show strong market demand; and what price may be received around harvest. Each dataset must support at least one of these questions and one of the seven data families. I will not present non-Kenyan data as Kenyan ground truth, county production totals as farm-level yields, price indices as observed transactions, or trade volumes as direct local demand.
-
-### Download budgets and freshness checks
-
-The Hugging Face importer currently uses ceilings of 500 MB per file, 1 GB per curated repository and 3 GB total per run, while preserving at least 2 GB free disk space. Repositories with unknown file sizes are skipped rather than downloaded blindly. The notebook records each repository's last-modified date, but this is a hub-update signal only; it does not prove that the underlying observations are recent. I check actual observation dates separately. Large satellite imagery and global archives remain discovery-only unless a defined modelling task justifies downloading them.
+The future prediction workflow should load a saved compact model and its required features. It should not reload the entire raw-source inventory or repeat dataset discovery for every prediction.
