@@ -10,7 +10,7 @@ I use this folder for data preparation, experiments and model evaluation for Msi
 | `02_crop_suitability_validation.ipynb` | Train candidate models, select using validation data, and evaluate once on a held-out test set | Evaluation workflow |
 | `03_kenya_data_inventory.ipynb` | Discover, import and audit datasets from Kaggle, Hugging Face and registered public-file sources | Inventory stage |
 
-Notebook 03 scans Kaggle inputs and staging folders, downloads selected public datasets within configured size limits, profiles tabular files and records source/download metadata. Hugging Face search results are discovery candidates only; they are not bulk-downloaded. The notebook uses a compatibility-friendly Hub search call and logs any source failures. It also suggests multiple possible roles per file, including drought risk, market prices, crop production, weather, soil, input costs and geography. These are heuristic suggestions that I review before modelling.
+Notebook 03 now searches and collects only datasets needed for the farmer decision system. Its seven permitted data families are weather, soil, location, crop history, agricultural production, market prices and market demand. Meru County is the first geographic priority. Kaggle, Hugging Face and other public portals are searched only for those topics; unrelated generic or synthetic agriculture datasets are excluded. Discovery candidates are not automatically treated as training data.
 
 ## Kaggle and GitHub workflow
 
@@ -45,7 +45,7 @@ The notebooks use Python and common data-science libraries, including pandas, Nu
 
 ## Current boundary
 
-The generic crop benchmark and exploratory datasets do not establish real-world performance in Kenya. The first goal is to build a reliable data pipeline, then separate exploratory experiments from Kenya-specific evaluation. I will not present non-Kenyan data as Kenyan ground truth.
+The farmer-facing system should answer five questions: which crops suit a specific location; what to plant in a particular season; expected yield; which crops show strong market demand; and what price may be received around harvest. Each dataset must support at least one of these questions and one of the seven data families. I will not present non-Kenyan data as Kenyan ground truth, county production totals as farm-level yields, price indices as observed transactions, or trade volumes as direct local demand.
 
 ### Download budgets and freshness checks
 
