@@ -21,9 +21,11 @@ The recommendation engine combines the three model outputs with location, season
 | `01_crop_suitability_baseline.ipynb` | Generic benchmark only; not Kenyan ground-truth validation |
 | `02_crop_suitability_validation.ipynb` | Benchmark training, validation, model selection and held-out testing |
 | `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Kenya/East Africa source data into three independent domain CSVs |
-| `04_train_validate_test_models.ipynb` | Load the three separate CSVs, audit targets, and run gated independent train/validation/test pipelines only after each target contract is approved |
+| `04a_train_soil_model.ipynb` | Planned: independent soil model training, validation and testing |
+| `04b_train_weather_model.ipynb` | Planned: independent weather model training, validation and testing |
+| `04c_train_market_model.ipynb` | Planned: independent market model training, validation and testing |
 
-Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Notebook 04 reads those three CSVs as three independent inputs; attach the saved output from Notebook 03 as a Kaggle input, or use `/kaggle/working/` when both notebooks run in the same session. The latest executed preparation run on 23 December produced 2,287 soil rows from two KCEP-CRAL files, 133,190 weather rows from three files, and 73,313 market rows from six files. Full-file record-ID audits reported zero duplicates in all three. These are source-domain exports, not proof of model readiness. The notebook source has since received additional fixes to KCEP soil role classification and date parsing/diagnostics; rerun it in Kaggle before relying on refreshed outputs.
+Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Once dataset creation is complete, the three separate training notebooks will each read only their corresponding CSV from the saved output of Notebook 03. Training work is intentionally deferred until the datasets pass their quality and label-readiness checks. The latest executed preparation run on 23 December produced 2,287 soil rows from two KCEP-CRAL files, 133,190 weather rows from three files, and 73,313 market rows from six files. Full-file record-ID audits reported zero duplicates in all three. These are source-domain exports, not proof of model readiness. The notebook source has since received additional fixes to KCEP soil role classification and date parsing/diagnostics; rerun it in Kaggle before relying on refreshed outputs.
 
 ## Soil sources and evidence types
 
