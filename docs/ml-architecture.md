@@ -13,9 +13,7 @@ The first geographic priority is Meru County, followed by other Kenyan counties.
 
 ## Dataset products
 
-The unified source-row CSV produced by Notebook 03 remains the auditable source inventory. It is **not** any of the three model-ready datasets and must not be treated as a joined training matrix.
-
-Prepare three separate, documented model datasets from verified source rows:
+The source inventory JSON produced by Notebook 03 remains the audit record. Notebook 03 writes exactly three separate domain CSVs: `msimu_soil_dataset.csv`, `msimu_weather_dataset.csv` and `msimu_market_dataset.csv`. There is no unified training CSV and no cross-domain join. These are curated source-domain datasets; they are not automatically model-ready until labels/targets, units, coverage and leakage are validated. Each CSV preserves source rows, original columns and provenance. A source that legitimately spans multiple domains can be represented independently in more than one output.
 
 | Dataset | Required content | Intended label/target |
 |---|---|---|
