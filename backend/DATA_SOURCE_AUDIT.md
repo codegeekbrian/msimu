@@ -8,11 +8,11 @@
 
 Use the requested geography in this order:
 
-1. Retain records in **Meru** when available for the relevant source and variable.
-2. If Meru records are absent for that source/variable, use the **wider Eastern Region**.
+1. Audit the complete source file before exporting chunks. If it contains **Meru** records, retain only its Meru records.
+2. If that complete source file contains no Meru records, use the **wider Eastern Region** records.
 3. If neither geography has usable records, retain the source in the inventory with an exclusion reason; do not force it into a training export.
 
-For this project, wider Eastern Region means the former Eastern Province counties: **Embu, Isiolo, Kitui, Machakos, Marsabit, Meru, Makueni and Tharaka-Nithi**. Preserve the original county and add a geography-tier field such as `Meru` or `Eastern_fallback`. Do not infer county from a loose bounding box.
+For this project, wider Eastern Region means the former Eastern Province counties: **Embu, Isiolo, Kitui, Machakos, Marsabit, Meru, Makueni and Tharaka-Nithi**. Preserve the original county and add `geography_tier` (`Meru` or `Eastern_fallback`). Missing county values are resolved row-by-row from valid coordinates only when the administrative boundary lookup is available. Never infer county from a loose bounding box. A source with no defensible Meru/Eastern geography remains inventory-only.
 
 ## 2. Verified source schemas and evidence
 
@@ -141,7 +141,7 @@ A published KAMIS market page uses a query form such as `/index.php/site/market?
 
 Values show that price strings can include units (for example, KSh per Kg); some wholesale/retail/supply fields are blank. Parse value and unit separately, retain the raw text, and never assume that supply volume is a standard demand measure—the official table does not provide a consistent unit definition.
 
-**Scraping decision:** prioritize official KAMIS pages or documented exports/API. Confirm pagination, product identifiers, response structure, usage terms and current accessibility before writing a collector. A third-party dashboard reports use of a KIAMIS endpoint named `/api/farmer_daily_market_data`, but this is not yet independently verified as an official public API. Do not hard-code that endpoint as an official source without testing it against the Ministry portal.
+**Collector implemented in Notebook 03:** a best-effort request to the public Ministry market page with `per_page=3000`, followed by HTML-table parsing. It accepts a table only when all ten expected columns are present, saves the raw table plus source URL/retrieval time under the temporary Kaggle cache, and logs failures/schema changes rather than guessing product IDs or bypassing access controls. The public page's pagination completeness, current response and Ministry reuse terms still require verification in a Kaggle run. A third-party dashboard reports use of `/api/farmer_daily_market_data`; this remains an unverified third-party discovery lead, not an official API contract.
 
 ### 2.9 KIAMIS third-party dashboard — discovery lead, not primary dataset
 
@@ -159,7 +159,7 @@ Its public page reports Meru market coverage including Maua, Kangeta, Ngundune a
 
 ## 3. Data collection / scraping priorities
 
-1. **KAMIS official market pages/export:** highest priority scrape candidate. Capture raw HTML/CSV/JSON, retrieval time, source URL and page parameters. Use polite rate limits, cache responses, and incremental updates. Stop if access controls or terms prohibit collection.
+1. **KAMIS official market page:** a best-effort HTML table collector is now in Notebook 03. Verify that it returns the expected table, determine whether pagination is complete, and confirm reuse terms before production use. Cache responses and use polite rate limits.
 2. **WFP/HDX prices:** download the published tabular source rather than scrape its viewer. Use the exact schema above and preserve WFP attribution.
 3. **SoilHive KCEP-CRAL:** download the source package and inspect actual file headers. No scraping is needed if direct download is available.
 4. **Kenya Soil Health Data 2026 and Chuka trial workbook:** use their original repository downloads and inspect the actual files. Do not scrape article text as a substitute for data.
@@ -175,7 +175,7 @@ A dataset may contribute model features without being a valid supervised trainin
 - **Aggregated county crop production:** retain as contextual/county-level evidence; never represent it as farm-level yield.
 - **Modelled soil/weather layers:** retain evidence type and spatial resolution; do not relabel as observed field measurements.
 
-## 5. Required final file-level audit before Notebook 03 changes
+## 5. Required file-level audit after the first consolidated importer pass
 
 For every downloaded file, record:
 - publisher, canonical URL, version/retrieval date and licence;
@@ -186,4 +186,14 @@ For every downloaded file, record:
 - target variable definition and whether it links to features at the same plot/location/season;
 - decision: approved, feature-only, context-only, access request, or excluded.
 
-Only after this audit should the notebook importer and the three domain CSV mappings be updated in one consolidated change. Keep the three CSVs separate; no cross-domain join.
+The consolidated importer pass is now committed on `develop`. The next gate is a fresh Kaggle execution and review of the actual download logs, exact headers, geography-tier decisions, row counts, units and source-level diagnostics. Fix any defects found in one follow-up pass. Keep the three CSVs separate; no cross-domain join.
+
+
+## 6. Current Notebook 03 implementation notes
+
+- WFP's source-specific administrative mapping is corrected: `admin1` is the region/province and `admin2` is the county. Both original columns remain in the `source__` fields.
+- Geographic tier is audited across the complete source file before chunked writing. This avoids selecting Eastern fallback from an early chunk when Meru appears in a later chunk of the same file.
+- `geography_tier` is preserved in each output row.
+- The KAMIS collector is best-effort only. A successful HTTP response is not proof that all pages or historical records were collected.
+- The KAMIS numeric parser prefers retail where present, otherwise wholesale, extracts the displayed numeric value and unit, and preserves the original raw fields. Supply volume remains an unstandardized source field until its unit is established.
+- The code has not yet been run in Kaggle after these edits. Do not report new dataset row counts or scraper success until the saved Kaggle execution is inspected.
