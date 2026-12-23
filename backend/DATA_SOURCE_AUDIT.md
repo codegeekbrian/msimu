@@ -8,7 +8,7 @@
 
 Use the requested geography in this order:
 
-1. Audit the complete source file before exporting chunks. If it contains **Meru** records, retain only its Meru records.
+1. Audit the complete source dataset (including partitioned files from the same recognized source) before exporting chunks. If it contains **Meru** records, retain only its Meru records.
 2. If that complete source file contains no Meru records, use the **wider Eastern Region** records.
 3. If neither geography has usable records, retain the source in the inventory with an exclusion reason; do not force it into a training export.
 
@@ -192,7 +192,7 @@ The consolidated importer pass is now committed on `develop`. The next gate is a
 ## 6. Current Notebook 03 implementation notes
 
 - WFP's source-specific administrative mapping is corrected: `admin1` is the region/province and `admin2` is the county. Both original columns remain in the `source__` fields.
-- Geographic tier is audited across the complete source file before chunked writing. This avoids selecting Eastern fallback from an early chunk when Meru appears in a later chunk of the same file.
+- Geographic tier is audited across the complete source dataset, including recognized partitions, before chunked writing. This avoids selecting Eastern fallback from an early chunk when Meru appears in a later chunk of the same file.
 - `geography_tier` is preserved in each output row.
 - The KAMIS collector is best-effort only. A successful HTTP response is not proof that all pages or historical records were collected.
 - The KAMIS numeric parser prefers retail where present, otherwise wholesale, extracts the displayed numeric value and unit, and preserves the original raw fields. Supply volume remains an unstandardized source field until its unit is established.
