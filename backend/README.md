@@ -19,7 +19,7 @@ The detailed dataset, target, output, evaluation and integration contracts are i
 |---|---|
 | 01_crop_suitability_baseline.ipynb | Initial generic crop-label benchmark; not Kenyan ground-truth validation |
 | 02_crop_suitability_validation.ipynb | Train candidate models, select on validation data and evaluate on a held-out test set for the generic benchmark |
-| 03_kenya_data_inventory.ipynb | Collect and audit relevant Kenya/East Africa source datasets; export three independent domain CSVs and an auditable source inventory |
+| 03_kenya_dataset_preparation.ipynb | Collect and audit relevant Kenya/East Africa source datasets; export three independent domain CSVs and an auditable source inventory |
 
 The next modelling notebooks will prepare and validate the three domain datasets and train the soil, weather and market models. All three model workflows must include training, validation and testing; we should run the complete workflow together rather than treating each model as an isolated manual sequence.
 
