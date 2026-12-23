@@ -19,7 +19,7 @@ The detailed dataset, target, output, evaluation and integration contracts are i
 |---|---|
 | 01_crop_suitability_baseline.ipynb | Initial generic crop-label benchmark; not Kenyan ground-truth validation |
 | 02_crop_suitability_validation.ipynb | Train candidate models, select on validation data and evaluate on a held-out test set for the generic benchmark |
-| 03_kenya_data_inventory.ipynb | Collect and audit relevant Kenya/East Africa source datasets; build the auditable unified source-row CSV |
+| 03_kenya_data_inventory.ipynb | Collect and audit relevant Kenya/East Africa source datasets; export three independent domain CSVs and an auditable source inventory |
 
 The next modelling notebooks will prepare and validate the three domain datasets and train the soil, weather and market models. All three model workflows must include training, validation and testing; we should run the complete workflow together rather than treating each model as an isolated manual sequence.
 
@@ -39,7 +39,7 @@ New source additions are registered in Notebook 03:
 
 The KNBS 2025 PDF is downloaded to the temporary Kaggle cache. SoilHive catalogue sample counts are not counted as downloaded training records. I check actual Meru coverage, date ranges, units, licence and measurement type before using any source.
 
-## Unified data and modelling inputs
+## Three independent datasets and modelling inputs
 
 Notebook 03 writes msimu_kenya_unified_dataset.csv and kenya_dataset_inventory.json directly into /kaggle/working/. It keeps raw source downloads and intermediate files under /kaggle/temp/msimu_cache/.
 
