@@ -52,7 +52,7 @@ A successful download or CSV export does not make a dataset training-ready.
 - Fit preprocessing on training data only. Tune on validation data and evaluate the held-out test set once.
 - Report per-crop and per-location performance, suitable regression/classification metrics, coverage, baselines, leakage checks and uncertainty.
 
-The previous soil-empty failure was corrected by importing KCEP-CRAL. The latest executed run had zero duplicate record IDs; market dates were complete, weather had 0.87% missing dates, and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses explicit parsing fallbacks for `YYYYMMDD`, `YYYY-MM` and `YYYYMM`, and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
+The previous soil-empty failure was corrected by importing KCEP-CRAL. AfSIS is now added as a second public soil source in the notebook; its actual contribution depends on the next successful Kaggle run and must be checked in the AfSIS download/join log. The latest executed run had zero duplicate record IDs; market and weather dates were complete (0% missing), and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses explicit parsing fallbacks for `YYYYMMDD`, `YYYY-MM` and `YYYYMM`, and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
 
 ## Kaggle workflow
 
@@ -60,7 +60,7 @@ The previous soil-empty failure was corrected by importing KCEP-CRAL. The latest
 2. Enable Internet in Notebook options for public-source downloads.
 3. Run all cells from the beginning.
 4. Inspect the source download log, source inventory, three domain diagnostics and source-level export log.
-5. Confirm the soil file contains KCEP-CRAL rows and distinct evidence-type tags; confirm actual county/coordinate coverage.
+5. Confirm the soil file contains KCEP-CRAL and AfSIS rows where downloads succeeded, distinct evidence-type/lab tags, AfSIS georeference match counts, and actual Kenya/Meru coordinate coverage.
 6. Confirm market dates and record IDs are valid. Investigate any failed source or duplicate IDs rather than hiding them.
 7. Save a Kaggle Version so the files in `/kaggle/working/` appear in that version's Output.
 8. Push the executed notebook back to GitHub `develop` for review.
