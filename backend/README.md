@@ -21,8 +21,9 @@ The recommendation engine combines the three model outputs with location, season
 | `01_crop_suitability_baseline.ipynb` | Generic benchmark only; not Kenyan ground-truth validation |
 | `02_crop_suitability_validation.ipynb` | Benchmark training, validation, model selection and held-out testing |
 | `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Kenya/East Africa source data into three independent domain CSVs |
+| `04_train_validate_test_models.ipynb` | Load the three separate CSVs, audit targets, and run gated independent train/validation/test pipelines only after each target contract is approved |
 
-Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. The notebook source was updated to ingest the public KCEP-CRAL LDSF soil tables; it has **not yet been rerun in Kaggle**, so no new soil row count or output is claimed.
+Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Notebook 04 reads those three CSVs as three independent inputs; attach the saved output from Notebook 03 as a Kaggle input, or use `/kaggle/working/` when both notebooks run in the same session. The latest executed preparation run on 23 December produced 2,287 soil rows from two KCEP-CRAL files, 133,190 weather rows from three files, and 73,313 market rows from six files. Full-file record-ID audits reported zero duplicates in all three. These are source-domain exports, not proof of model readiness. The notebook source has since received additional fixes to KCEP soil role classification and date parsing/diagnostics; rerun it in Kaggle before relying on refreshed outputs.
 
 ## Soil sources and evidence types
 
@@ -49,7 +50,7 @@ A successful download or CSV export does not make a dataset training-ready.
 - Fit preprocessing on training data only. Tune on validation data and evaluate the held-out test set once.
 - Report per-crop and per-location performance, suitable regression/classification metrics, coverage, baselines, leakage checks and uncertainty.
 
-The previous Kaggle run completed without notebook exceptions but failed the data-quality gate: the soil export was empty, and the market export had missing observation dates and duplicate record IDs. The latest source changes address the soil import and tabular handling, but all outputs must be regenerated and re-audited in Kaggle before training.
+The previous soil-empty failure was corrected by importing KCEP-CRAL. The latest executed run had zero duplicate record IDs; market dates were complete, weather had 0.87% missing dates, and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses more robust date parsing and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
 
 ## Kaggle workflow
 
@@ -71,3 +72,14 @@ See [Kaggle ↔ Hugging Face setup and model publishing](MODEL_PUBLISHING.md). C
 ## Branch policy
 
 I keep project changes on `develop`. Raw datasets, access tokens and large model binaries do not belong in GitHub source history.
+
+
+## How the three CSVs become model inputs
+
+The CSVs are inputs to offline training in Notebook 04, not files the farmer uploads. Attach the saved Kaggle Output from Notebook 03 to Notebook 04. Each CSV is loaded independently. The training notebook starts with all target configurations unset and blocks fitting until the target, features, units, geography and split strategy are explicitly approved.
+
+- **Soil:** the current KCEP-CRAL tables provide soil properties/evidence, not crop-specific response labels. A soil suitability model needs independently observed crop outcomes or validated crop-response/suitability labels aligned to the soil samples. Do not train crop recommendations directly from pH/N/P/K alone.
+- **Weather:** rainfall/weather records need crop-season outcome labels (for example, observed yield or a defensible crop-season response) aligned to the same geography and season. Weather-only rows are not crop-suitability labels.
+- **Market:** dated observed prices can support price forecasting after harmonising commodity, market, unit, currency and price type. Keep derived price indices separate from observed transaction prices; imports/trade are context signals, not direct county demand labels. Use chronological backtesting.
+
+For soil/weather, hold out locations, farms or seasons to test geographic generalisation. For market, split strictly by time. Fit imputation/encoding/scaling on training data only, use validation for model selection and reserve the test set for final evaluation. The three trained models remain separate; the recommendation engine consumes their outputs through a documented common prediction contract.
