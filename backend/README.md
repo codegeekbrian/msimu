@@ -41,9 +41,14 @@ The KNBS 2025 PDF is downloaded to the temporary Kaggle cache. SoilHive catalogu
 
 ## Three independent datasets and modelling inputs
 
-Notebook 03 writes msimu_kenya_unified_dataset.csv and kenya_dataset_inventory.json directly into /kaggle/working/. It keeps raw source downloads and intermediate files under /kaggle/temp/msimu_cache/.
+Notebook 03 writes three separate CSVs directly into `/kaggle/working/`:
+- `msimu_soil_dataset.csv`
+- `msimu_weather_dataset.csv`
+- `msimu_market_dataset.csv`
 
-The unified CSV is an auditable source-row table, not a joined training matrix. It preserves source fields and source provenance. The three model-ready datasets must be derived separately, with validated labels/targets and aligned spatial/temporal keys. HarvestStat records are limited to East African Community countries before merging; I filter country_code == KE for Kenya-only experiments. The derived crop_yield_ml.csv export is excluded from the unified table to avoid double-counting the underlying HarvestStat data. Kisumu production records remain labelled as Kisumu-only data, not Meru observations. Price indices, observed prices, county production totals and trade proxies remain distinct evidence types.
+It also writes `kenya_dataset_inventory.json` with source-level provenance and independent dataset diagnostics. There is deliberately no unified training CSV and no cross-domain join. Each output preserves source rows and original columns, with standard metadata added for filtering and diagnosis. A source spanning multiple domains may be represented independently in more than one output; records are not merged across domains. Location-only files remain in the inventory until a defensible spatial-processing step is implemented.
+
+These curated exports are source-domain datasets, not automatically model-ready. Target validity, units, geography, time coverage and leakage still require separate checks. HarvestStat records are limited to East African Community countries; Kenya-only experiments must filter `country_code == KE`. Kisumu production remains labelled as Kisumu-only, not Meru. Price indices, observed prices, county production totals and trade proxies remain distinct evidence types.
 
 ## Kaggle output workflow
 
