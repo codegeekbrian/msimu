@@ -13,6 +13,12 @@ const { renderForecast } = await import('../views/forecast.view.js');
 const { renderFeed } = await import('../views/feed.view.js');
 const { renderPlanner, getSpread } = await import('../views/planner.view.js');
 const { renderTabBar } = await import('../components/tab-bar.ui.js');
+const { renderSettings } = await import('../views/settings.view.js');
+const { renderAbout } = await import('../views/about.view.js');
+const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
+const { CROP_LOOK } = await import('../data/crops3d.data.js');
+const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');
+await import('../components/field-3d.ui.js');
 
 const css = readFileSync(fileURLToPath(new URL('dist/styles.css', ROOT)), 'utf8');
 const problems = [];
@@ -26,8 +32,8 @@ const base = { open: null, sort: 'change', filter: 'all', q: '', mine: ['maize']
 const cases = [];
 for (const lang of ['sw', 'en']) {
   const t = WORDS[lang];
-  const make = (label, fn, over = {}) => cases.push([`${lang}/${label}`, () => fn({ t, lang, sets, state: { ...base, ...over } })]);
-  make('home', renderHome); make('forecast', renderForecast, { month: 2 }); make('planner', renderPlanner);
+  const make = (label, fn, over = {}) => cases.push([`${lang}/${label}`, () => fn({ t, lang, sets, state: { lang, ...base, ...over } })]);
+  make('home', renderHome); make('forecast', renderForecast, { month: 2 }); make('planner', renderPlanner); make('settings', renderSettings); make('settings/confirm', renderSettings, { confirmReset: true }); make('about', renderAbout);
   for (const crop of ['maize', 'beans', 'potatoes']) for (const range of [3, 6, 12]) make(`forecast/${crop}/${range}`, renderForecast, { open: crop, range });
   for (const sub of ['weather', 'news']) make(`feed/${sub}`, renderFeed, { sub });
   cases.push([`${lang}/tabs`, () => renderTabBar(t, 'feed')]);
@@ -35,7 +41,7 @@ for (const lang of ['sw', 'en']) {
 for (const [label, run] of cases) {
   let html = '';
   try { html = run(); } catch (e) { problems.push(`${label}: threw ${e.message}`); continue; }
-  for (const bad of ['undefined', 'NaN', 'Invalid Date', 'Infinity', '[object']) check(!html.includes(bad), `${label}: output contains "${bad}"`);
+  for (const bad of ['undefined', 'NaN', 'Invalid Date', 'Infinity', '[object', '\uFFFD']) check(!html.includes(bad), `${label}: output contains "${bad}"`);
   check(html.length > 200, `${label}: output suspiciously short`);
   for (const m of html.matchAll(/class="([^"]+)"/g)) m[1].split(/\s+/).forEach(c => used.add(c));
 }
@@ -47,6 +53,16 @@ check(!missing.length, `classes missing from dist/styles.css: ${missing.join(' '
 check(getSpread([10, 0, 0]) === 0, 'spread: one crop should be 0');
 check(getSpread([5, 5, 5]) === 100, 'spread: even split should be 100');
 check(getSpread([0, 0, 0]) === 0, 'spread: empty should be 0');
+const lookCrops = new Set([...EXTRA_CROPS, ...Object.keys(DEFAULT_ACRES), ...sets.forecasts.data.items.map(i => i.crop)]);
+for (const crop of lookCrops) check(crop in CROP_LOOK, '3D look missing for crop: ' + crop);
+for (const [crop, look] of Object.entries(CROP_LOOK)) check(/^#[0-9a-f]{6}$/i.test(look.color) && /^#[0-9a-f]{6}$/i.test(look.leaf) && look.height > 0 && look.width > 0, '3D look incomplete: ' + crop);
+const lay = getFieldLayout({ maize: 4, beans: 3, potatoes: 0, onions: 1 }, FIELD.width, FIELD.gap);
+check(lay.length === 3, 'layout: zero acres should get no strip, got ' + lay.length);
+const lastStrip = lay[lay.length - 1];
+check(Math.abs(lastStrip.x + lastStrip.w / 2 - FIELD.width / 2) < 0.01, 'layout: strips should fill the field width');
+check(Math.abs(lay[0].w / lay[1].w - 4 / 3) < 0.01, 'layout: strip width should follow acres');
+check(getFieldLayout({}, FIELD.width, FIELD.gap).length === 0, 'layout: empty land should give no strips');
+check(getRainTotal(sets.weather) >= 0 && getRainTotal(null) === 0, 'rain total: bad number');
 const s43 = getSpread([4, 3, 3]);
 check(s43 > 90 && s43 < 100, `spread: 4/3/3 gave ${s43}`);
 

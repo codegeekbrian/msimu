@@ -13,11 +13,8 @@
 <body class="bg-ground font-sans text-ink">
   <header class="mx-auto relative z-30 flex max-w-md md:max-w-3xl lg:max-w-5xl items-center justify-between px-6 pt-8">
     <h1 id="title" class="font-head text-lg font-semibold"></h1>
-    <details class="relative"><summary aria-label="Menu" class="grid size-11 cursor-pointer list-none place-items-center rounded-full border border-ink/25 text-xl">&#8942;</summary>
-      <div class="absolute right-0 mt-2 grid w-52 gap-1 rounded-2xl border border-line bg-card p-2 text-sm">
-        <button id="lang" type="button" class="min-h-11 rounded-xl px-3 text-left"></button>
-        <span id="settings" class="px-3 py-2 text-soft"></span>
-      </div></details>
+    <details id="more" class="relative"><summary aria-label="Menu" class="grid size-11 cursor-pointer list-none place-items-center rounded-full border border-ink/25 text-xl">&#8942;</summary>
+      <nav id="menu" aria-label="More" class="absolute right-0 mt-2 grid w-44 gap-1 rounded-2xl border border-line bg-card p-2 text-sm"></nav></details>
   </header>
   <div id="notes" class="mx-auto grid max-w-md md:max-w-3xl lg:max-w-5xl gap-2 px-6 pt-3" aria-live="polite"></div>
   <main id="view" class="mx-auto grid max-w-md md:max-w-3xl lg:max-w-5xl gap-5 px-6 pb-32 pt-5"></main>

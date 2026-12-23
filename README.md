@@ -10,6 +10,23 @@ The work has two connected tracks:
 
 - **Crop suitability:** assess which crops may be suitable under observed soil, weather and agronomic conditions.
 - **Market analysis:** study historical market prices and related information to estimate possible price trends and returns, with uncertainty clearly communicated.
+## What works
+- **Home:** your crops, weather and crop ideas (you pick what shows)
+- **Forecast:** sample price forecasts and history, with search, filter and sort
+- **Feed:** weather and news
+- **Planner:** split your land between crops in a 3D field and see the spread score
+- **Weather:** live from Open-Meteo (free tier is non-commercial), with sample data if it fails
+
+## Tech
+Vanilla JS modules and Tailwind CSS 4. three.js (kept in `frontend/vendor/`) draws the planner field. Planned: Python models on Kaggle.
+
+## Run
+```bash
+cd frontend
+npm install
+npm start                  # builds, then serves this folder
+```
+Open http://localhost:8000 (opening `index.html` as a file will not work).
 
 Suitability and profitability are different questions. A crop may be agronomically suitable without being the most profitable option. I will keep those outputs separate and combine them only when the underlying data supports it.
 

@@ -2,6 +2,7 @@
   "name": "soko-frontend",
   "private": true,
   "scripts": {
+    "start": "npm run build && python -m http.server 8000",
     "build": "tailwindcss -i styles/input.css -o dist/styles.css --minify",
     "watch": "tailwindcss -i styles/input.css -o dist/styles.css --watch"
   },

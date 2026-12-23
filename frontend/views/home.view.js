@@ -1,6 +1,6 @@
-import { renderSearch, renderRow, renderIcon } from '../components/market.ui.js';
+import { renderSearch, renderRow } from '../components/market.ui.js';
 import { renderNote } from '../components/note.ui.js';
-import { EXTRA_CROPS, HOME_WIDGETS } from '../config/app.config.js';
+import { EXTRA_CROPS } from '../config/app.config.js';
 import { getWeekday, getCropName } from '../utils/format.util.js';
 
 const CARD = 'rounded-3xl border border-line bg-card';
@@ -30,9 +30,6 @@ const WIDGETS = { crops: renderCrops, weather: renderSky, ideas: renderIdeas };
 
 export function renderHome(ctx) {
   const { t, state } = ctx;
-  const options = HOME_WIDGETS.map(id => `<label class="flex min-h-11 items-center gap-3 text-sm">
-    <input type="checkbox" data-widget="${id}" ${state.widgets.includes(id) ? 'checked' : ''}>${t.widgets[id]}</label>`).join('');
   return `${renderSearch(t, state.q)}
-    ${state.widgets.map(id => WIDGETS[id]?.(ctx) || '').join('')}
-    <details class="wide" data-custom ${state.custom ? 'open' : ''}><summary class="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 text-sm text-soft">${renderIcon('sliders')}${t.custom}</summary>${options}</details>`;
+    ${state.widgets.map(id => WIDGETS[id]?.(ctx) || '').join('')}`;
 }

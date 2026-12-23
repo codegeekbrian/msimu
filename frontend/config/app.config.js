@@ -14,3 +14,6 @@ export const DEFAULT_WIDGETS = ['crops', 'weather'];
 export const DEFAULT_MINE = ['maize', 'beans'];
 export const LIVE_WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=0.05&longitude=37.65&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Africa%2FNairobi&forecast_days=5';
 export const MAX_ACRES = 50;
+export const APP_VERSION = '0.1.0';
+export const FIELD = { width: 8, depth: 5, gap: 0.08, spacing: 0.36, dropsPerMm: 12, maxDrops: 700 };
+export const LANGS = [{ id: 'sw', label: 'Kiswahili' }, { id: 'en', label: 'English' }];

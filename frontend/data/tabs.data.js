@@ -6,3 +6,4 @@ export const TABS = [
 ];
 
 export const FEED_TABS = ['weather', 'news'];
+export const MENU = ['settings', 'about'];
