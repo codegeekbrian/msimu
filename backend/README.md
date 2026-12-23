@@ -1,80 +1,73 @@
-# Backend and modelling workflow
+# Backend: data, models and recommendation engine
 
-I use this folder for data preparation, model training, validation and testing for Msimu. I run the notebooks in Kaggle and keep notebook source and executed results on GitHub.
+I use this folder to prepare the Kenya datasets, train and evaluate the three domain models, and define the prediction workflow. Kaggle is the compute environment; GitHub `develop` is the source-control branch.
 
-## Agreed ML architecture
+## Architecture
 
-**3 domain datasets → 3 independent ML models → 1 recommendation engine.**
+**Three independent datasets → three independent models → one deterministic recommendation engine.**
 
-- Soil dataset → crop-specific soil suitability model.
-- Weather dataset → crop/season weather suitability model.
-- Market dataset → market price and/or demand forecasting model.
-- One deterministic recommendation engine combines the three model outputs and ranks candidate crops. It is not a fourth ML model.
+| Domain | Dataset | Model task |
+|---|---|---|
+| Soil | `msimu_soil_dataset.csv` | Learn crop-specific response to soil properties when defensible crop-response targets are available |
+| Weather | `msimu_weather_dataset.csv` | Learn crop/season response to weather when outcomes are aligned to location and season |
+| Market | `msimu_market_dataset.csv` | Forecast dated market prices and/or demand signals at a defined geography and horizon |
 
-The detailed dataset, target, output, evaluation and integration contracts are in [the ML architecture document](../docs/ml-architecture.md).
+The recommendation engine combines the three model outputs with location, season, constraints and farmer preferences. It is not a fourth ML model. The datasets remain separate: no unified CSV and no arbitrary cross-domain joins.
 
-## Notebook sequence
+## Notebooks
 
 | Notebook | Purpose |
 |---|---|
-| 01_crop_suitability_baseline.ipynb | Initial generic crop-label benchmark; not Kenyan ground-truth validation |
-| 02_crop_suitability_validation.ipynb | Train candidate models, select on validation data and evaluate on a held-out test set for the generic benchmark |
-| 03_kenya_dataset_preparation.ipynb | Collect and audit relevant Kenya/East Africa source datasets; export three independent domain CSVs and an auditable source inventory |
+| `01_crop_suitability_baseline.ipynb` | Generic benchmark only; not Kenyan ground-truth validation |
+| `02_crop_suitability_validation.ipynb` | Benchmark training, validation, model selection and held-out testing |
+| `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Kenya/East Africa source data into three independent domain CSVs |
 
-The next modelling notebooks will prepare and validate the three domain datasets and train the soil, weather and market models. All three model workflows must include training, validation and testing; we should run the complete workflow together rather than treating each model as an isolated manual sequence.
+Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. The notebook source was updated to ingest the public KCEP-CRAL LDSF soil tables; it has **not yet been rerun in Kaggle**, so no new soil row count or output is claimed.
 
-I keep the work on the develop branch only. Meru County is the first geographic priority, followed by the rest of Kenya and relevant East African records where they support regional training.
+## Soil sources and evidence types
 
-## Data scope
+Notebook 03 queries the World Agroforestry Dataverse API for **KCEP-CRAL LDSF** (DOI [10.34725/DVN/CBHCKS](https://data.worldagroforestry.org/dataset.xhtml?persistentId=doi:10.34725/DVN/CBHCKS)). It downloads the documented plot-property and MIR soil-prediction tab files when the public API is reachable.
 
-I collect the seven source-data families needed to construct the three domain datasets: weather, soil, location, crop history, agricultural production, market prices and market demand.
+- LDSF plot observations and MIR-predicted soil properties are tagged as different evidence types. MIR predictions are not laboratory reference measurements.
+- The dataset includes Kenyan action areas such as Embu and Tharaka Nithi. Meru coverage must be verified from coordinates.
+- AfSIS is a public follow-up source; Kenya-specific records and coordinates still need auditing before import.
+- SoilHive OCP Kenya and Yara datasets remain restricted-access leads. I request access rather than bypassing controls.
+- SoilGrids and other raster products are modelled spatial estimates, not measured farm samples. They require a separate, documented spatial extraction step.
 
-The source inventory includes Kenya WFP and FEWS NET market-price observations, Kenya price-index signals, CHIRPS subnational rainfall, NDMA drought context, HarvestStat crop statistics, Kisumu production history, UN Comtrade trade data and KNBS/AFA crop-production tables. Only reviewed price observations/index sources and reviewed weather sources are exported into the model-domain CSVs. HarvestStat, Kisumu production, national trade and KNBS/AFA production remain inventory/context records until their targets and geographic meaning are suitable for a distinct modelling task.
+The notebook accepts CSV, Parquet, JSON/JSONL, Excel and tab-delimited `.tab`/`.tsv` sources. Tab-delimited files are streamed in chunks during export.
 
-New source additions are registered in Notebook 03:
-- KNBS National Agriculture Production Report 2025, covering 2020–2024 with county-level crop annexes.
-- CHIRPS v3, covering 1981 to near-present at 0.05-degree resolution. The notebook registers the source but does not download the global archive.
-- SoilHive OCP Kenya Cluster 1 and 2 (2024–2025) and Yara Kenya (2023). These datasets are access-restricted; I request permission rather than attempting to bypass access controls.
-- SoilHive AfSIS layers and ISRIC SoilGrids as soil-map sources. Modelled raster values remain distinct from measured soil samples; SoilGrids' REST API is currently paused, so I use its stable bulk/WMS alternatives when a spatial extraction is needed.
+## Data quality and model-readiness rules
 
-The KNBS 2025 PDF is downloaded to the temporary Kaggle cache. SoilHive catalogue sample counts are not counted as downloaded training records. I check actual Meru coverage, date ranges, units, licence and measurement type before using any source.
+A successful download or CSV export does not make a dataset training-ready.
 
-## Three independent datasets and modelling inputs
+- Keep source, licence, geography, observation period, units, depth, measurement method and evidence type.
+- Do not treat county production totals as farm-level yield, imports as direct county demand, price indices as transaction prices, or modelled rasters as field measurements.
+- Do not invent target labels. Soil-property measurements alone do not label which crop performs best.
+- Keep distinct laboratory methods and MIR calibrations identifiable; do not pool them as if interchangeable.
+- Filter regional datasets explicitly for Kenya (`country_code == KE`) for Kenya-only experiments.
+- Build train, validation and test splits with geographic and/or temporal separation. For market forecasting, use chronological backtesting.
+- Fit preprocessing on training data only. Tune on validation data and evaluate the held-out test set once.
+- Report per-crop and per-location performance, suitable regression/classification metrics, coverage, baselines, leakage checks and uncertainty.
 
-Notebook 03 writes three separate CSVs directly into `/kaggle/working/`:
-- `msimu_soil_dataset.csv`
-- `msimu_weather_dataset.csv`
-- `msimu_market_dataset.csv`
+The previous Kaggle run completed without notebook exceptions but failed the data-quality gate: the soil export was empty, and the market export had missing observation dates and duplicate record IDs. The latest source changes address the soil import and tabular handling, but all outputs must be regenerated and re-audited in Kaggle before training.
 
-It also writes `kenya_dataset_inventory.json` with source-level provenance and independent full-file diagnostics for record-ID uniqueness and observation-date coverage. There is deliberately no unified training CSV and no cross-domain join. CSV and Parquet sources are streamed in chunks; JSONL is chunked where supported. Excel and JSON files may still be loaded as a whole. Each output preserves source rows and original columns, with standard metadata added for filtering and diagnosis. The exporter uses source-level curation rather than assigning domains from broad keyword matches. It first builds a complete ordered schema for each CSV, then writes every source against that same schema; this prevents column shifts when source files have different fields. Publisher split names and source row numbers are retained as provenance. Location-only files remain in the inventory until a defensible spatial-processing step is implemented.
+## Kaggle workflow
 
-These curated exports are source-domain datasets, not automatically model-ready. Target validity, units, geography, time coverage and leakage still require separate checks. HarvestStat records are limited to East African Community countries; Kenya-only experiments must filter `country_code == KE`. Kisumu production remains labelled as Kisumu-only, not Meru. Price indices and observed prices remain distinct evidence types. WFP `admin1` is mapped to county and `admin2` to sub-county; this mapping must be checked against the source codebook. FEWS `period_date` and price-index `dates` are recognized as observation-date fields. Annual trade years and HarvestStat harvest years/months are not fabricated into monthly observation dates.
+1. Open the Kaggle notebook and pull the latest `develop` version from GitHub.
+2. Enable Internet in Notebook options for public-source downloads.
+3. Run all cells from the beginning.
+4. Inspect the source download log, source inventory, three domain diagnostics and source-level export log.
+5. Confirm the soil file contains KCEP-CRAL rows and distinct evidence-type tags; confirm actual county/coordinate coverage.
+6. Confirm market dates and record IDs are valid. Investigate any failed source or duplicate IDs rather than hiding them.
+7. Save a Kaggle Version so the files in `/kaggle/working/` appear in that version's Output.
+8. Push the executed notebook back to GitHub `develop` for review.
 
-## Current data-quality gate
+GitHub edits do not update an existing Kaggle Output. A fresh Kaggle execution and saved version are required.
 
-The last Kaggle run committed before the latest exporter repairs completed without notebook exceptions, but it was not a valid dataset-quality pass: the soil CSV was empty, the market export had no usable observation dates in the audited sample and duplicate record IDs, and production/history sources were mixed into the market domain. I have repaired the notebook source on `develop` to address the CSV schema alignment, source classification, date aliases, WFP administrative mapping, Parquet chunking, source-row identity and full-file diagnostics. These changes are not yet reflected in Kaggle outputs until I pull and rerun the notebook.
+## Hugging Face connection and model publishing
 
-The soil export is intentionally still empty until an accessible, documented soil-property source is added and processed. SoilGrids/SoilHive raster or polygon data needs a separate spatial extraction and evidence-type audit; an inventory entry is not a soil training row. I do not create soil records or crop-suitability labels to fill the file. No domain model should be trained from these exports until the rerun confirms schema integrity, valid targets, compatible units/geography and appropriate train/validation/test splits.
+See [Kaggle ↔ Hugging Face setup and model publishing](MODEL_PUBLISHING.md). Credentials belong in Kaggle Secrets, never in notebook source, output files or GitHub. Model uploads remain disabled until each model has passed its test evaluation and its artefacts are reviewed.
 
-## Kaggle output workflow
+## Branch policy
 
-1. Pull the latest develop branch into Kaggle.
-2. Enable Internet for configured public dataset retrieval.
-3. Run the notebook.
-4. Select Save Version and retain the run outputs. Files written to /kaggle/working/ are then attached to that saved Kaggle notebook version and visible in its Output section.
-5. Push the executed notebook back to develop so I can inspect the actual run outputs.
-
-GitHub's editor can update notebook source, but it cannot write into a live Kaggle runtime or attach files to Kaggle's Output dashboard. The notebook creates those files during its Kaggle execution.
-
-## Training and evaluation rules
-
-The existing benchmark experiment used 2,200 generic records and achieved 99.70% validation accuracy and 99.39% held-out test accuracy. This is a benchmark result, not evidence of Kenyan farm-level performance.
-
-For the new architecture, soil suitability, weather suitability and market forecasting are three separate supervised-learning tasks. Their targets must be independently defensible:
-- Soil suitability requires crop-specific observed or independently validated soil-response labels.
-- Weather suitability requires crop-season outcomes aligned to weather and geography.
-- Market forecasting requires dated price/demand targets and chronological evaluation.
-
-I do not treat county production totals as farm-level yield labels, price indices as observed transaction prices, or national imports as direct county demand. Training, validation and test sets must be created together with temporal and/or geographic separation to reduce leakage. Model comparisons use the same splits and report suitable metrics, not accuracy alone.
-
-The future prediction workflow should load compact saved models and their required features. It should not reload the entire raw-source inventory or repeat dataset discovery for every prediction.
+I keep project changes on `develop`. Raw datasets, access tokens and large model binaries do not belong in GitHub source history.
