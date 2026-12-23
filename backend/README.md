@@ -25,7 +25,7 @@ The recommendation engine combines the three model outputs with location, season
 | `04b_train_weather_model.ipynb` | Planned: independent weather model training, validation and testing |
 | `04c_train_market_model.ipynb` | Planned: independent market model training, validation and testing |
 
-Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Once dataset creation is complete, the three separate training notebooks will each read only their corresponding CSV from the saved output of Notebook 03. Training work is intentionally deferred until the datasets pass their quality and label-readiness checks. The latest executed preparation run on 23 December produced 2,287 soil rows from two KCEP-CRAL files, 133,190 weather rows from three files, and 73,313 market rows from six files. Full-file record-ID audits reported zero duplicates in all three. These are source-domain exports, not proof of model readiness. The notebook source has since received additional fixes to KCEP soil role classification and date parsing/diagnostics; rerun it in Kaggle before relying on refreshed outputs.
+Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Once dataset creation is complete, the three separate training notebooks will each read only their corresponding CSV from the saved output of Notebook 03. Training work is intentionally deferred until the datasets pass their quality and label-readiness checks. The latest saved Kaggle execution (23 December, before the AfSIS addition below) produced 2,287 soil rows from two KCEP-CRAL files, 133,190 weather rows from three files, and 73,313 market rows from six files. Full-file audits reported zero duplicate record IDs and zero unparseable source dates in all three exports. Missing observation dates were 65.59% for soil, 0% for weather and 0% for market. The soil date gap is contextual for static soil properties and must be interpreted by source/evidence type; do not invent sampling dates. These are source-domain exports, not proof of model readiness. The updated notebook now adds targeted AfSIS soil chemistry acquisition and fixes compact-date parsing; its new outputs are not yet verified because this GitHub edit has not been executed in Kaggle.
 
 ## Soil sources and evidence types
 
@@ -33,11 +33,11 @@ Notebook 03 queries the World Agroforestry Dataverse API for **KCEP-CRAL LDSF** 
 
 - LDSF plot observations and MIR-predicted soil properties are tagged as different evidence types. MIR predictions are not laboratory reference measurements.
 - The dataset includes Kenyan action areas such as Embu and Tharaka Nithi. Meru coverage must be verified from coordinates.
-- AfSIS is a public follow-up source; Kenya-specific records and coordinates still need auditing before import.
+- AfSIS Phase-I is now included in Notebook 03 as a targeted public import from the AWS open-data bucket. The notebook downloads only georeference and wet-chemistry CSV files (not the bulky OPUS spectra), joins wet-chemistry records to their own georeference table by the publisher's `SSN` sample identifier, preserves lab-file provenance, and audits matched/unmatched coordinates. The join is internal to AfSIS and does not combine the three Msimu domain datasets. Filter `country_code`/country to Kenya for Kenya-only work and inspect Meru coordinates; do not assume all Africa-wide AfSIS rows are Kenyan.
 - SoilHive OCP Kenya and Yara datasets remain restricted-access leads. I request access rather than bypassing controls.
 - SoilGrids and other raster products are modelled spatial estimates, not measured farm samples. They require a separate, documented spatial extraction step.
 
-The notebook accepts CSV, Parquet, JSON/JSONL, Excel and tab-delimited `.tab`/`.tsv` sources. Tab-delimited files are streamed in chunks during export.
+The notebook accepts CSV, Parquet, JSON/JSONL, Excel and tab-delimited `.tab`/`.tsv` sources. Tab-delimited files are streamed in chunks during export. The AfSIS importer is capped at 250 MB of selected CSVs and excludes spectral OPUS files.
 
 ## Data quality and model-readiness rules
 
@@ -52,7 +52,7 @@ A successful download or CSV export does not make a dataset training-ready.
 - Fit preprocessing on training data only. Tune on validation data and evaluate the held-out test set once.
 - Report per-crop and per-location performance, suitable regression/classification metrics, coverage, baselines, leakage checks and uncertainty.
 
-The previous soil-empty failure was corrected by importing KCEP-CRAL. The latest executed run had zero duplicate record IDs; market dates were complete, weather had 0.87% missing dates, and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses more robust date parsing and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
+The previous soil-empty failure was corrected by importing KCEP-CRAL. The latest executed run had zero duplicate record IDs; market dates were complete, weather had 0.87% missing dates, and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses explicit parsing fallbacks for `YYYYMMDD`, `YYYY-MM` and `YYYYMM`, and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
 
 ## Kaggle workflow
 
