@@ -19,9 +19,9 @@ Prepare three separate, documented model datasets from verified source rows:
 
 | Dataset | Required content | Intended label/target |
 |---|---|---|
-| soil_suitability_dataset.csv | Soil properties, depth, coordinates/admin geography, sampling date, crop identity where available, source and measurement type | Observed or independently validated crop-specific soil suitability/response. Do not manufacture labels from the same soil thresholds used as model inputs. |
-| weather_suitability_dataset.csv | Historical weather/season summaries aligned to crop, geography and season, with source and temporal coverage | Observed crop-season outcome, yield or independently validated suitability. County production totals remain county-level outcomes, not farm-level yield. |
-| market_forecasting_dataset.csv | Dated market/commodity observations, price type, unit/currency, market geography, and available supply/demand predictors | A clearly defined future price and/or demand target at a stated forecast horizon. Keep observed prices distinct from price indices and trade proxies. |
+| msimu_soil_dataset.csv → soil model-ready dataset after validation | Soil properties, depth, coordinates/admin geography, sampling date, crop identity where available, source and measurement type | Observed or independently validated crop-specific soil suitability/response. Do not manufacture labels from the same soil thresholds used as model inputs. |
+| msimu_weather_dataset.csv → weather model-ready dataset after validation | Historical weather/season summaries aligned to crop, geography and season, with source and temporal coverage | Observed crop-season outcome, yield or independently validated suitability. County production totals remain county-level outcomes, not farm-level yield. |
+| msimu_market_dataset.csv → market model-ready dataset after validation | Dated market/commodity observations, price type, unit/currency, market geography, and available supply/demand predictors | A clearly defined future price and/or demand target at a stated forecast horizon. Keep observed prices distinct from price indices and trade proxies. |
 
 Each row must preserve source_dataset, source_url, source_publisher, licence, observation_type, spatial_resolution, temporal_frequency, units, geography and observation date/season wherever available.
 
@@ -81,7 +81,7 @@ Do not silently substitute missing model outputs with zero or fabricate confiden
 
 ## Current repository status at architecture adoption
 
-- Notebook 03 builds an auditable multi-source unified CSV and inventory. It does not yet create the three model-ready datasets.
+- Notebook 03 exports three independent source-domain CSVs (soil, weather, market) plus a source inventory JSON and per-domain diagnostics. It does not join the domains or certify supervised-learning readiness.
 - Notebook 02 trains and tests a single crop-label classifier on the generic 2,200-row Crop_recommendation.csv benchmark. Its recorded 99.39% test accuracy is only a benchmark-split result; the notebook explicitly notes that it is not Kenyan geographic or seasonal validation.
 - Notebook 02 currently saves comparison and evaluation reports, not a production model artifact.
 - There are not yet three independently trained, validated and exported Kenya-focused models, nor the single recommendation engine.
