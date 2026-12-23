@@ -20,12 +20,16 @@ The recommendation engine combines the three model outputs with location, season
 |---|---|
 | `01_crop_suitability_baseline.ipynb` | Generic benchmark only; not Kenyan ground-truth validation |
 | `02_crop_suitability_validation.ipynb` | Benchmark training, validation, model selection and held-out testing |
-| `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Eastern Region-first source data into three independent domain CSVs |
+| `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Meru-first source data, using wider Eastern Region only when Meru is unavailable, into three independent domain CSVs |
 | `04a_train_soil_model.ipynb` | Planned: independent soil model training, validation and testing |
 | `04b_train_weather_model.ipynb` | Planned: independent weather model training, validation and testing |
 | `04c_train_market_model.ipynb` | Planned: independent market model training, validation and testing |
 
 Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Once dataset creation is complete, the three separate training notebooks will each read only their corresponding CSV from the saved output of Notebook 03. Training work is intentionally deferred until the datasets pass their quality and label-readiness checks. The last verified Kaggle run (Version 6) produced 6,599 soil rows from three files, 133,190 weather rows from three files, and 73,313 market rows from six files. That run had zero duplicate record IDs and zero unparseable dates; soil dates were 88.07% missing, while weather and market dates were complete. The AfSIS portion of that run included non-Kenyan African samples, so those counts are historical and MUST NOT be used as Eastern Region dataset counts. Notebook 03 has since been corrected to use Kenya ADM1 polygons to assign AfSIS points to the former Eastern Province counties and to enforce Eastern Region filtering across all three exports. The corrected code has not yet been executed in Kaggle; final regional row counts and source coverage remain unverified.
+
+## Source schema audit
+
+I maintain the column-level source findings, exact verified fields, evidence types, licenses, geographic rules, scraping priorities and outstanding file-header checks in [DATA_SOURCE_AUDIT.md](DATA_SOURCE_AUDIT.md). That audit is the gate before further Notebook 03 importer changes. A source description is not enough: exact downloadable headers, units, dates, location coverage and target linkage must be inspected.
 
 ## Soil sources and evidence types
 
@@ -47,7 +51,7 @@ A successful download or CSV export does not make a dataset training-ready.
 - Do not treat county production totals as farm-level yield, imports as direct county demand, price indices as transaction prices, or modelled rasters as field measurements.
 - Do not invent target labels. Soil-property measurements alone do not label which crop performs best.
 - Keep distinct laboratory methods and MIR calibrations identifiable; do not pool them as if interchangeable.
-- Notebook 03 now targets the former Eastern Province: Embu, Isiolo, Kitui, Machakos, Marsabit, Meru, Makueni and Tharaka-Nithi. County attributes are checked against this allowlist; point-only records are assigned using Kenya ADM1 polygons. Rows without defensible county/coordinate geography are excluded rather than silently mixed into the regional exports.
+- The intended geographic rule is Meru first; if Meru records are absent for a source/variable, use the wider Eastern Region (Embu, Isiolo, Kitui, Machakos, Marsabit, Meru, Makueni and Tharaka-Nithi). If neither has usable records, retain the source in the inventory with an exclusion reason. The current Notebook 03 code still needs the consolidated implementation of this source-level fallback rule; do not treat its existing Eastern-only export as compliant until that update is run and verified.
 - Build train, validation and test splits with geographic and/or temporal separation. For market forecasting, use chronological backtesting.
 - Fit preprocessing on training data only. Tune on validation data and evaluate the held-out test set once.
 - Report per-crop and per-location performance, suitable regression/classification metrics, coverage, baselines, leakage checks and uncertainty.
