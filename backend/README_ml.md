@@ -28,7 +28,7 @@ This is not Kenyan/Meru validation: the notebook has no verified farm location, 
 ## Requirements before training the three models
 
 1. Verify each source's provenance, licence, units, date coverage, geography and measurement type.
-2. Create three distinct model datasets from the unified source inventory; do not treat the unified CSV as a joined training matrix.
+2. Use Notebook 03's three independent source-domain CSVs: soil, weather and market. Do not create or rely on a unified training CSV or cross-domain join.
 3. Define and verify a defensible target for each model. Predictor-only data cannot train a supervised model without a valid target.
 4. Keep measured samples separate from modelled estimates and keep county/market/national aggregates at their true spatial resolution.
 5. Align records by crop, geography and time/season only when those keys are genuinely compatible.
