@@ -20,12 +20,12 @@ The recommendation engine combines the three model outputs with location, season
 |---|---|
 | `01_crop_suitability_baseline.ipynb` | Generic benchmark only; not Kenyan ground-truth validation |
 | `02_crop_suitability_validation.ipynb` | Benchmark training, validation, model selection and held-out testing |
-| `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Kenya/East Africa source data into three independent domain CSVs |
+| `03_kenya_dataset_preparation.ipynb` | Discover, download, inventory and curate Eastern Region-first source data into three independent domain CSVs |
 | `04a_train_soil_model.ipynb` | Planned: independent soil model training, validation and testing |
 | `04b_train_weather_model.ipynb` | Planned: independent weather model training, validation and testing |
 | `04c_train_market_model.ipynb` | Planned: independent market model training, validation and testing |
 
-Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Once dataset creation is complete, the three separate training notebooks will each read only their corresponding CSV from the saved output of Notebook 03. Training work is intentionally deferred until the datasets pass their quality and label-readiness checks. The latest saved Kaggle execution (23 December, before the AfSIS addition below) produced 2,287 soil rows from two KCEP-CRAL files, 133,190 weather rows from three files, and 73,313 market rows from six files. Full-file audits reported zero duplicate record IDs and zero unparseable source dates in all three exports. Missing observation dates were 65.59% for soil, 0% for weather and 0% for market. The soil date gap is contextual for static soil properties and must be interpreted by source/evidence type; do not invent sampling dates. These are source-domain exports, not proof of model readiness. The updated notebook now adds targeted AfSIS soil chemistry acquisition and fixes compact-date parsing; its new outputs are not yet verified because this GitHub edit has not been executed in Kaggle.
+Notebook 03 writes the three CSVs and `kenya_dataset_inventory.json` to `/kaggle/working/`. Temporary downloads and caches belong under `/kaggle/temp/msimu_cache/`. Once dataset creation is complete, the three separate training notebooks will each read only their corresponding CSV from the saved output of Notebook 03. Training work is intentionally deferred until the datasets pass their quality and label-readiness checks. The last verified Kaggle run (Version 6) produced 6,599 soil rows from three files, 133,190 weather rows from three files, and 73,313 market rows from six files. That run had zero duplicate record IDs and zero unparseable dates; soil dates were 88.07% missing, while weather and market dates were complete. The AfSIS portion of that run included non-Kenyan African samples, so those counts are historical and MUST NOT be used as Eastern Region dataset counts. Notebook 03 has since been corrected to use Kenya ADM1 polygons to assign AfSIS points to the former Eastern Province counties and to enforce Eastern Region filtering across all three exports. The corrected code has not yet been executed in Kaggle; final regional row counts and source coverage remain unverified.
 
 ## Soil sources and evidence types
 
@@ -33,7 +33,7 @@ Notebook 03 queries the World Agroforestry Dataverse API for **KCEP-CRAL LDSF** 
 
 - LDSF plot observations and MIR-predicted soil properties are tagged as different evidence types. MIR predictions are not laboratory reference measurements.
 - The dataset includes Kenyan action areas such as Embu and Tharaka Nithi. Meru coverage must be verified from coordinates.
-- AfSIS Phase-I is now included in Notebook 03 as a targeted public import from the AWS open-data bucket. The notebook downloads only georeference and wet-chemistry CSV files (not the bulky OPUS spectra), joins wet-chemistry records to their own georeference table by the publisher's `SSN` sample identifier, preserves lab-file provenance, and audits matched/unmatched coordinates. The join is internal to AfSIS and does not combine the three Msimu domain datasets. Filter `country_code`/country to Kenya for Kenya-only work and inspect Meru coordinates; do not assume all Africa-wide AfSIS rows are Kenyan.
+- AfSIS Phase-I is now included in Notebook 03 as a targeted public import from the AWS open-data bucket. The notebook downloads only georeference and wet-chemistry CSV files (not bulky OPUS spectra), joins wet-chemistry records to their own georeference table by the publisher's `SSN` sample identifier, and uses Kenya ADM1 polygons from geoBoundaries to assign counties. Only samples inside Embu, Isiolo, Kitui, Machakos, Marsabit, Meru, Makueni and Tharaka-Nithi are written to the Eastern Region AfSIS input. Unmatched and out-of-region points are excluded and counted in the acquisition log. This join is internal to AfSIS and does not combine the three Msimu domain datasets.
 - SoilHive OCP Kenya and Yara datasets remain restricted-access leads. I request access rather than bypassing controls.
 - SoilGrids and other raster products are modelled spatial estimates, not measured farm samples. They require a separate, documented spatial extraction step.
 
@@ -47,12 +47,12 @@ A successful download or CSV export does not make a dataset training-ready.
 - Do not treat county production totals as farm-level yield, imports as direct county demand, price indices as transaction prices, or modelled rasters as field measurements.
 - Do not invent target labels. Soil-property measurements alone do not label which crop performs best.
 - Keep distinct laboratory methods and MIR calibrations identifiable; do not pool them as if interchangeable.
-- Filter regional datasets explicitly for Kenya (`country_code == KE`) for Kenya-only experiments.
+- Notebook 03 now targets the former Eastern Province: Embu, Isiolo, Kitui, Machakos, Marsabit, Meru, Makueni and Tharaka-Nithi. County attributes are checked against this allowlist; point-only records are assigned using Kenya ADM1 polygons. Rows without defensible county/coordinate geography are excluded rather than silently mixed into the regional exports.
 - Build train, validation and test splits with geographic and/or temporal separation. For market forecasting, use chronological backtesting.
 - Fit preprocessing on training data only. Tune on validation data and evaluate the held-out test set once.
 - Report per-crop and per-location performance, suitable regression/classification metrics, coverage, baselines, leakage checks and uncertainty.
 
-The previous soil-empty failure was corrected by importing KCEP-CRAL. AfSIS is now added as a second public soil source in the notebook; its actual contribution depends on the next successful Kaggle run and must be checked in the AfSIS download/join log. The latest executed run had zero duplicate record IDs; market and weather dates were complete (0% missing), and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses explicit parsing fallbacks for `YYYYMMDD`, `YYYY-MM` and `YYYYMM`, and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
+The previous soil-empty failure was corrected by importing KCEP-CRAL. AfSIS is now an additional public soil source, spatially restricted to the Eastern Region. The current GitHub notebook includes a region filter for all three domain exports; its results must be verified by a fresh Kaggle run. The latest executed run had zero duplicate record IDs; market and weather dates were complete (0% missing), and soil had 65.59% missing dates. Soil dates are contextual for static properties and are not automatically mandatory; weather/market dates are required for temporal modelling. The preparation notebook now uses explicit parsing fallbacks for `YYYYMMDD`, `YYYY-MM` and `YYYYMM`, and reports domain-specific date requirements. Missing dates must not be fabricated. Re-run the updated notebook and inspect source-level date gaps and coverage before training.
 
 ## Kaggle workflow
 
@@ -60,7 +60,7 @@ The previous soil-empty failure was corrected by importing KCEP-CRAL. AfSIS is n
 2. Enable Internet in Notebook options for public-source downloads.
 3. Run all cells from the beginning.
 4. Inspect the source download log, source inventory, three domain diagnostics and source-level export log.
-5. Confirm the soil file contains KCEP-CRAL and AfSIS rows where downloads succeeded, distinct evidence-type/lab tags, AfSIS georeference match counts, and actual Kenya/Meru coordinate coverage.
+5. Confirm all three exports contain only Eastern Region rows; inspect county counts and excluded rows. Confirm AfSIS georeference match counts, Eastern county assignments and distinct laboratory/evidence tags. Check whether KCEP-CRAL sources have usable county or coordinate coverage.
 6. Confirm market dates and record IDs are valid. Investigate any failed source or duplicate IDs rather than hiding them.
 7. Save a Kaggle Version so the files in `/kaggle/working/` appear in that version's Output.
 8. Push the executed notebook back to GitHub `develop` for review.
