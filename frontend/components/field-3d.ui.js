@@ -54,9 +54,9 @@ function bindDrag(c) {
 }
 
 function draw(c) {
-  const r = 13, { az, tilt } = c;
+  const r = 14, { az, tilt } = c;
   c.camera.position.set(r * Math.cos(tilt) * Math.sin(az), r * Math.sin(tilt), r * Math.cos(tilt) * Math.cos(az));
-  c.camera.lookAt(0, 0.3, 0);
+  c.camera.lookAt(0, 0.6, 0);
   c.renderer.render(c.scene, c.camera);
 }
 
@@ -166,8 +166,9 @@ function run(c) {
   requestAnimationFrame(frame);
 }
 
-export async function showField(el, { acres, rain, failText }) {
+export async function showField(el, { acres, rain, failText, waitText }) {
   const id = ++token;
+  if (!ctx) el.insertAdjacentHTML('beforeend', `<p data-wait class="absolute inset-x-0 bottom-1 text-center text-xs">${waitText}</p>`);
   try {
     const THREE = await loadThree();
     if (id !== token || !el.isConnected) return;
@@ -180,6 +181,7 @@ export async function showField(el, { acres, rain, failText }) {
     draw(ctx);
   } catch (err) {
     console.error(err);
+    el.querySelector('[data-wait]')?.remove();
     if (el.isConnected) el.insertAdjacentHTML('beforeend', `<p class="absolute inset-x-0 bottom-1 text-center text-xs text-down">${failText}</p>`);
   }
 }

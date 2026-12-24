@@ -1,0 +1,11 @@
+# Photo credits (CC0 or public domain, via Openverse)
+- maize.jpg: "Close-up of a flowering corn plant in a green maize field under a bright blue sky with scattered clouds. The tassel and silks are in sharp focus while rows of corn plants blur softly in the background.", appealdahal, cc0, https://wordpress.org/photos/photo/59669febde/
+- beans.jpg: "Broad bean plant", JamesAnderson95, cc0, https://www.flickr.com/photos/97116995@N07/9459262471
+- potatoes.jpg: "Freshly harvested potatoes with patches of soil stacked closely together, displayed in a market in Kozhikode, Kerala.", Bigul Malayi, cc0, https://wordpress.org/photos/photo/69468db7cf/
+- frenchbeans.jpg: "Bushel of Green Beans", Image Catalog, cc0, https://www.flickr.com/photos/132795455@N08/18214213538
+- snowpeas.jpg: "Saturday Lunch Snow Peas", Gary Lee Todd, Ph.D., cc0, https://www.flickr.com/photos/101561334@N08/34374314232
+- garlic.jpg: "Group of Garlic Bulbs", Image Catalog, cc0, https://www.flickr.com/photos/132795455@N08/17665945114
+- chia.jpg: "null", unknown, cc0, https://www.rawpixel.com/image/5945741/free-public-domain-cc0-photo
+- avocado.jpg: "20190715-OSEC-LSC-1087", USDAgov, pdm, https://www.flickr.com/photos/41284017@N08/48298750091
+- sky-sun.jpg: "Lush green rolling hills farmland", unknown, cc0, https://www.rawpixel.com/image/11524311/photo-image-cloud-plant-grass
+- sky-rain.jpg: "Barn Farm", Bonnie Moreland, cc0, https://stocksnap.io/photo/barn-farm-EYKUN3I4DR

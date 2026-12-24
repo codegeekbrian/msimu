@@ -2,7 +2,7 @@ import { esc } from '../utils/format.util.js';
 
 const STYLES = {
   chip: { base: 'rounded-full border px-4 py-2.5 text-sm font-medium', on: 'border-ink bg-ink text-ground', off: 'border-ink/25 text-ink' },
-  seg: { base: 'min-h-8 min-w-11 rounded-full px-3 text-[13px] font-semibold', on: 'bg-gold text-ground', off: 'text-soft' },
+  seg: { base: 'min-h-8 min-w-11 rounded-full px-3 text-[0.8125rem] font-semibold', on: 'bg-gold text-ground', off: 'text-soft' },
 };
 
 export function renderChips(options, selected, act, kind = 'chip') {

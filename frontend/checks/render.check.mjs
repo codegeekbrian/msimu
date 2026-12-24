@@ -1,4 +1,4 @@
-// Smoke check: runs the real loader + every view on the sample data, no browser needed.
+﻿// Smoke check: runs the real loader + every view on the sample data, no browser needed.
 // Run from frontend/:  node checks/render.check.mjs   (after: npm run build)
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,20 +20,21 @@ const { CROP_LOOK } = await import('../data/crops3d.data.js');
 const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');
 await import('../components/field-3d.ui.js');
 
+const { renderFarm, getNextPlanting, isPlantingRain } = await import('../views/farm.view.js');
 const css = readFileSync(fileURLToPath(new URL('dist/styles.css', ROOT)), 'utf8');
 const problems = [];
 const check = (ok, msg) => { if (!ok) problems.push(msg); };
 
 const sets = await loadAll();
-for (const [name, s] of Object.entries(sets)) check(s.data && s.flags.join() === 'sample', `${name}: expected data with only the sample flag, got ${s.flags}`);
+for (const [name, s] of Object.entries(sets)) check(s.data && s.flags.join() === (name === 'news' ? '' : 'sample'), `${name}: expected data with only the sample flag, got ${s.flags}`);
 
 const used = new Set();
-const base = { open: null, sort: 'change', filter: 'all', q: '', mine: ['maize'], widgets: ['crops', 'weather', 'ideas'], month: 0, range: 12, acres: { maize: 4, beans: 3, potatoes: 3 }, sub: 'prices' };
+const base = { land: 10, place: 'meru', open: null, sort: 'change', filter: 'all', q: '', mine: ['maize'], widgets: ['crops', 'weather', 'ideas'], month: 0, range: 12, hidden: [], order: ['calendar', 'earnings', 'records'], yields: {}, records: [{ kind: 'sold', date: '2026-12-01', note: '<x>' }], acres: { maize: 4, beans: 3, potatoes: 3 }, sub: 'prices' };
 const cases = [];
 for (const lang of ['sw', 'en']) {
   const t = WORDS[lang];
   const make = (label, fn, over = {}) => cases.push([`${lang}/${label}`, () => fn({ t, lang, sets, state: { lang, ...base, ...over } })]);
-  make('home', renderHome); make('forecast', renderForecast, { month: 2 }); make('planner', renderPlanner); make('settings', renderSettings); make('settings/confirm', renderSettings, { confirmReset: true }); make('about', renderAbout);
+  make('home', renderHome); make('forecast', renderForecast, { month: 2 }); make('planner', renderPlanner); make('settings', renderSettings); make('settings/confirm', renderSettings, { confirmReset: true }); make('about', renderAbout); make('farm', renderFarm);
   for (const crop of ['maize', 'beans', 'potatoes']) for (const range of [3, 6, 12]) make(`forecast/${crop}/${range}`, renderForecast, { open: crop, range });
   for (const sub of ['weather', 'news']) make(`feed/${sub}`, renderFeed, { sub });
   cases.push([`${lang}/tabs`, () => renderTabBar(t, 'feed')]);
@@ -66,6 +67,31 @@ check(getRainTotal(sets.weather) >= 0 && getRainTotal(null) === 0, 'rain total: 
 const s43 = getSpread([4, 3, 3]);
 check(s43 > 90 && s43 < 100, `spread: 4/3/3 gave ${s43}`);
 
+const { getFree, fitLand } = await import('../utils/land.util.js');
+check(getFree({ a: 4, b: 3 }, 10) === 3 && getFree({ a: 12 }, 10) === 0, 'land: wrong free acres');
+check(fitLand('2', { a: 4 }, 500) === 4 && fitLand('9999', {}, 500) === 500, 'land: size not clamped');
+const { getTheme } = await import('../utils/theme.util.js');
+const { parseWeather } = await import('../services/load.svc.js');
+const noon = new Date('2026-12-23T12:00'), dry = new Date('2026-07-01T22:00');
+check(getTheme(noon, null).sky === 'none' && getTheme(noon, null).season === 'rains', 'theme: no live weather should give season colours only');
+check(getTheme(noon, { live: true, now: { rain: 1, day: true } }).sky === 'rain', 'theme: rain now should give rain sky');
+check(getTheme(dry, null).sky === 'night' && getTheme(dry, null).season === 'dry', 'theme: July night');
+const bare = parseWeather({ daily: { time: ['2026-12-23'], temperature_2m_max: [24], temperature_2m_min: [13], precipitation_sum: [2] } });
+check(bare.items.length === 1 && bare.hours.length === 0 && bare.soil === undefined, 'weather: missing extras should be left out, not break');
+const open = renderForecast({ t: WORDS.en, lang: 'en', sets, state: { lang: 'en', ...base, open: 'beans' } });
+const after = open.slice(open.indexOf('data-item="beans"'));
+check(after.indexOf('class="scrub ') > 0 && (after.indexOf('data-item="', 10) < 0 || after.indexOf('class="scrub ') < after.indexOf('data-item="', 10)), 'forecast: chart must open inside its own crop card');
+
+const priced = renderHome({ t: WORDS.en, lang: 'en', sets, state: { lang: 'en', ...base, prices: { items: [{ crop: 'beans', price: 999 }] } } });
+check(priced.split('999 KSh/kg').length + priced.split('KSh 999/kg').length === 4, 'prices: Home must show the KAMIS price everywhere for a crop');
+check(/bg-down[^>]*>-\d/.test(priced), 'pick: a falling price must not be green');
+for (const tab of ['plan', 'calendar', 'earnings', 'records']) check(renderPlanner({ t: WORDS.en, lang: 'en', sets, state: { lang: 'en', ...base, tab } }).includes('#/planner/' + tab), 'planner: missing tab ' + tab);
+check(getTheme(noon, { live: true, now: { rain: 0, day: true }, items: [{ rain: 30 }] }).sky === 'sun', 'theme: a wet forecast is not rain now');
+check(getTheme(noon, { live: true, now: { rain: 0, day: false } }).sky === 'night', 'theme: night comes from the feed');
+check(getNextPlanting(new Date(2026, 11, 24), 90).plant.getFullYear() === 2027, 'calendar: December should roll to next March');
+check(!isPlantingRain({ items: [{ rain: 99 }] }), 'rain alert: sample weather must not alert');
+const { moveUp } = await import('../utils/list.util.js');
+check(moveUp(['a', 'b', 'c'], 'c').join() === 'a,c,b' && moveUp(['a'], 'a').join() === 'a' && moveUp(['a'], 'z').join() === 'a', 'reorder: wrong order');
 console.log(`${cases.length} renders, ${used.size} distinct classes checked, spread 4/3/3 = ${s43}`);
 console.log(problems.length ? 'PROBLEMS:\n- ' + problems.join('\n- ') : 'No problems found.');
 process.exit(problems.length ? 1 : 0);

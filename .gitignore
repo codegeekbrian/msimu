@@ -1,3 +1,5 @@
 node_modules/
-.backup-frontend-2/
+.backup-frontend-*/
 .history/
+.env
+__pycache__/

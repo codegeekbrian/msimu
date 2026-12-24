@@ -3,7 +3,7 @@
 export const SOIL = '#2a1d12';
 
 export const CROP_LOOK = {
-  maize: { color: '#f2b44b', leaf: '#7bbf5a', shape: 'cone', height: 1.4, width: 1 },
+  maize: { color: '#f2b44b', leaf: '#7bbf5a', shape: 'cone', height: 1.1, width: 1.7 },
   beans: { color: '#7fd6a0', leaf: '#4f9d5a', shape: 'ball', height: 0.6, width: 1 },
   potatoes: { color: '#c9a27a', leaf: '#5f8f4a', shape: 'ball', height: 0.5, width: 1.1 },
   onions: { color: '#d98aa8', leaf: '#8fc16a', shape: 'cone', height: 0.55, width: 0.7 },

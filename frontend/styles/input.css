@@ -2,53 +2,40 @@
 @source not "../vendor";
 
 @theme {
-  --color-ground: #0d1b14;
-  --color-card: #14281e;
-  --color-ink: #f3ebdd;
-  --color-soft: #9db0a3;
-  --color-gold: #f2b44b;
-  --color-up: #7fd6a0;
-  --color-down: #e8825a;
-  --color-line: rgb(243 235 221 / 0.1);
-  --color-warn: #3a2f12;
-  --font-head: Fraunces, Georgia, "Times New Roman", serif;
-  --font-sans: Inter, system-ui, sans-serif;
+  --color-ground: #f6f1e4;
+  --color-card: #fffdf7;
+  --color-ink: #17301f;
+  --color-soft: #526457;
+  --color-gold: #8f5b00;
+  --color-up: #1f7a45;
+  --color-down: #a8401c;
+  --color-line: rgb(23 48 31 / 0.14);
+  --color-warn: #f4dfa6;
+  --font-head: "Palatino Linotype", Palatino, "Book Antiqua", "EB Garamond", Georgia, serif;
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
 @layer components {
   .glass {
-    background: rgb(24 46 35 / 0.52);
-    backdrop-filter: blur(18px) saturate(1.5);
-    border: 1px solid rgb(243 235 221 / 0.16);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.14);
+    background: color-mix(in srgb, var(--color-card) 80%, transparent);
+    backdrop-filter: blur(1.125rem) saturate(1.5);
+    border: 0.0625rem solid var(--color-line);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.14);
   }
   .tab-glow { background: radial-gradient(closest-side, rgb(242 180 75 / 0.3), transparent); }
-  .glow { filter: drop-shadow(0 0 7px rgb(242 180 75 / 0.6)); }
-
-  .bars-3d { perspective: 520px; perspective-origin: 50% -20%; }
-  .bars-3d > div { transform-style: preserve-3d; }
-  .bar-3d { position: relative; width: 22px; transform-style: preserve-3d; box-shadow: 0 10px 18px rgb(0 0 0 / 0.35); }
-  .bar-3d > i { position: absolute; left: 100%; top: 0; width: 22px; height: 100%; transform-origin: left; transform: rotateY(90deg); background: linear-gradient(180deg, #c8892c, #7d4c12); }
-  .bar-3d::before {
-    content: ""; position: absolute; inset: 0; border-radius: 3px;
-    background: linear-gradient(180deg, #f7c766, #d08a25);
-  }
-  .bar-3d::after {
-    content: ""; position: absolute; left: 0; top: 0; width: 22px; height: 22px;
-    transform-origin: top; transform: rotateX(-90deg); background: #fbdd93;
-  }
-
-  .orb {
-    width: 44px; height: 44px; border-radius: 50%;
-    background: radial-gradient(circle at 32% 28%, #fff1c9 0, #f8c75d 35%, #d8892a 70%, #8c4f12 100%);
-    box-shadow: 0 0 22px rgb(242 180 75 / 0.55), inset -6px -8px 12px rgb(80 40 0 / 0.35);
+  .glow { filter: drop-shadow(0 0 0.4375rem rgb(242 180 75 / 0.6)); }
+  .pane {
+    background: color-mix(in srgb, var(--color-card) 72%, transparent);
+    backdrop-filter: blur(0.875rem) saturate(1.4);
+    border: 0.0625rem solid var(--color-line);
   }
 }
 
-@keyframes bob { 50% { transform: translateY(-4px); } }
-@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+/* Daylight is the default; night switches to the dark set. */
+:root[data-mode='dark'] { --color-ground: #0d1b14; --color-card: #14281e; --color-ink: #f3ebdd; --color-soft: #9db0a3; --color-gold: #f2b44b; --color-up: #7fd6a0; --color-down: #e8825a; --color-line: rgb(243 235 221 / 0.12); --color-warn: #3a2f12; }
+
+@keyframes rise { from { transform: translateY(0.625rem); opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .orb { animation: bob 4s ease-in-out infinite; }
   .rise { animation: rise 0.6s ease both; }
 }
 
@@ -63,14 +50,66 @@
 .wide > * { min-width: 0; }
 .scroll-row { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: .5rem; }
 .scroll-row > * { flex: 0 0 auto; scroll-snap-align: start; }
-.bars-3d { touch-action: pan-y; cursor: grab; user-select: none; }
-.bar-3d.dim::before, .bar-3d.dim::after, .bar-3d.dim > i { filter: saturate(.35) brightness(.7); }
-.bars-3d button { transform-style: preserve-3d; }
-.bars-3d .bar-3d { transform: rotateX(var(--rx, -16deg)) rotateY(var(--ry, -32deg)); }
 .scrub { touch-action: pan-y; cursor: crosshair; }
-.scrub-line { position: absolute; top: 0; bottom: 0; left: var(--x, 95%); border-left: 1px dashed var(--color-soft); pointer-events: none; }
-.scrub-out { display: block; }
+.scrub-line { position: absolute; top: 0; bottom: 0; left: var(--x, 95%); border-left: 0.0625rem dashed var(--color-soft); pointer-events: none; }
 
 [hidden] { display: none !important; }
-.scroll-row, .no-bar { scrollbar-width: none; }
-.scroll-row::-webkit-scrollbar, .no-bar::-webkit-scrollbar { display: none; }
+.scroll-row { scrollbar-width: none; }
+.scroll-row::-webkit-scrollbar { display: none; }
+.scrub-out { display: block; }
+
+/* Whole app scales from the root: smaller on phones, larger on desktop. Settings adjusts --scale. */
+html { font-size: calc(clamp(0.875rem, 0.75rem + 0.42vw, 1.25rem) * var(--scale, 1)); }
+html[data-size='small'] { --scale: 0.9; }
+html[data-size='large'] { --scale: 1.15; }
+
+body { overflow-x: clip; }
+.sky-hero { height: 38svh; display: grid; align-content: end; }
+.sky-host { position: fixed; inset: 0 0 auto; height: 70svh; z-index: -1; pointer-events: none; mask-image: linear-gradient(#000 50%, transparent); }
+.sky-text { display: grid; justify-items: center; gap: 0.25rem; text-align: center; }
+@media (min-width: 64rem) {
+  #tabs { top: 0.75rem; bottom: auto; z-index: 40; }
+  .tab-glow { display: none; }
+  body > header { padding-top: 1.25rem; }
+  #view { padding-top: 2rem; }
+  #view .sticky { top: 5.25rem; }
+}
+
+
+
+
+.segmented { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999rem; border: 0.0625rem solid var(--color-line); }
+.segmented > * { flex: 1; display: grid; place-items: center; min-height: 2.75rem; border-radius: 999rem; font-size: 0.875rem; font-weight: 600; }
+.segmented > [aria-pressed='true'], .segmented > [aria-current='page'] { background: var(--color-gold); color: var(--color-ground); }
+.switch { appearance: none; width: 2.75rem; height: 1.625rem; flex: none; border-radius: 999rem; cursor: pointer; background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.625rem 100% no-repeat, var(--color-soft); }
+.switch:checked { background-position: right; background-color: var(--color-up); }
+
+[data-sim='dry'] canvas { filter: sepia(0.8) saturate(1.3) brightness(1.1); }
+[data-sim='heavy'] canvas { filter: brightness(0.8) saturate(0.9) hue-rotate(12deg); }
+.awning { height: 1.5rem; border-radius: 0.75rem 0.75rem 0 0; background: repeating-linear-gradient(90deg, var(--color-gold) 0 2rem, var(--color-card) 2rem 4rem); mask: radial-gradient(1rem at 1rem 0, #000 98%, transparent) 0 100% / 2rem 0.75rem repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 0.75rem) no-repeat; }
+.price-tag { position: relative; background: var(--color-card); border: 0.0625rem solid var(--color-line); border-radius: 1.75rem 1.75rem 0.75rem 0.75rem; }
+.price-tag::before { content: ''; position: absolute; top: 0.6rem; left: 50%; translate: -50%; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-ground); border: 0.0625rem solid var(--color-soft); }
+.ring-rain { fill: #4f7fa8; opacity: 0.35; } .ring-dry { fill: var(--color-line); } .ring-now { fill: var(--color-gold); } .ring-plant { fill: var(--color-gold); stroke: var(--color-card); }
+.ring-text { fill: var(--color-ink); font-size: 0.5625rem; text-anchor: middle; } .ring-on { fill: var(--color-ground); font-weight: 700; }
+
+@keyframes hop { 40% { transform: translateY(-0.3rem); } }
+@keyframes breathe { 50% { opacity: 0.65; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root.enter #view > *:not(.sky-hero) { animation: rise 0.5s ease backwards; }
+  :root.enter #view > :nth-child(2) { animation-delay: 0.08s; }
+  :root.enter #view > :nth-child(3) { animation-delay: 0.16s; }
+  :root.enter #view > :nth-child(n+4) { animation-delay: 0.24s; }
+  :root.enter #tabs [aria-current] svg { animation: hop 0.45s ease; }
+  button, summary, #tabs a, .segmented a { transition: transform 0.15s ease; }
+  button:active, summary:active, #tabs a:active, .segmented a:active { transform: scale(0.94); }
+  #more[open] #menu { animation: rise 0.2s ease backwards; }
+  .ring-now { animation: breathe 2.4s ease-in-out infinite; }
+}
+g[data-act]:focus { outline: none; }
+g[data-act]:focus-visible circle:first-child { stroke: currentColor; }
+
+/* Living almanac: ruled paper pages. Style only, so the 3D field and sky are untouched. */
+body { background-image: repeating-linear-gradient(transparent 0 1.9375rem, color-mix(in srgb, var(--color-line) 45%, transparent) 1.9375rem 2rem); }
+.pane { background: color-mix(in srgb, var(--color-card) 90%, transparent); backdrop-filter: none; border-radius: 0.75rem; box-shadow: inset 0 0 0 0.25rem var(--color-card), inset 0 0 0 0.3125rem var(--color-line); }
+#view :is(h2, h3).font-head { border-bottom: 0.1875rem double var(--color-line); padding-bottom: 0.25rem; }
+#view .relative > svg:has(g[data-act]) { background: radial-gradient(circle closest-side, transparent 79%, var(--color-gold) 79.6% 80.2%, transparent 80.8%); }

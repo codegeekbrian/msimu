@@ -1,8 +1,9 @@
-import { renderSearch, renderRow } from '../components/market.ui.js';
-import { renderChart, renderHistory, renderAxis } from '../components/price-chart.ui.js';
-import { getChange } from '../components/plant-list.ui.js';
+import { renderTitle, renderRow } from '../components/market.ui.js';
+import { renderTimeline, getChartX } from '../components/price-chart.ui.js';
+import { getChange } from '../components/change.ui.js';
 import { renderNote } from '../components/note.ui.js';
 import { HISTORY_RANGES } from '../config/app.config.js';
+import { CHART } from '../data/chart.data.js';
 import { esc, getMonth, getCropName } from '../utils/format.util.js';
 
 const SORTS = {
@@ -13,25 +14,26 @@ const SORTS = {
 const FILTERS = { all: () => true, up: i => getChange(i).pct >= 0, down: i => getChange(i).pct < 0, mine: (i, s) => s.mine.includes(i.crop) };
 
 const renderSelect = (key, keys, current, words, label) =>
-  `<select data-set="${key}" aria-label="${label}" class="min-h-11 flex-1 rounded-full border border-ink/25 bg-card px-4 text-sm">${Object.keys(keys).map(k =>
+  `<select data-set="${key}" aria-label="${label}" class="min-h-11 min-w-0 flex-1 rounded-full border border-ink/25 bg-card px-4 text-sm">${Object.keys(keys).map(k =>
     `<option value="${k}" ${k === current ? 'selected' : ''}>${words[k]}</option>`).join('')}</select>`;
 
 function renderDetail({ t, lang, state, sets }, item) {
-  const name = getCropName(t, item.crop);
   const past = sets.history.data?.items.find(i => i.crop === item.crop);
-  const n = past ? Math.min(state.range, past.prices.length) : 0;
-  const v = past?.prices.slice(-n), m = past?.months.slice(-n);
+  const prices = past ? past.prices.slice(-state.range) : [item.now];
+  const months = past ? past.months.slice(-state.range) : [sets.forecasts.data.as_of.slice(0, 7)];
+  const marks = [...months, ...item.forecast.map(f => f.month)].map(m => getMonth(m, lang));
+  const points = marks.map((m, i) => `${m}: ${i < prices.length ? prices[i] : item.forecast[i - prices.length].price} KSh`);
+  const now = prices.length - 1;
+  const x = (getChartX(now, points.length) / CHART.width) * 100;
+  const chips = prices.map((p, i) => `<span class="grid justify-items-center rounded-2xl border border-line px-3 py-1 text-xs">
+      <span class="text-soft">${marks[i]} '${months[i].slice(2, 4)}</span><b class="font-head text-lg">${p}</b></span>`).join('');
   const last = item.forecast[item.forecast.length - 1];
-  const history = past ? `<div class="flex items-center justify-between"><b class="text-sm">${t.hist}</b>
+  return `<div class="rise grid min-w-0 gap-3 border-t border-line p-3">
+    <div class="flex items-center justify-between gap-2"><output class="scrub-out font-head text-xl">${points[now]}</output>
       <select data-set="range" aria-label="${t.months}" class="min-h-9 rounded-full bg-card text-sm">${HISTORY_RANGES.map(r => `<option value="${r}" ${r === state.range ? 'selected' : ''}>${r} ${t.months}</option>`).join('')}</select></div>
-    <div class="scrub relative" data-points="${m.map((x, i) => `${getMonth(x, lang)}: ${v[i]}`).join('|')}">${renderHistory(v, name)}<i class="scrub-line"></i></div>
-    <output class="scrub-out text-center text-sm font-semibold">${getMonth(m[n - 1], lang)}: ${v[n - 1]}</output>` : renderNote(t.bad);
-  return `<section class="rise grid min-w-0 content-start gap-3 rounded-3xl border border-gold/40 bg-card p-5">
-    <h2 class="font-head text-3xl">${name}</h2>
-    <p class="text-sm text-soft">${esc(sets.forecasts.data.market)} &middot; ${item.now} ${esc(sets.forecasts.data.unit)}</p>
-    ${renderChart(item, name)}${renderAxis(['', ...item.forecast.map(f => getMonth(f.month, lang))])}
-    <p class="text-xs text-soft">${t.fc} (&mdash;) &middot; ${t.usual} (- -) &middot; ${t.range}: ${last.low}-${last.high}</p>
-    ${history}</section>`;
+    <div class="scrub relative" style="--x:${x}%" data-points="${points.join('|')}">${renderTimeline(prices, item, getCropName(t, item.crop), marks)}<i class="scrub-line"></i></div>
+    <p class="text-center text-xs text-soft">${t.fc}: ${last.low}-${last.high} KSh &middot; ${esc(sets.forecasts.data.market)}</p>
+    ${past ? `<div class="scroll-row" data-end>${chips}</div>` : renderNote(t.bad)}</div>`;
 }
 
 export function renderForecast(ctx) {
@@ -39,9 +41,9 @@ export function renderForecast(ctx) {
   const { data } = sets.forecasts;
   if (!data) return renderNote(t.bad);
   const list = data.items.filter(i => FILTERS[state.filter](i, state)).sort(SORTS[state.sort]);
-  const open = data.items.find(i => i.crop === state.open);
-  return `${renderSearch(t, state.q)}
-    <div class="wide flex gap-2">${renderSelect('filter', FILTERS, state.filter, t.filters, t.filter)}${renderSelect('sort', SORTS, state.sort, t.sorts, t.sort)}</div>
-    ${open ? renderDetail(ctx, open) : ''}
-    <div class="${open ? '' : 'wide'} grid min-w-0 content-start gap-2">${list.map(i => renderRow(i, ctx)).join('') || `<p class="text-sm text-soft">${t.none}</p>`}</div>`;
+  const rows = list.map(i => renderRow(i, ctx, { detail: state.open === i.crop ? renderDetail(ctx, i) : '' })).join('');
+  return `<div class="wide">
+    <div class="pane sticky top-[4.25rem] z-10 -mx-2 grid gap-2 rounded-3xl p-3">${renderTitle(t.tabs.forecast, t, state.q)}
+      <div class="flex gap-2">${renderSelect('filter', FILTERS, state.filter, t.filters, t.filter)}${renderSelect('sort', SORTS, state.sort, t.sorts, t.sort)}</div></div>
+    <div class="mt-3 grid gap-2 lg:grid-cols-2">${rows || `<p class="text-sm text-soft">${t.none}</p>`}</div></div>`;
 }

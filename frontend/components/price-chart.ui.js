@@ -1,38 +1,35 @@
-const W = 320, H = 150, PAD = 16;
-const LINE = 'fill-none stroke-gold stroke-[3] [stroke-linecap:round] [stroke-linejoin:round]';
+import { CHART } from '../data/chart.data.js';
 
-const toScale = (n, min, max) => ({
-  x: i => PAD + (i * (W - 2 * PAD)) / (n - 1 || 1),
-  y: v => H - PAD - ((v - min) / (max - min || 1)) * (H - 2 * PAD),
-});
-const toLine = (arr, s) => arr.map((v, i) => `${s.x(i)},${s.y(v)}`).join(' ');
-const wrap = (label, body) =>
-  `<svg class="block h-auto w-full" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${body}</svg>`;
-const dot = (s, i, v) => `<circle class="fill-gold" cx="${s.x(i)}" cy="${s.y(v)}" r="5"/>`;
+const { width: W, height: H, left: L, right: R, top: T, bottom: B } = CHART;
+const LINE = 'fill-none stroke-gold stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round]';
 
-export const renderAxis = labels =>
-  `<p class="flex justify-between text-xs text-soft">${labels.map(l => `<span>${l}</span>`).join('')}</p>`;
+export const getChartX = (i, n) => L + (i * (W - L - R)) / (n - 1 || 1);
+const text = (x, y, anchor, value) => `<text class="fill-soft text-[0.625rem]" x="${x}" y="${y}" text-anchor="${anchor}">${value}</text>`;
 
-export function renderChart(item, label) {
-  const pts = [{ price: item.now, low: item.now, high: item.now }, ...item.forecast];
-  const base = [item.now, ...item.baseline];
-  const all = pts.flatMap(p => [p.low, p.high]).concat(base);
-  const s = toScale(pts.length, Math.min(...all), Math.max(...all));
-  const top = pts.map((p, i) => `${s.x(i)},${s.y(p.high)}`);
-  const bottom = pts.map((p, i) => `${s.x(i)},${s.y(p.low)}`).reverse();
-  const last = pts.length - 1;
-  return wrap(label, `
-    <polygon class="fill-gold/15" points="${[...top, ...bottom].join(' ')}"/>
-    <polyline class="fill-none stroke-soft stroke-[1.5] [stroke-dasharray:4_3]" points="${toLine(base, s)}"/>
-    <polyline class="glow ${LINE}" points="${toLine(pts.map(p => p.price), s)}"/>
-    ${dot(s, last, pts[last].price)}`);
-}
-
-export function renderHistory(prices, label) {
-  const s = toScale(prices.length, Math.min(...prices), Math.max(...prices));
-  const last = prices.length - 1, line = toLine(prices, s);
-  return wrap(label, `
-    <polygon class="fill-gold/12" points="${line} ${s.x(last)},${H - PAD} ${s.x(0)},${H - PAD}"/>
-    <polyline class="glow ${LINE}" points="${line}"/>
-    ${dot(s, last, prices[last])}`);
+// Past prices (solid, shaded), then the forecast (dashed) with its likely range.
+export function renderTimeline(past, item, label, marks) {
+  const prices = [...past, ...item.forecast.map(f => f.price)];
+  const start = past.length - 1;
+  const lows = item.forecast.map(f => f.low), highs = item.forecast.map(f => f.high);
+  const base = [past[start], ...item.baseline];
+  const all = [...prices, ...base, ...lows, ...highs];
+  const min = Math.min(...all), max = Math.max(...all);
+  const x = i => getChartX(i, prices.length);
+  const y = v => H - B - ((v - min) / (max - min || 1)) * (H - T - B);
+  const at = (arr, from) => arr.map((v, i) => `${x(from + i)},${y(v)}`).join(' ');
+  const band = `${at([past[start], ...highs], start)} ${at([past[start], ...lows], start).split(' ').reverse().join(' ')}`;
+  const grid = [min, Math.round((min + max) / 2), max].map(v =>
+    `<line class="stroke-line" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>${text(L - 6, y(v) + 3, 'end', v)}`).join('');
+  const axis = [[0, 'start'], [start, 'middle'], [prices.length - 1, 'end']].map(([i, a]) => text(x(i), H - 6, a, marks[i])).join('');
+  const dot = (i, v, fill) => `<circle class="${fill} stroke-gold stroke-2" cx="${x(i)}" cy="${y(v)}" r="4.5"/>`;
+  return `<svg class="block h-auto w-full" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
+    <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--color-gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--color-gold)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${axis}
+    <polygon fill="url(#area)" points="${x(0)},${H - B} ${at(past, 0)} ${x(start)},${H - B}"/>
+    <polygon class="fill-gold/15" points="${band}"/>
+    <polyline class="fill-none stroke-soft stroke-[1.5] [stroke-dasharray:2_4]" points="${at(base, start)}"/>
+    <polyline class="glow ${LINE}" points="${at(past, 0)}"/>
+    <polyline class="${LINE} [stroke-dasharray:6_5]" points="${at(prices.slice(start), start)}"/>
+    ${dot(start, past[start], 'fill-gold')}${dot(prices.length - 1, prices[prices.length - 1], 'fill-card')}
+  </svg>`;
 }
