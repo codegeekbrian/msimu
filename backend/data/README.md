@@ -20,9 +20,13 @@ It scans supported tabular files attached to Kaggle and downloads the configured
 | Kisumu crop production | \`electricsheepafrica/africa-kenya-kisumu-county-crop-production-data-2014-2016\` |
 | Kenya imports / trade | \`electricsheepafrica/africa-comtrade-kenya-imports-by-commodity\` |
 
-## Additional sources
+## iSDAsoil
 
-Other sources, including iSDAsoil/AfSIS soil files, CHIRPS files, ERA5-Land exports, NASA POWER and restricted SoilHive datasets, can be attached to the Kaggle notebook as inputs. The current notebook discovers local supported tables; it does not authenticate to the iSDAsoil or CDS API directly.
+When source tables contain latitude/longitude columns and Kaggle Secrets contain \`ISDASOIL_USERNAME\` and \`ISDASOIL_PASSWORD\`, notebook 03 authenticates, reads the available layer metadata and queries iSDAsoil for each unique coordinate. Requests include retry handling for expired tokens, rate limits and transient server errors. If coordinates or credentials are unavailable, the notebook records the reason and continues without fabricating soil rows.
+
+## Other sources
+
+CHIRPS, ERA5-Land, NASA POWER, AfSIS and restricted SoilHive files can be attached as Kaggle inputs. The notebook scans supported local tables. It does not currently issue CDS API requests directly; CDS credentials alone do not create ERA5 data files.
 
 Keep credentials in Kaggle Secrets. Never commit credentials or raw large datasets to GitHub.
 
