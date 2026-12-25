@@ -26,7 +26,7 @@ When source tables contain latitude/longitude columns and Kaggle Secrets contain
 
 ## Other sources
 
-CHIRPS, ERA5-Land, NASA POWER, AfSIS and restricted SoilHive files can be attached as Kaggle inputs. The notebook scans supported local tables. It does not currently issue CDS API requests directly; CDS credentials alone do not create ERA5 data files.
+CHIRPS, ERA5-Land, NASA POWER, AfSIS and restricted SoilHive files can be attached as Kaggle inputs. The notebook scans supported local tables, queries iSDAsoil at unique coordinates found in those tables, and retrieves ERA5-Land monthly data in annual chunks when CDS API credentials are available. ERA5-Land requests cover Kenya from 1981 through the previous full year and are cached so completed years are not downloaded again.
 
 Keep credentials in Kaggle Secrets. Never commit credentials or raw large datasets to GitHub.
 
