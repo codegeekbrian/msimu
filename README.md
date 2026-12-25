@@ -41,7 +41,7 @@ Run notebook 03 on Kaggle with Internet enabled. It downloads the configured pub
 - \`msimu_market_dataset.csv\`
 - \`manifest.json\` with source inventory, row counts, errors and checksums
 
-Files are written to \`/kaggle/working/exports/\`. The notebook does not join the three domains or train models. Sources that require separate credentials or restricted access must be made available through Kaggle inputs or added as source-specific collectors.
+Files are written to \`/kaggle/working/exports/\`. The notebook does not join the three domains or train models. iSDAsoil uses `ISDASOIL_USERNAME` and `ISDASOIL_PASSWORD` when coordinate columns are available. ERA5-Land uses `CDSAPI_URL` and `CDSAPI_KEY`; it retrieves monthly Kenya data in annual chunks from 1981 through the previous full year.
 
 Use \`develop\` as the working branch. Save the executed Kaggle notebook version with outputs, then push the executed notebook back to \`develop\` for review.
 
