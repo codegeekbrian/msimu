@@ -1,85 +1,54 @@
 # Msimu 🌱
 
-I am building Msimu as a machine-learning decision-support system for farmers in Kenya. The goal is to help farmers compare crop options using relevant agricultural and market information, understand the conditions behind a recommendation, and assess possible market returns without presenting estimates as certainties.
+Msimu is a machine-learning decision-support project for Kenyan farmers. It is being developed around three independent data and modelling tracks:
 
-## Project direction
+- **Soil:** soil properties and soil response.
+- **Weather:** rainfall and other weather conditions.
+- **Market:** historical prices and related agricultural market signals.
 
-I am starting with **Meru County** and designing the data workflow so it can expand to other counties in Kenya.
+The three datasets remain separate. Models are trained and evaluated independently; a later recommendation layer can combine their predictions without merging the source datasets.
 
-The work has two connected tracks:
+## Application
 
-- **Crop suitability:** assess which crops may be suitable under observed soil, weather and agronomic conditions.
-- **Market analysis:** study historical market prices and related information to estimate possible price trends and returns, with uncertainty clearly communicated.
-## What works
-- **Home:** your crops, weather and crop ideas (you pick what shows)
-- **Forecast:** sample price forecasts and history, with search, filter and sort
-- **Feed:** weather and news
-- **Planner:** split your land between crops in a 3D field and see the spread score
-- **Weather:** live from Open-Meteo (free tier is non-commercial), with sample data if it fails
+The frontend uses vanilla JavaScript, Tailwind CSS 4 and three.js.
 
-## Tech
-Vanilla JS modules and Tailwind CSS 4. three.js (kept in `frontend/vendor/`) draws the planner field. Planned: Python models on Kaggle.
-
-## Run
-```bash
+\`\`\`bash
 cd frontend
 npm install
-npm start                  # builds, then serves this folder
-```
-Open http://localhost:8000 (opening `index.html` as a file will not work).
+npm start
+\`\`\`
 
-Suitability and profitability are different questions. A crop may be agronomically suitable without being the most profitable option. I will keep those outputs separate and combine them only when the underlying data supports it.
+Open \`http://localhost:8000\`.
 
-## Repository structure
+## Backend workflow
 
 | Path | Purpose |
 |---|---|
-| `backend/01_crop_suitability_baseline.ipynb` | Initial crop-classification benchmark |
-| `backend/02_crop_suitability_validation.ipynb` | Train/validation/test evaluation workflow |
-| `backend/03_kenya_data_inventory.ipynb` | Multi-source discovery, import and structural audit of Kenya/East Africa datasets |
-| `backend/data/` | Data staging guidance and source organisation |
-| `backend/README_ml.md` | Notes on the initial crop-suitability experiment |
-| `docs/data-contract.md` | Current frontend data contract |
-| `frontend/` | Frontend application |
+| \`backend/01_crop_suitability_baseline.ipynb\` | Initial crop-classification benchmark |
+| \`backend/02_crop_suitability_validation.ipynb\` | Benchmark validation and testing |
+| \`backend/03_kenya_dataset_preparation.ipynb\` | Prepare the three independent Kenya datasets |
+| \`backend/04a_train_soil_model.ipynb\` | Soil model training (planned) |
+| \`backend/04b_train_weather_model.ipynb\` | Weather model training (planned) |
+| \`backend/04c_train_market_model.ipynb\` | Market model training (planned) |
+| \`backend/data/\` | Data source and staging notes |
 
-## Current status
+## Dataset preparation
 
-- I have completed an initial benchmark using the public `Crop_recommendation.csv` dataset.
-- I have added a separate validation workflow with training, validation and held-out test partitions.
-- I am now preparing a multi-source Kenya data foundation, initially focused on Meru County.
-- The multi-source data inventory notebook retrieves selected public Kaggle and Hugging Face datasets, searches for additional Kenya/East Africa/Africa candidates, scans attached Kaggle inputs and audits files. It does not automatically merge sources or certify datasets for Kenya-specific modelling.
+Run notebook 03 on Kaggle with Internet enabled. It downloads the configured public Hugging Face tabular sources, scans attached Kaggle inputs, preserves source columns and rows, and exports:
 
-The benchmark dataset is not evidence of performance on Kenyan farms. Its results are a starting point for experimentation, not a field-validated recommendation.
+- \`msimu_soil_dataset.csv\`
+- \`msimu_weather_dataset.csv\`
+- \`msimu_market_dataset.csv\`
+- \`manifest.json\` with source inventory, row counts, errors and checksums
 
-## Data approach
+Files are written to \`/kaggle/working/exports/\`. The notebook does not join the three domains or train models. Sources that require separate credentials or restricted access must be made available through Kaggle inputs or added as source-specific collectors.
 
-I plan to work with multiple complementary sources, potentially including:
+Use \`develop\` as the working branch. Save the executed Kaggle notebook version with outputs, then push the executed notebook back to \`develop\` for review.
 
-- Rainfall and weather observations or gridded estimates.
-- Soil properties and soil maps.
-- Crop production and agricultural statistics.
-- Historical market prices and market metadata.
-- Administrative boundaries and location reference data.
+## Status
 
-I will preserve each source's provenance, licence, coverage, units, time period and spatial resolution. I will only combine datasets after checking that their geography, dates, crop definitions and measurement units are compatible. Modelled or gridded estimates will remain distinguishable from direct field observations.
+Msimu is under development. The initial crop benchmark is not field validation. Soil suitability, weather response and market forecasts require independent evaluation on appropriate Kenyan data before their outputs are used for farm decisions.
 
-Notebook 03 supports Kaggle, Hugging Face Hub and registered public direct-file URLs. See [the data staging guide](backend/data/README.md) and [the backend workflow](backend/README.md).
+## Data and licensing
 
-## Working workflow
-
-I use GitHub's `develop` branch as the working branch and Kaggle to run notebooks:
-
-1. I pull the latest `develop` branch into Kaggle.
-2. I attach the relevant datasets and run the notebook.
-3. I push the executed notebook, including its outputs, back to `develop`.
-4. I review the outputs, errors and evaluation results before making the next changes.
-
-Large raw datasets should stay in Kaggle Datasets or another suitable data store rather than being committed to this repository.
-
-## Important limitations
-
-Msimu is under development. It does not yet provide field-validated crop recommendations or reliable farm-level profit forecasts. Any future estimates will need transparent assumptions, uncertainty ranges, independent evaluation and local agronomic review.
-
-## License
-
-The repository licence and the licences of individual datasets govern reuse. Dataset licences must be checked separately before redistribution.
+Keep source provenance, geography, dates, units and licensing information. Do not treat county production as farm yield, trade as local demand, or indexed prices as observed transactions. Review each source's licence before redistribution.
