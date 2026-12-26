@@ -3,3 +3,6 @@ node_modules/
 .history/
 .env
 __pycache__/
+backend/checks/
+backend/data/
+backend/kamis/
