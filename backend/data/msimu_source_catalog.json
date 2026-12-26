@@ -14,7 +14,8 @@
     },
     "unlisted_kaggle_datasets": "Do not open or merge their tables; record only the dataset folder as skipped.",
     "hugging_face_repositories": "Only repositories listed below are downloaded. Metadata sidecars are excluded.",
-    "no_cross_domain_joins": true
+    "no_cross_domain_joins": true,
+    "optional_kaggle_dataset_allowlist": {}
   },
   "sources": [
     {
