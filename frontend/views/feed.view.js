@@ -4,7 +4,6 @@ import { renderNote } from '../components/note.ui.js';
 import { EXTRA_WORDS } from '../data/extra.data.js';
 import { FEED_TABS } from '../data/tabs.data.js';
 
-
 const renderSubnav = (t, sub) => `
   <nav aria-label="${t.tabs.feed}" class="wide sticky top-[4.5rem] z-10"><div class="segmented glass mx-auto max-w-xs">
     ${FEED_TABS.map(id => `<a href="#/feed/${id}" ${id === sub ? 'aria-current="page"' : ''}>${t.feedTabs[id]}</a>`).join('')}

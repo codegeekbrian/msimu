@@ -11,11 +11,19 @@ const SORTS = {
   price: (a, b) => b.now - a.now,
   name: (a, b) => a.crop.localeCompare(b.crop),
 };
-const FILTERS = { all: () => true, up: i => getChange(i).pct >= 0, down: i => getChange(i).pct < 0, mine: (i, s) => s.mine.includes(i.crop) };
+const FILTERS = {
+  all: () => true,
+  up: i => getChange(i).pct >= 0,
+  down: i => getChange(i).pct < 0,
+  mine: (i, s) => s.mine.includes(i.crop),
+};
 
 const renderSelect = (key, keys, current, words, label) =>
-  `<select data-set="${key}" aria-label="${label}" class="min-h-11 min-w-0 flex-1 rounded-full border border-ink/25 bg-card px-4 text-sm">${Object.keys(keys).map(k =>
-    `<option value="${k}" ${k === current ? 'selected' : ''}>${words[k]}</option>`).join('')}</select>`;
+  `<select data-set="${key}" aria-label="${label}" class="min-h-11 min-w-0 flex-1 rounded-full border border-ink/25 bg-card px-4 text-sm">${Object.keys(
+    keys,
+  )
+    .map(k => `<option value="${k}" ${k === current ? 'selected' : ''}>${words[k]}</option>`)
+    .join('')}</select>`;
 
 function renderDetail({ t, lang, state, sets }, item) {
   const past = sets.history.data?.items.find(i => i.crop === item.crop);
@@ -25,8 +33,12 @@ function renderDetail({ t, lang, state, sets }, item) {
   const points = marks.map((m, i) => `${m}: ${i < prices.length ? prices[i] : item.forecast[i - prices.length].price} KSh`);
   const now = prices.length - 1;
   const x = (getChartX(now, points.length) / CHART.width) * 100;
-  const chips = prices.map((p, i) => `<span class="grid justify-items-center rounded-2xl border border-line px-3 py-1 text-xs">
-      <span class="text-soft">${marks[i]} '${months[i].slice(2, 4)}</span><b class="font-head text-lg">${p}</b></span>`).join('');
+  const chips = prices
+    .map(
+      (p, i) => `<span class="grid justify-items-center rounded-2xl border border-line px-3 py-1 text-xs">
+      <span class="text-soft">${marks[i]} '${months[i].slice(2, 4)}</span><b class="font-head text-lg">${p}</b></span>`,
+    )
+    .join('');
   const last = item.forecast[item.forecast.length - 1];
   return `<div class="rise grid min-w-0 gap-3 border-t border-line p-3">
     <div class="flex items-center justify-between gap-2"><output class="scrub-out font-head text-xl">${points[now]}</output>

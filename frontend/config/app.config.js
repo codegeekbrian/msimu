@@ -12,12 +12,16 @@ export const EXTRA_CROPS = ['frenchbeans', 'snowpeas', 'onions', 'garlic', 'chia
 export const HOME_WIDGETS = ['crops', 'weather', 'ideas'];
 export const DEFAULT_WIDGETS = ['crops', 'weather'];
 export const DEFAULT_MINE = ['maize', 'beans'];
-export const LIVE_WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?timezone=Africa%2FNairobi&forecast_days=5&forecast_hours=12&current=temperature_2m,precipitation,cloud_cover,is_day'
-  + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset'
-  + '&hourly=temperature_2m,precipitation_probability,soil_moisture_3_to_9cm';
+export const LIVE_WEATHER_URL =
+  'https://api.open-meteo.com/v1/forecast?timezone=Africa%2FNairobi&forecast_days=5&forecast_hours=12&current=temperature_2m,precipitation,cloud_cover,is_day' +
+  '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset' +
+  '&hourly=temperature_2m,precipitation_probability,soil_moisture_3_to_9cm';
 export const DEFAULT_LAND = 10;
 export const MAX_LAND = 500;
 export const DEFAULT_PLACE = 'meru';
 export const APP_VERSION = '0.1.0';
 export const FIELD = { width: 8, depth: 5, gap: 0.08, spacing: 0.36, dropsPerMm: 12, maxDrops: 700 };
-export const LANGS = [{ id: 'sw', label: 'Kiswahili' }, { id: 'en', label: 'English' }];
+export const LANGS = [
+  { id: 'sw', label: 'Kiswahili' },
+  { id: 'en', label: 'English' },
+];

@@ -19,7 +19,10 @@ export const getSpread = list => {
   return Math.round((100 * h) / Math.log(list.length));
 };
 
-const TAB_WORDS = { en: { plan: 'Plan', calendar: 'Calendar', earnings: 'Earnings', records: 'Records' }, sw: { plan: 'Mpango', calendar: 'Kalenda', earnings: 'Mapato', records: 'Rekodi' } };
+const TAB_WORDS = {
+  en: { plan: 'Plan', calendar: 'Calendar', earnings: 'Earnings', records: 'Records' },
+  sw: { plan: 'Mpango', calendar: 'Kalenda', earnings: 'Mapato', records: 'Rekodi' },
+};
 
 export function renderPlanner(ctx) {
   const tabs = ['plan', ...ctx.state.order.filter(id => !ctx.state.hidden.includes(id))];
@@ -30,11 +33,12 @@ export function renderPlanner(ctx) {
 }
 
 function renderPlan(ctx) {
-  const { t, lang, state, sets } = ctx;
+  const { t, state, sets } = ctx;
   const crops = Object.keys(state.acres);
   const total = sum(Object.values(state.acres));
   const rows = crops.map(crop => {
-    const name = getCropName(t, crop), acres = state.acres[crop];
+    const name = getCropName(t, crop),
+      acres = state.acres[crop];
     return `<div class="${CARD} flex items-center gap-3 px-4 py-3.5">
       <span class="size-3 rounded-full" style="background:${getColor(crop)}"></span>
       <span class="flex-1 font-head text-xl">${name}</span>
@@ -44,11 +48,21 @@ function renderPlan(ctx) {
       <button type="button" data-act="remove" data-id="${crop}" aria-label="${t.remove} ${name}" class="shrink-0 grid size-11 place-items-center text-soft">${renderIcon('trash')}</button>
     </div>`;
   });
-  const segs = crops.map(crop => !state.acres[crop] ? '' :
-    `<div class="grid min-h-16 min-w-20 content-center justify-items-center rounded-lg p-1 text-center text-xs font-semibold text-ground" style="background:${getColor(crop)};flex:${state.acres[crop]} 1 ${(state.acres[crop] / total) * 100}%"><span>${getCropName(t, crop)}</span><span>${state.acres[crop]}</span></div>`);
-  const adds = [...Object.keys(DEFAULT_ACRES), ...EXTRA_CROPS].filter(c => !(c in state.acres)).map(c =>
-    `<option value="${c}">${getCropName(t, c)}</option>`);
-  const info = [`${getFree(state.acres, state.land)} ${t.free}`, sets.weather?.data ? `${t.rain}: ${getRainTotal(sets.weather)} ${t.mm}` : '', t.turn].filter(Boolean).join(' &middot; ');
+  const segs = crops.map(crop =>
+    !state.acres[crop]
+      ? ''
+      : `<div class="grid min-h-16 min-w-20 content-center justify-items-center rounded-lg p-1 text-center text-xs font-semibold text-ground" style="background:${getColor(crop)};flex:${state.acres[crop]} 1 ${(state.acres[crop] / total) * 100}%"><span>${getCropName(t, crop)}</span><span>${state.acres[crop]}</span></div>`,
+  );
+  const adds = [...Object.keys(DEFAULT_ACRES), ...EXTRA_CROPS]
+    .filter(c => !(c in state.acres))
+    .map(c => `<option value="${c}">${getCropName(t, c)}</option>`);
+  const info = [
+    `${getFree(state.acres, state.land)} ${t.free}`,
+    sets.weather?.data ? `${t.rain}: ${getRainTotal(sets.weather)} ${t.mm}` : '',
+    t.turn,
+  ]
+    .filter(Boolean)
+    .join(' &middot; ');
   return `<div class="wide">
     <h2 class="font-head text-3xl">${t.land}</h2>
     <div class="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">

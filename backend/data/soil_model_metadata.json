@@ -1,0 +1,330 @@
+{
+  "domain": "soil",
+  "data_path": "/kaggle/input/datasets/brianmtembei/msimu-soil/exports/msimu_soil_dataset.csv",
+  "rows": 21982,
+  "columns": 238,
+  "exact_duplicate_rows_removed": 0,
+  "source_rows": {
+    "measured_trials": 192,
+    "isdasoil": 866,
+    "kcep_mir": 1500,
+    "kcep_plot_context": 787,
+    "kcep_infiltration_context": 4354,
+    "soils4africa_context": 14283
+  },
+  "random_seed": 42,
+  "split_percentages": {
+    "train": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "evaluation_basis": "Measured Kenya long-term soil-trial records only.",
+  "accuracy_definition": "Percentage of measured test predictions within 10% of the measured train+validation target range. This is a tolerance-based regression score, not classification accuracy.",
+  "targets": {
+    "ph": {
+      "target": "ph",
+      "target_column": "ph",
+      "model": "extra_trees",
+      "training_sources": "plus_kcep_mir",
+      "measured_rows": 192,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {
+        "kcep_mir": 1500
+      },
+      "context_rows_self_trained": 6641,
+      "train_rows": 134,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 0.17798110919539972,
+        "rmse": 0.26293063212852774,
+        "r2": 0.7935891327531349,
+        "r2_percent": 79.3589132753135,
+        "accuracy_within_10pct_range_pct": 82.75862068965517,
+        "tolerance": 0.27690000000000003
+      },
+      "test": {
+        "mae": 0.1596339540229869,
+        "rmse": 0.276326914009884,
+        "r2": 0.8075485309049468,
+        "r2_percent": 80.75485309049468,
+        "accuracy_within_10pct_range_pct": 86.20689655172413,
+        "tolerance": 0.27690000000000003,
+        "confidence_intervals_95": {
+          "mae": [
+            0.08828674410919692,
+            0.24684480550766122
+          ],
+          "accuracy_within_10pct_range_pct": [
+            72.41379310344827,
+            96.55172413793103
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    },
+    "toc": {
+      "target": "toc",
+      "target_column": "toc",
+      "model": "extra_trees",
+      "training_sources": "measured_only",
+      "measured_rows": 192,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {
+        "kcep_mir": 1500
+      },
+      "context_rows_self_trained": 6641,
+      "train_rows": 134,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 0.7063523700054712,
+        "rmse": 1.2766343930562114,
+        "r2": 0.9739330651911596,
+        "r2_percent": 97.39330651911597,
+        "accuracy_within_10pct_range_pct": 96.55172413793103,
+        "tolerance": 2.8499
+      },
+      "test": {
+        "mae": 0.44698898798239933,
+        "rmse": 0.6225344075218194,
+        "r2": 0.9926819614961067,
+        "r2_percent": 99.26819614961066,
+        "accuracy_within_10pct_range_pct": 100.0,
+        "tolerance": 2.8499,
+        "confidence_intervals_95": {
+          "mae": [
+            0.3056091172654103,
+            0.5970766683574767
+          ],
+          "accuracy_within_10pct_range_pct": [
+            100.0,
+            100.0
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    },
+    "tn": {
+      "target": "tn",
+      "target_column": "tn",
+      "model": "extra_trees",
+      "training_sources": "measured_only",
+      "measured_rows": 192,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {
+        "kcep_mir": 1500
+      },
+      "context_rows_self_trained": 6641,
+      "train_rows": 134,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 0.0750947605363985,
+        "rmse": 0.10880284245903009,
+        "r2": 0.975791336682461,
+        "r2_percent": 97.5791336682461,
+        "accuracy_within_10pct_range_pct": 96.55172413793103,
+        "tolerance": 0.2504
+      },
+      "test": {
+        "mae": 0.045307660944209856,
+        "rmse": 0.06468591770613023,
+        "r2": 0.9892190559685797,
+        "r2_percent": 98.92190559685797,
+        "accuracy_within_10pct_range_pct": 100.0,
+        "tolerance": 0.2504,
+        "confidence_intervals_95": {
+          "mae": [
+            0.029952638343690614,
+            0.0626865268029526
+          ],
+          "accuracy_within_10pct_range_pct": [
+            100.0,
+            100.0
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    },
+    "clay": {
+      "target": "clay",
+      "target_column": "clay",
+      "model": "extra_trees",
+      "training_sources": "plus_kcep_mir",
+      "measured_rows": 192,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {
+        "kcep_mir": 1500
+      },
+      "context_rows_self_trained": 6641,
+      "train_rows": 134,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 1.523620691971276,
+        "rmse": 3.744937808231257,
+        "r2": 0.9837061684703884,
+        "r2_percent": 98.37061684703883,
+        "accuracy_within_10pct_range_pct": 96.55172413793103,
+        "tolerance": 9.192096645496001
+      },
+      "test": {
+        "mae": 1.3264464043310928,
+        "rmse": 2.3673321357986015,
+        "r2": 0.9927805627563508,
+        "r2_percent": 99.27805627563508,
+        "accuracy_within_10pct_range_pct": 100.0,
+        "tolerance": 9.192096645496001,
+        "confidence_intervals_95": {
+          "mae": [
+            0.6741529645134798,
+            2.0801992089520684
+          ],
+          "accuracy_within_10pct_range_pct": [
+            100.0,
+            100.0
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    },
+    "silt": {
+      "target": "silt",
+      "target_column": "silt",
+      "model": "extra_trees",
+      "training_sources": "measured_only",
+      "measured_rows": 192,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {},
+      "context_rows_self_trained": 6641,
+      "train_rows": 134,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 3.4975231933606894,
+        "rmse": 6.740556839920561,
+        "r2": 0.7261422330586558,
+        "r2_percent": 72.61422330586558,
+        "accuracy_within_10pct_range_pct": 82.75862068965517,
+        "tolerance": 4.558406776
+      },
+      "test": {
+        "mae": 4.259655980894319,
+        "rmse": 7.111427340203771,
+        "r2": 0.7167454086517121,
+        "r2_percent": 71.67454086517121,
+        "accuracy_within_10pct_range_pct": 68.96551724137932,
+        "tolerance": 4.558406776,
+        "confidence_intervals_95": {
+          "mae": [
+            2.4084688953373448,
+            6.429054956498183
+          ],
+          "accuracy_within_10pct_range_pct": [
+            51.724137931034484,
+            86.20689655172413
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    },
+    "sand": {
+      "target": "sand",
+      "target_column": "sand",
+      "model": "random_forest",
+      "training_sources": "plus_kcep_mir",
+      "measured_rows": 192,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {
+        "kcep_mir": 1500
+      },
+      "context_rows_self_trained": 6641,
+      "train_rows": 134,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 2.8435115554227353,
+        "rmse": 5.075417724532325,
+        "r2": 0.9778869763128925,
+        "r2_percent": 97.78869763128924,
+        "accuracy_within_10pct_range_pct": 93.10344827586206,
+        "tolerance": 8.015304
+      },
+      "test": {
+        "mae": 5.6515435507687455,
+        "rmse": 10.22102507577471,
+        "r2": 0.9028020213868267,
+        "r2_percent": 90.28020213868267,
+        "accuracy_within_10pct_range_pct": 75.86206896551724,
+        "tolerance": 8.015304,
+        "confidence_intervals_95": {
+          "mae": [
+            2.994632654231166,
+            8.988995616564253
+          ],
+          "accuracy_within_10pct_range_pct": [
+            58.620689655172406,
+            89.65517241379311
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    },
+    "bd": {
+      "target": "bd",
+      "target_column": "bd",
+      "model": "extra_trees",
+      "training_sources": "measured_only",
+      "measured_rows": 190,
+      "repeated_sample_rows_removed": 0,
+      "pseudo_label_rows_available": {},
+      "context_rows_self_trained": 6641,
+      "train_rows": 132,
+      "validation_rows": 29,
+      "test_rows": 29,
+      "features": 11,
+      "split": "random",
+      "validation": {
+        "mae": 0.07855430775736084,
+        "rmse": 0.0963581978794153,
+        "r2": 0.9126209670715956,
+        "r2_percent": 91.26209670715956,
+        "accuracy_within_10pct_range_pct": 86.20689655172413,
+        "tolerance": 0.14980774035447122
+      },
+      "test": {
+        "mae": 0.08084305916409541,
+        "rmse": 0.12453358949005343,
+        "r2": 0.91159087865305,
+        "r2_percent": 91.159087865305,
+        "accuracy_within_10pct_range_pct": 89.65517241379311,
+        "tolerance": 0.14980774035447122,
+        "confidence_intervals_95": {
+          "mae": [
+            0.04944111784770233,
+            0.1190491378422244
+          ],
+          "accuracy_within_10pct_range_pct": [
+            79.3103448275862,
+            100.0
+          ],
+          "method": "percentile bootstrap; 1,000 resamples of the measured test set"
+        }
+      }
+    }
+  },
+  "model_file": "/kaggle/working/models/soil_model.joblib"
+}

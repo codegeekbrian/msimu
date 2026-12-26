@@ -17,8 +17,11 @@ const SHAPES = {
 
 const hasKeys = (obj, keys) => !!obj && typeof obj === 'object' && keys.every(k => k in obj);
 const isGood = (item, shape) => {
-  try { return hasKeys(item, shape.item) && (!shape.ok || shape.ok(item)); }
-  catch { return false; }
+  try {
+    return hasKeys(item, shape.item) && (!shape.ok || shape.ok(item));
+  } catch {
+    return false;
+  }
 };
 
 export async function loadSet(name) {
@@ -54,11 +57,19 @@ const clock = v => v?.slice(11, 16);
 
 export function parseWeather({ daily: d, hourly: h, current: c }) {
   const items = d.time.map((day, i) => ({
-    day, hi: Math.round(d.temperature_2m_max[i]), lo: Math.round(d.temperature_2m_min[i]), rain: Math.round(d.precipitation_sum[i]),
-    chance: round(d.precipitation_probability_max?.[i]), wind: round(d.wind_speed_10m_max?.[i]), uv: round(d.uv_index_max?.[i]),
-    sunrise: clock(d.sunrise?.[i]), sunset: clock(d.sunset?.[i]),
+    day,
+    hi: Math.round(d.temperature_2m_max[i]),
+    lo: Math.round(d.temperature_2m_min[i]),
+    rain: Math.round(d.precipitation_sum[i]),
+    chance: round(d.precipitation_probability_max?.[i]),
+    wind: round(d.wind_speed_10m_max?.[i]),
+    uv: round(d.uv_index_max?.[i]),
+    sunrise: clock(d.sunrise?.[i]),
+    sunset: clock(d.sunset?.[i]),
   }));
-  const hours = (h?.time || []).map((time, i) => ({ time: clock(time), temp: round(h.temperature_2m?.[i]), chance: round(h.precipitation_probability?.[i]) })).filter(x => x.temp !== undefined);
+  const hours = (h?.time || [])
+    .map((time, i) => ({ time: clock(time), temp: round(h.temperature_2m?.[i]), chance: round(h.precipitation_probability?.[i]) }))
+    .filter(x => x.temp !== undefined);
   const water = h?.soil_moisture_3_to_9cm?.[0];
   const now = c && { temp: round(c.temperature_2m), rain: c.precipitation, cloud: c.cloud_cover, day: c.is_day !== 0, at: clock(c.time) };
   return { market: 'Meru', live: true, now, items, hours, soil: round(water * 100) };

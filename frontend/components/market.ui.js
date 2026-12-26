@@ -17,7 +17,8 @@ export const renderTitle = (title, t, q) =>
   `<div class="flex items-center justify-between gap-3"><h2 class="font-head text-2xl">${title}</h2>${renderSearch(t, q)}</div>`;
 
 const spark = prices => {
-  const min = Math.min(...prices), span = Math.max(...prices) - min || 1;
+  const min = Math.min(...prices),
+    span = Math.max(...prices) - min || 1;
   const points = prices.map((p, i) => `${(i * 80) / (prices.length - 1 || 1)},${26 - ((p - min) / span) * 24}`).join(' ');
   return `<svg class="h-7 w-14 max-[22rem]:hidden fill-none stroke-gold stroke-2" viewBox="0 0 80 28" aria-hidden="true"><polyline points="${points}"/></svg>`;
 };

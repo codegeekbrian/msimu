@@ -11,6 +11,14 @@ The three datasets remain separate. Models are trained and evaluated independent
 ## Application
 
 The frontend uses vanilla JavaScript, Tailwind CSS 4 and three.js.
+- **Crop suitability:** assess which crops may be suitable under observed soil, weather and agronomic conditions.
+- **Market analysis:** study historical market prices and related information to estimate possible price trends and returns, with uncertainty clearly communicated.
+## What works
+- **Home:** season ring, what to plant, your crops and weather
+- **Forecast:** sample price forecasts and history, with search, filter and sort
+- **Feed:** weather and news
+- **Farm (Shamba):** 3D field plan, calendar, earnings and records
+- **Weather:** live from Open-Meteo (free tier is non-commercial), says unavailable if it fails
 
 \`\`\`bash
 cd frontend

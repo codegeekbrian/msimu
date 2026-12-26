@@ -5,7 +5,8 @@ const getTip = d => (d.rain >= 5 || d.chance >= 60 ? 'wet' : d.wind >= 20 ? 'win
 
 // Half-screen sky behind today's headline numbers, fading into the page.
 export function addSkyHero(after, data, day, { lang, t }) {
-  const w = EXTRA_WORDS[lang], pick = data.items[day] || data.items[0];
+  const w = EXTRA_WORDS[lang],
+    pick = data.items[day] || data.items[0];
   const now = data.live && day === 0 ? data.now : null;
   const hero = document.createElement('div');
   hero.className = 'sky-hero wide';

@@ -38,7 +38,9 @@ async function create() {
   renderer.domElement.className = 'block size-full';
   const uniforms = { time: { value: 0 }, wet: { value: 0 }, cloud: { value: 0.3 }, ratio: { value: 2 }, night: { value: 0 } };
   const scene = new THREE.Scene();
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG })));
+  scene.add(
+    new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG })),
+  );
   return { renderer, uniforms, scene, camera: new THREE.Camera(), host: null, running: false };
 }
 
@@ -63,7 +65,10 @@ export async function showSky(host, now, failText) {
     if (still || c.running) return;
     c.running = true;
     const frame = now => {
-      if (!c.host.isConnected) { c.running = false; return; }
+      if (!c.host.isConnected) {
+        c.running = false;
+        return;
+      }
       draw(now);
       requestAnimationFrame(frame);
     };

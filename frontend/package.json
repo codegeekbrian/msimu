@@ -1,6 +1,7 @@
 {
   "name": "soko-frontend",
   "private": true,
+  "type": "module",
   "scripts": {
     "news": "python tools/fetch-news.py",
     "prices": "python tools/fetch-prices.py",

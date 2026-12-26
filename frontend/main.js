@@ -1,4 +1,13 @@
-import { DEFAULT_LANG, DEFAULT_ACRES, DEFAULT_MINE, DEFAULT_WIDGETS, HISTORY_RANGES, DEFAULT_LAND, MAX_LAND, DEFAULT_PLACE } from './config/app.config.js';
+import {
+  DEFAULT_LANG,
+  DEFAULT_ACRES,
+  DEFAULT_MINE,
+  DEFAULT_WIDGETS,
+  HISTORY_RANGES,
+  DEFAULT_LAND,
+  MAX_LAND,
+  DEFAULT_PLACE,
+} from './config/app.config.js';
 import { WORDS } from './data/words.data.js';
 import { FEED_TABS, MENU } from './data/tabs.data.js';
 import { bindGestures } from './utils/gesture.util.js';
@@ -17,7 +26,7 @@ import { getFree, fitLand } from './utils/land.util.js';
 import { getTheme } from './utils/theme.util.js';
 
 import { isPlantingRain } from './views/farm.view.js';
-import { FARM_WORDS, FARM_SECTIONS } from './data/farm.data.js';
+import { FARM_WORDS } from './data/farm.data.js';
 import { renderRealPrices } from './components/real-prices.ui.js';
 import { SIM_RAIN } from './components/what-if.ui.js';
 import { addSkyHero } from './components/sky-hero.ui.js';
@@ -30,49 +39,152 @@ import { moveUp } from './utils/list.util.js';
 
 const $ = id => document.getElementById(id);
 const FLAG_WORD = { load: 'bad', schema: 'bad', stale: 'stale', sample: 'sample' };
-const VIEWS = { home: renderHome, forecast: renderForecast, feed: renderFeed, planner: renderPlanner, settings: renderSettings, about: renderAbout };
+const VIEWS = {
+  home: renderHome,
+  forecast: renderForecast,
+  feed: renderFeed,
+  planner: renderPlanner,
+  settings: renderSettings,
+  about: renderAbout,
+};
 const MENU_LINK = 'flex min-h-11 items-center rounded-xl px-3';
 
-const getSavedLang = () => { try { return localStorage.getItem('lang'); } catch { return null; } };
-const store = (key, value) => { try { localStorage.setItem(key, value); state.saveError = false; } catch { state.saveError = true; } };
+const getSavedLang = () => {
+  try {
+    return localStorage.getItem('lang');
+  } catch {
+    return null;
+  }
+};
+const store = (key, value) => {
+  try {
+    localStorage.setItem(key, value);
+    state.saveError = false;
+  } catch {
+    state.saveError = true;
+  }
+};
 
-const getPrefs = () => { try { return JSON.parse(localStorage.getItem('prefs')) || {}; } catch { return {}; } };
-const savePrefs = () => store('prefs', JSON.stringify({ land: state.land, place: state.place, size: state.size, theme: state.theme, acres: state.acres, mine: state.mine, widgets: state.widgets, hidden: state.hidden, yields: state.yields, records: state.records, order: state.order }));
+const getPrefs = () => {
+  try {
+    return JSON.parse(localStorage.getItem('prefs')) || {};
+  } catch {
+    return {};
+  }
+};
+const savePrefs = () =>
+  store(
+    'prefs',
+    JSON.stringify({
+      land: state.land,
+      place: state.place,
+      size: state.size,
+      theme: state.theme,
+      acres: state.acres,
+      mine: state.mine,
+      widgets: state.widgets,
+      hidden: state.hidden,
+      yields: state.yields,
+      records: state.records,
+      order: state.order,
+    }),
+  );
 const toggle = (list, id) => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
 const prefs = getPrefs();
 
 const state = {
-  lang: getSavedLang() || DEFAULT_LANG, route: 'home', sub: FEED_TABS[0], open: null, sort: 'change', filter: 'all', q: '', confirmReset: false, saveError: false, mine: prefs.mine || DEFAULT_MINE, widgets: prefs.widgets || DEFAULT_WIDGETS,
-  range: HISTORY_RANGES[HISTORY_RANGES.length - 1], acres: prefs.acres || { ...DEFAULT_ACRES }, day: 0, sets: {},
-  hidden: prefs.hidden || [], yields: prefs.yields || {}, records: prefs.records || [], order: prefs.order || ['calendar', 'earnings', 'records'],
+  lang: getSavedLang() || DEFAULT_LANG,
+  route: 'home',
+  sub: FEED_TABS[0],
+  open: null,
+  sort: 'change',
+  filter: 'all',
+  q: '',
+  confirmReset: false,
+  saveError: false,
+  mine: prefs.mine || DEFAULT_MINE,
+  widgets: prefs.widgets || DEFAULT_WIDGETS,
+  range: HISTORY_RANGES[HISTORY_RANGES.length - 1],
+  acres: prefs.acres || { ...DEFAULT_ACRES },
+  day: 0,
+  sets: {},
+  hidden: prefs.hidden || [],
+  yields: prefs.yields || {},
+  records: prefs.records || [],
+  order: prefs.order || ['calendar', 'earnings', 'records'],
   size: prefs.size || 'normal',
   theme: prefs.theme || 'auto',
   place: prefs.place in PLACES ? prefs.place : DEFAULT_PLACE,
 };
 
 const ACTIONS = {
-  add: id => { if (!state.acres[id] && getFree(state.acres, state.land)) state.acres[id] = 1; },
-  sim: id => { state.simRain = id; },
-  theme: id => { state.theme = id; },
-  size: id => { state.size = id; },
-  mode: () => { state.theme = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark'; },
-  tag: id => { state.tag = id; },
-  month: id => { state.month = state.month === Number(id) ? 0 : Number(id); },
-  day: id => { state.day = Number(id); },
-  open: id => {
-    if (state.route === 'home') { state.open = id; location.hash = '#/forecast'; }
-    else state.open = state.open === id ? null : id;
+  add: id => {
+    if (!state.acres[id] && getFree(state.acres, state.land)) state.acres[id] = 1;
   },
-  unrecord: id => { state.records.splice(Number(id), 1); },
-  up: id => { state.widgets = moveUp(state.widgets, id); state.order = moveUp(state.order, id); },
-  star: id => { state.mine = toggle(state.mine, id); },
-  remove: id => { delete state.acres[id]; },
-  lang: id => { if (id in WORDS) { state.lang = id; store('lang', id); } },
+  sim: id => {
+    state.simRain = id;
+  },
+  theme: id => {
+    state.theme = id;
+  },
+  size: id => {
+    state.size = id;
+  },
+  mode: () => {
+    state.theme = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark';
+  },
+  tag: id => {
+    state.tag = id;
+  },
+  month: id => {
+    state.month = state.month === Number(id) ? 0 : Number(id);
+  },
+  day: id => {
+    state.day = Number(id);
+  },
+  open: id => {
+    if (state.route === 'home') {
+      state.open = id;
+      location.hash = '#/forecast';
+    } else state.open = state.open === id ? null : id;
+  },
+  unrecord: id => {
+    state.records.splice(Number(id), 1);
+  },
+  up: id => {
+    state.widgets = moveUp(state.widgets, id);
+    state.order = moveUp(state.order, id);
+  },
+  star: id => {
+    state.mine = toggle(state.mine, id);
+  },
+  remove: id => {
+    delete state.acres[id];
+  },
+  lang: id => {
+    if (id in WORDS) {
+      state.lang = id;
+      store('lang', id);
+    }
+  },
   reset: () => {
-    if (state.confirmReset) Object.assign(state, { acres: { ...DEFAULT_ACRES }, mine: [...DEFAULT_MINE], widgets: [...DEFAULT_WIDGETS], hidden: [], yields: {}, records: [], size: 'normal', theme: 'auto', order: ['calendar', 'earnings', 'records'] });
+    if (state.confirmReset)
+      Object.assign(state, {
+        acres: { ...DEFAULT_ACRES },
+        mine: [...DEFAULT_MINE],
+        widgets: [...DEFAULT_WIDGETS],
+        hidden: [],
+        yields: {},
+        records: [],
+        size: 'normal',
+        theme: 'auto',
+        order: ['calendar', 'earnings', 'records'],
+      });
     state.confirmReset = !state.confirmReset;
   },
-  acres: (id, el) => { state.acres[id] = Math.max(0, state.acres[id] + Math.min(Number(el.dataset.step), getFree(state.acres, state.land))); },
+  acres: (id, el) => {
+    state.acres[id] = Math.max(0, state.acres[id] + Math.min(Number(el.dataset.step), getFree(state.acres, state.land)));
+  },
 };
 
 state.land = fitLand(prefs.land || DEFAULT_LAND, state.acres, MAX_LAND);
@@ -82,8 +194,11 @@ const readWeather = () => {
   try {
     const saved = JSON.parse(localStorage.getItem('sky'));
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' });
-    if (saved.place === state.place && Date.now() - saved.data.fetched < 36e5 && saved.data.items[0].day === today) return { data: saved.data, flags: [] };
-  } catch { /* nothing usable saved */ }
+    if (saved.place === state.place && Date.now() - saved.data.fetched < 36e5 && saved.data.items[0].day === today)
+      return { data: saved.data, flags: [] };
+  } catch {
+    /* nothing usable saved */
+  }
   return { data: null, flags: [] };
 };
 
@@ -101,8 +216,15 @@ async function refreshWeather() {
   const place = state.place;
   const live = await loadLiveWeather(PLACES[place]);
   if (place !== state.place) return;
-  if (live) { live.data.fetched = Date.now(); store('sky', JSON.stringify({ place, data: live.data })); state.sets.weather = live; render(); }
-  else if (state.sets.weather.data) { state.sets.weather = readWeather(); render(); }
+  if (live) {
+    live.data.fetched = Date.now();
+    store('sky', JSON.stringify({ place, data: live.data }));
+    state.sets.weather = live;
+    render();
+  } else if (state.sets.weather.data) {
+    state.sets.weather = readWeather();
+    render();
+  }
   if (!live) retryTimer = setTimeout(refreshWeather, 20000);
 }
 
@@ -111,15 +233,23 @@ function parseHash() {
   state.route = id in VIEWS ? id : 'home';
   state.sub = FEED_TABS.includes(sub) ? sub : FEED_TABS[0];
   state.tab = sub;
-  if (id === 'farm') { state.route = 'planner'; state.tab = 'calendar'; }
+  if (id === 'farm') {
+    state.route = 'planner';
+    state.tab = 'calendar';
+  }
 }
 
 function applySearch() {
   const q = state.q.trim().toLowerCase();
-  $('view').querySelectorAll('[data-name]').forEach(el => { el.hidden = q ? !el.dataset.name.includes(q) : el.dataset.idle === '1'; });
+  $('view')
+    .querySelectorAll('[data-name]')
+    .forEach(el => {
+      el.hidden = q ? !el.dataset.name.includes(q) : el.dataset.idle === '1';
+    });
 }
 
 function render() {
+  const typing = $('view').contains(document.activeElement) ? document.activeElement.name : '';
   const scrolls = [...document.querySelectorAll('.scroll-row')].map(el => el.scrollLeft);
   const t = WORDS[state.lang];
   const flags = [...new Set(Object.values(state.sets).flatMap(s => s.flags))];
@@ -132,26 +262,46 @@ function render() {
   document.querySelector('meta[name=theme-color]').content = root.mode === 'dark' ? '#0d1b14' : '#f6f1e4';
   $('place').textContent = PLACES[state.place].name;
   $('mode').innerHTML = root.mode === 'dark' ? '&#9728;' : '&#9790;';
-  $('title').innerHTML = t.title + (flags.includes('sample') ? ` <span class="ml-2 rounded-full bg-warn px-2 py-0.5 font-sans text-xs">${EXTRA_WORDS[state.lang].samplePrices}</span>` : '');
+  $('title').innerHTML =
+    t.title +
+    (flags.includes('sample')
+      ? ` <span class="ml-2 rounded-full bg-warn px-2 py-0.5 font-sans text-xs">${EXTRA_WORDS[state.lang].samplePrices}</span>`
+      : '');
   $('menu').innerHTML = MENU.map(id => `<a href="#/${id}" class="${MENU_LINK}">${t.menu[id]}</a>`).join('');
-  $('notes').innerHTML = [...flags.filter(f => f !== 'sample').map(f => t[FLAG_WORD[f]]), ...(state.route === 'home' && isPlantingRain(state.sets.weather?.data) ? [FARM_WORDS[state.lang].rain] : []), ...(state.saveError ? [t.notSaved] : [])].map(renderNote).join('');
+  $('notes').innerHTML = [
+    ...flags.filter(f => f !== 'sample').map(f => t[FLAG_WORD[f]]),
+    ...(state.route === 'home' && isPlantingRain(state.sets.weather?.data) ? [FARM_WORDS[state.lang].rain] : []),
+    ...(state.saveError ? [t.notSaved] : []),
+  ]
+    .map(renderNote)
+    .join('');
   try {
     $('view').innerHTML = VIEWS[state.route]({ t, lang: state.lang, state, sets: state.sets });
   } catch (err) {
     console.error(err);
     $('view').innerHTML = renderNote(t.bad);
   }
-  document.querySelectorAll('.scroll-row').forEach((el, i) => { el.scrollLeft = scrolls[i] ?? ('end' in el.dataset ? el.scrollWidth : 0); });
+  document.querySelectorAll('.scroll-row').forEach((el, i) => {
+    el.scrollLeft = scrolls[i] ?? ('end' in el.dataset ? el.scrollWidth : 0);
+  });
   applySearch();
   const field = $('view').querySelector('[data-field]');
   if (state.route === 'forecast') $('view').insertAdjacentHTML('afterbegin', renderRealPrices(state.prices, t, state.lang));
   if (field) field.dataset.sim = state.simRain;
-  if (field) showField(field, { acres: state.acres, rain: SIM_RAIN[state.simRain] ?? getMapRain(state.sets.weather?.data), failText: t.no3d, waitText: state.lang === 'sw' ? 'Shamba la 3D linapakia…' : 'Loading 3D field…' });
+  if (field)
+    showField(field, {
+      acres: state.acres,
+      rain: SIM_RAIN[state.simRain] ?? getMapRain(state.sets.weather?.data),
+      failText: t.no3d,
+      waitText: state.lang === 'sw' ? 'Shamba la 3D linapakia…' : 'Loading 3D field…',
+    });
   const today = state.sets.weather?.data?.items[state.day];
   if (state.route === 'feed' && state.sub === 'weather' && today && !state.hidden.includes('sky3d')) {
     addSkyHero($('view').querySelector('nav'), state.sets.weather.data, state.day, { lang: state.lang, t });
   }
   $('tabs').innerHTML = renderTabBar(t, state.route);
+  // A background redraw (weather) must not drop the box being typed in.
+  if (typing) $('view').querySelector(`[name="${typing}"]`)?.focus({ preventScroll: true });
 }
 
 const handleClick = e => {
@@ -168,16 +318,33 @@ const handleClick = e => {
   if (same && act === 'open') window.scrollBy(0, same.getBoundingClientRect().top - top);
 };
 $('view').addEventListener('click', handleClick);
-document.addEventListener('click', e => { if (!$('more').contains(e.target)) $('more').open = false; });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('more').open) { $('more').open = false; $('more').querySelector('summary').focus(); }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-act]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+document.addEventListener('click', e => {
+  if (!$('more').contains(e.target)) $('more').open = false;
 });
-$('mode').addEventListener('click', () => { ACTIONS.mode(); savePrefs(); render(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('more').open) {
+    $('more').open = false;
+    $('more').querySelector('summary').focus();
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-act]')) {
+    e.preventDefault();
+    e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+});
+$('mode').addEventListener('click', () => {
+  ACTIONS.mode();
+  savePrefs();
+  render();
+});
 bindGestures($('view'));
-$('menu').addEventListener('click', () => { $('more').open = false; });
+$('menu').addEventListener('click', () => {
+  $('more').open = false;
+});
 $('view').addEventListener('input', e => {
-  if (e.target.matches('[data-q]')) { state.q = e.target.value; applySearch(); }
+  if (e.target.matches('[data-q]')) {
+    state.q = e.target.value;
+    applySearch();
+  }
 });
 $('view').addEventListener('change', e => {
   const { set, add, widget, section, yield: crop } = e.target.dataset;
@@ -190,12 +357,25 @@ $('view').addEventListener('change', e => {
   else return;
   savePrefs();
   // A new place must not keep showing the old place's weather.
-  if (set === 'place') { state.sets.weather = readWeather(); refreshWeather(); }
+  if (set === 'place') {
+    state.sets.weather = readWeather();
+    refreshWeather();
+  }
   render();
   if (widget) $('view').querySelector(`[data-widget="${widget}"]`)?.focus();
 });
-window.addEventListener('hashchange', () => { state.q = ''; state.confirmReset = false; $('more').open = false; parseHash(); render(); playEnter(); window.scrollTo(0, 0);
-  if (state.route === 'forecast' && state.open) $('view').querySelector(`[data-item="${CSS.escape(state.open)}"]`)?.scrollIntoView();
+window.addEventListener('hashchange', () => {
+  state.q = '';
+  state.confirmReset = false;
+  $('more').open = false;
+  parseHash();
+  render();
+  playEnter();
+  window.scrollTo(0, 0);
+  if (state.route === 'forecast' && state.open)
+    $('view')
+      .querySelector(`[data-item="${CSS.escape(state.open)}"]`)
+      ?.scrollIntoView();
 });
 
 $('view').addEventListener('submit', e => {
@@ -208,15 +388,36 @@ $('view').addEventListener('submit', e => {
 Object.assign(state, { simRain: 'real', simHarvest: 100, simPrice: 100 });
 state.sets = await loadAll();
 state.sets.weather = readWeather();
-state.prices = await fetch('./prices.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+state.prices = await fetch('./prices.json')
+  .then(r => (r.ok ? r.json() : null))
+  .catch(() => null);
 parseHash();
 render();
 playEnter();
 refreshWeather();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshWeather(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshWeather();
+});
 setInterval(refreshWeather, 15 * 60 * 1000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
-  .then(() => Promise.all([navigator.serviceWorker.ready, caches.open('msimu-v1')]))
-  .then(([, cache]) => Promise.all([...new Set([location.pathname, './vendor/three/three.module.min.js', './assets/photos/sky-sun.jpg', './assets/photos/sky-rain.jpg', ...Object.values(PHOTOS),
-    ...performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin))])].map(u => cache.add(u).catch(() => console.warn('Not saved for offline', u)))))
-  .catch(err => console.warn('Offline mode unavailable', err));
+if ('serviceWorker' in navigator)
+  navigator.serviceWorker
+    .register('sw.js')
+    .then(() => Promise.all([navigator.serviceWorker.ready, caches.open('msimu-v1')]))
+    .then(([, cache]) =>
+      Promise.all(
+        [
+          ...new Set([
+            location.pathname,
+            './vendor/three/three.module.min.js',
+            './assets/photos/sky-sun.jpg',
+            './assets/photos/sky-rain.jpg',
+            ...Object.values(PHOTOS),
+            ...performance
+              .getEntriesByType('resource')
+              .map(e => e.name)
+              .filter(u => u.startsWith(location.origin)),
+          ]),
+        ].map(u => cache.add(u).catch(() => console.warn('Not saved for offline', u))),
+      ),
+    )
+    .catch(err => console.warn('Offline mode unavailable', err));
