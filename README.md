@@ -42,7 +42,7 @@ Open \`http://localhost:8000\`.
 
 ## Dataset preparation
 
-Run notebook 03 on Kaggle with Internet enabled. It downloads the configured public Hugging Face tabular sources, scans attached Kaggle inputs, preserves source columns and rows, and exports:
+Run notebook 03 on Kaggle with Internet enabled. It downloads only the configured public Hugging Face sources and reads only Kaggle datasets explicitly listed in `KAGGLE_DATASET_ALLOWLIST`. Other attached datasets are skipped without opening their tables. It preserves source columns and provenance and exports:
 
 - \`msimu_soil_dataset.csv\`
 - \`msimu_weather_dataset.csv\`
