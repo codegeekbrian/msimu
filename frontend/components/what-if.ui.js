@@ -1,5 +1,6 @@
 import { EXTRA_WORDS } from '../data/extra.data.js';
-import { getEarnings } from '../utils/earnings.util.js';
+import { getProfit } from '../utils/earnings.util.js';
+import { DAYS_TO_HARVEST } from '../data/farm.data.js';
 import { sum } from '../utils/format.util.js';
 
 export const SIM_RAIN = { real: null, dry: 0, normal: 8, heavy: 40 };
@@ -8,7 +9,7 @@ export const SIM_RAIN = { real: null, dry: 0, normal: 8, heavy: 40 };
 export function renderWhatIf({ lang, state }) {
   const w = EXTRA_WORDS[lang];
   const sim = { simRain: 'real', simHarvest: 100, simPrice: 100, ...state };
-  const base = sum(getEarnings(state.acres, state.yields, state.prices).map(r => r.value));
+  const base = sum(getProfit({ ...state, forecasts: state.sets?.forecasts?.data, days: DAYS_TO_HARVEST, now: new Date() }).map(r => r.earnings || 0));
   const value = base * (sim.simHarvest / 100) * (sim.simPrice / 100);
   const slider = (key, label) =>
     `<label class="grid gap-1 text-sm">${label}: ${sim[key]}%<input type="range" min="0" max="200" step="10" value="${sim[key]}" data-set="${key}" class="min-h-11 w-full"></label>`;

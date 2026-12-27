@@ -20,7 +20,8 @@ const { CROP_LOOK } = await import('../data/crops3d.data.js');
 const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');
 await import('../components/field-3d.ui.js');
 
-const { renderFarm, getNextPlanting, isPlantingRain } = await import('../views/farm.view.js');
+const { renderFarm, isPlantingRain } = await import('../views/farm.view.js');
+const { getNextPlanting } = await import('../utils/earnings.util.js');
 const css = readFileSync(fileURLToPath(new URL('dist/styles.css', ROOT)), 'utf8');
 const problems = [];
 const check = (ok, msg) => {
@@ -46,6 +47,7 @@ const base = {
   hidden: [],
   order: ['calendar', 'earnings', 'records'],
   yields: {},
+  costs: {},
   records: [{ kind: 'sold', date: '2026-12-01', note: '<x>' }],
   acres: { maize: 4, beans: 3, potatoes: 3 },
   sub: 'prices',

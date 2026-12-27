@@ -99,6 +99,43 @@ exec(compile(ast.Module([n for n in tree.body if getattr(n, "name", "") == "isda
 assert space["isda_value"]([{"value": {"value": 6.2}}]) == 6.2 and space["isda_value"](3) == 3
 print("ok 03 iSDA unpack\nAll notebook checks passed")
 
+# extra sources: good files pass, wrong files fail loudly; the training notebooks use them
+source = next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def prepare_wfp" in s)
+names = {"WFP_PRODUCTS", "prepare_wfp", "prepare_ocean"}
+helpers = [n for s in cells("03_kenya_dataset_preparation.ipynb") for n in ast.parse(s.replace("from __future__ import annotations", "")).body
+           if getattr(n, "name", "") in {"clean_col_name", "normalize_headers"}]
+picked = helpers + [n for n in ast.parse(source).body
+                    if (getattr(n, "name", None) or getattr(getattr(n, "targets", [None])[0], "id", None)) in names]
+import io, re
+from typing import Any
+space = {"pd": pd, "io": io, "re": re, "Any": Any}
+exec(compile(ast.Module(picked, []), "extra", "exec"), space)
+months = pd.date_range("2006-01-15", "2026-10-15", freq="MS")
+wfp = pd.DataFrame({"date": months.strftime("%Y-%m-%d"), "admin2": "Meru South", "market": "Town", "commodity": "Maize (white)",
+                    "unit": "90 KG", "priceflag": "actual", "pricetype": "Wholesale", "currency": "KES",
+                    "price": 4500 * rng.uniform(0.9, 1.1, len(months))})
+good = space["prepare_wfp"](wfp.to_csv(index=False))
+assert good["product"].eq("Dry Maize").all() and good["wholesale"].between(44, 56).all(), "bag price not turned into kg"
+oni = "SEAS YR TOTAL ANOM\n" + "".join(f"{s} {y} 27.0 0.5\n" for y in range(1960, 2027)
+                                       for s in "DJF JFM FMA MAM AMJ MJJ JJA JAS ASO SON OND NDJ".split())
+ocean = space["prepare_ocean"](oni)
+for bad in ("a,b\n1,2\n", wfp.head(5).to_csv(index=False)):
+    try:
+        space["prepare_wfp"](bad)
+        raise AssertionError("bad price file accepted")
+    except ValueError:
+        pass
+with tempfile.TemporaryDirectory() as scratch:
+    folder = Path(scratch)
+    good.to_csv(folder / "msimu_wfp_prices.csv", index=False)
+    ocean.to_csv(folder / "msimu_ocean_signals.csv", index=False)
+    run_market = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", market())
+    assert any(n.endswith("+wfp") for n in run_market["fitted"]), "WFP history not tried"
+    assert not run_market["forecast"]["county"].str.startswith("WFP").any()
+    run_weather = run("04b_train_weather_model.ipynb", folder, "msimu_weather_dataset.csv", weather())
+    assert run_weather["OCEAN"] == ["oni"] and run_weather["frame"]["oni"].notna().mean() > 0.9, "ocean signal not joined"
+print("ok extra sources")
+
 # notebook 03 must read the combined .csv.gz and raw export columns
 import gzip, re
 from datetime import datetime, timezone

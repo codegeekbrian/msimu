@@ -2,7 +2,6 @@ export const EXTRA_WORDS = {
   en: {
     pick: 'What to plant next',
     pickNote: 'Ranking uses sample forecasts until the models are connected.',
-    atToday: 'At today\u2019s KAMIS price, before costs.',
     whatIf: 'What if',
     practice: 'practice only',
     rains: { real: 'Today', dry: 'Dry', normal: 'Rain', heavy: 'Heavy' },
@@ -43,7 +42,6 @@ export const EXTRA_WORDS = {
   sw: {
     pick: 'Panda nini sasa',
     pickNote: 'Mpangilio unatumia utabiri wa mfano hadi modeli ziunganishwe.',
-    atToday: 'Kwa bei ya KAMIS ya leo, kabla ya gharama.',
     whatIf: 'Ikiwa',
     practice: 'mazoezi tu',
     rains: { real: 'Leo', dry: 'Kavu', normal: 'Mvua', heavy: 'Kubwa' },

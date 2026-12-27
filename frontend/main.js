@@ -85,6 +85,7 @@ const savePrefs = () =>
       widgets: state.widgets,
       hidden: state.hidden,
       yields: state.yields,
+      costs: state.costs,
       records: state.records,
       order: state.order,
     }),
@@ -110,6 +111,7 @@ const state = {
   sets: {},
   hidden: prefs.hidden || [],
   yields: prefs.yields || {},
+  costs: prefs.costs || {},
   records: prefs.records || [],
   order: prefs.order || ['calendar', 'earnings', 'records'],
   size: prefs.size || 'normal',
@@ -175,6 +177,7 @@ const ACTIONS = {
         widgets: [...DEFAULT_WIDGETS],
         hidden: [],
         yields: {},
+        costs: {},
         records: [],
         size: 'normal',
         theme: 'auto',
@@ -347,20 +350,25 @@ $('view').addEventListener('input', e => {
   }
 });
 $('view').addEventListener('change', e => {
-  const { set, add, widget, section, yield: crop } = e.target.dataset;
+  const { set, add, widget, section, yield: crop, cost } = e.target.dataset;
   if (set === 'land') state.land = fitLand(e.target.value, state.acres, MAX_LAND);
   else if (set) state[set] = set === 'range' ? Number(e.target.value) : e.target.value;
   else if (add !== undefined) ACTIONS.add(e.target.value);
   else if (widget) state.widgets = toggle(state.widgets, widget);
   else if (section) state.hidden = toggle(state.hidden, section);
   else if (crop) state.yields[crop] = Math.max(0, Number(e.target.value) || 0);
-  else return;
+  else if (cost) {
+    if (e.target.value === '') delete state.costs[cost];
+    else state.costs[cost] = Math.max(0, Number(e.target.value) || 0);
+  } else return;
   savePrefs();
   // A new place must not keep showing the old place's weather.
   if (set === 'place') {
     state.sets.weather = readWeather();
     refreshWeather();
   }
+  // Wait for focus to reach the next box, so redrawing does not drop it.
+  if (crop || cost) return setTimeout(render);
   render();
   if (widget) $('view').querySelector(`[data-widget="${widget}"]`)?.focus();
 });
