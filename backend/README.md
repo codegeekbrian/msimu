@@ -16,8 +16,6 @@ Keep the datasets separate. Do not create a unified CSV or join unrelated record
 
 ## Notebooks
 
-- `01_crop_suitability_baseline.ipynb` — generic benchmark.
-- `02_crop_suitability_validation.ipynb` — benchmark validation and testing.
 - `03_kenya_dataset_preparation.ipynb` — collect and prepare the three Kenya datasets.
 - `04a_train_soil_model.ipynb` — soil model training, validation and testing.
 - `04b_train_weather_model.ipynb` — weather model training, validation and testing.
@@ -29,7 +27,7 @@ Keep the datasets separate. Do not create a unified CSV or join unrelated record
 - Do not discard non-empty sources solely because county or location data is missing. Preserve the source geography.
 - Keep measured, reported, satellite-derived, modelled and aggregated data distinguishable.
 - Do not invent labels. Soil and weather features need defensible crop-outcome targets for supervised learning.
-- Do not treat county production as farm yield, trade as local demand, or price indices as observed market prices.
+- Do not treat county production as farm yield, or trade as local demand.
 - Use geographic and/or temporal holdouts where appropriate. Market forecasts require chronological testing.
 - Fit preprocessing on training data only; use validation for model selection and the test set for final evaluation.
 
@@ -45,7 +43,7 @@ Notebook 03 writes outputs to `/kaggle/working/` and temporary downloads to `/ka
 
 ## Checks
 
-`python backend/checks/notebooks-check.py` runs the training notebooks on made-up data.
+`python backend/tests/notebooks-check.py` runs the training notebooks on made-up data.
 
 ## Model release
 

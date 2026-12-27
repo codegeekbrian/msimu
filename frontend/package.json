@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "news": "python tools/fetch-news.py",
-    "prices": "python tools/fetch-prices.py",
+    "news": "python scripts/fetch-news.py",
+    "prices": "python scripts/fetch-prices.py",
     "start": "npm run build && python -m http.server 8000",
     "build": "tailwindcss -i styles/input.css -o dist/styles.css --minify",
     "watch": "tailwindcss -i styles/input.css -o dist/styles.css --watch"

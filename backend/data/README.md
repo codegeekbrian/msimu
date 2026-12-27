@@ -13,12 +13,10 @@ It scans supported tabular files attached to Kaggle and downloads the configured
 | Source | Dataset |
 |---|---|
 | Subnational rainfall | \`electricsheepafrica/africa-ken-rainfall-subnational\` |
-| WFP Kenya food prices | \`electricsheepafrica/africa-wfp-food-prices-for-kenya\` |
-| FEWS NET Kenya staple prices | \`electricsheepafrica/africa-fewsnet-staple-food-price-data-for-kenya-monthly-125\` |
-| Kenya real-time price index | \`electricsheepafrica/africa-kenya-real-time-prices\` |
-| HarvestStat Africa crop yield | \`CircuitNotion/africa-crop-yield\` |
-| Kisumu crop production | \`electricsheepafrica/africa-kenya-kisumu-county-crop-production-data-2014-2016\` |
-| Kenya imports / trade | \`electricsheepafrica/africa-comtrade-kenya-imports-by-commodity\` |
+
+## Prices
+
+Attach the price exports, or the combined `.csv.gz`, as a Kaggle input. Needed columns: date, county, market, commodity or product, wholesale, retail.
 
 ## iSDAsoil
 
@@ -46,5 +44,5 @@ The manifest records each discovered file, its assigned domain, row and column c
 - Preserve source columns and all available rows.
 - Retain source file/path provenance.
 - Do not infer missing observations or labels.
-- Keep county aggregates, gridded estimates, modelled soil layers, indexed prices and observed market prices distinguishable.
+- Keep county aggregates, gridded estimates, modelled soil layers, observed market prices distinguishable.
 - Meru is the initial geographic focus; retain wider regional or national coverage when a source does not provide Meru-specific records.

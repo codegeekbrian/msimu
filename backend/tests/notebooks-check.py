@@ -1,0 +1,126 @@
+"""Guard for the training notebooks: runs them on made-up data, offline. Run: python backend/tests/notebooks-check.py"""
+import ast, contextlib, io, json, tempfile, warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+BACKEND = Path(__file__).resolve().parents[1]
+rng = np.random.default_rng(1)
+
+
+def cells(name):
+    notebook = json.loads((BACKEND / "notebooks" / name).read_text(encoding="utf-8-sig"))
+    for cell in notebook["cells"]:
+        if cell["cell_type"] == "code":
+            source = "".join(cell["source"])
+            yield "\n".join(l for l in source.splitlines() if not l.lstrip().startswith(("!", "%")))
+
+
+def run(name, folder, data_name, frame):
+    """Run every cell except the upload, with Kaggle paths moved to a scratch folder."""
+    frame.to_csv(folder / data_name, index=False)
+    space = {"display": lambda *a: None}
+    for source in cells(name):
+        if "HF_REPO_ID" in source:
+            continue
+        source = source.replace("/kaggle/working/exports", folder.as_posix())
+        source = source.replace("/kaggle/working", folder.as_posix()).replace("from __future__ import annotations", "")
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(source, space)
+    return space
+
+
+def weather():
+    dates = [f"{y}-{m:02d}-{d:02d}" for y in range(2005, 2025) for m in range(1, 13) for d in (1, 11, 21)]
+    rows = []
+    for adm in range(6):
+        for date, rain in zip(dates, rng.gamma(2, 20, len(dates))):
+            rows.append([date, adm, rain, rain * 3, rain * 9, rain, "x/africa-ken-rainfall-subnational/f.csv"])
+    return pd.DataFrame(rows, columns=["date", "adm_id", "rfh", "r1h", "r3h", "rfq", "_source_path"])
+
+
+def market():
+    rows = []
+    for county in ("Meru", "Nairobi"):
+        for product, base in (("Maize", 50), ("Beans", 120)):
+            for i, date in enumerate(pd.date_range("2023-01-07", "2026-12-20", freq="7D")):
+                if i % 17:  # leave gaps
+                    price = base * (1 + 0.2 * np.sin(date.month / 2)) * rng.uniform(0.9, 1.1)
+                    rows.append([date.strftime("%Y-%m-%d"), county, "Town", product, "kg", price, price * 1.2, 100, ""])
+    columns = "date county market product unit wholesale retail supply_volume flag".split()
+    return pd.DataFrame(rows, columns=columns)
+
+
+def soil():
+    measured = pd.DataFrame({"_source_file": "kenya_long_term_soil_trials.xlsx",
+                             "site": np.repeat(["A", "B", "C", "D"], 30), "nh4": rng.random(120), "no3": rng.random(120)})
+    estimates = pd.DataFrame({"_source_file": "stdfine_mir_soil_predictions", "predph": rng.random(50) + 5})
+    for target in ("ph", "toc", "tn", "clay", "silt", "sand", "bd"):
+        measured[target] = measured["nh4"] * 3 + rng.random(120)
+    return pd.concat([measured, estimates], ignore_index=True)
+
+
+warnings.filterwarnings("ignore")
+for path in BACKEND.glob("notebooks/*.ipynb"):
+    for source in cells(path.name):
+        ast.parse(source)
+
+with tempfile.TemporaryDirectory() as scratch:
+    folder = Path(scratch)
+    space = run("04b_train_weather_model.ipynb", folder, "msimu_weather_dataset.csv", weather())
+    assert not [f for f in space["FEATURES"] if f.endswith("q")], "answer-revealing column used"
+    train, test, step, rows = space["train"], space["test"], space["step"], space["rows"]
+    assert (train["period"] + step).max() < space["VAL_START"] < space["TEST_START"] <= test["period"].min(), "date leak"
+    assert np.allclose(rows["y"], space["lookup"](space["frame"], space["column"], step)[rows.index]), "target misaligned"
+    assert "preprocess" in space["final"].named_steps, "server app.py needs a 'preprocess' step"
+    print("ok 04b_train_weather_model.ipynb")
+
+    space = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", market())
+    train, test, rows, out = space["train"], space["test"], space["rows"], space["forecast"]
+    assert (train["period"] + train["h"]).max() < space["VAL_START"] < space["TEST_START"] <= test["period"].min(), "date leak"
+    price = space["monthly"].set_index(space["SERIES"] + ["period"])["price"]
+    for row in rows.sample(50, random_state=1).itertuples():
+        assert np.isclose(row.target_price, price[(row.county, row.product, row.unit, row.period + row.h)]), "target misaligned"
+    assert "preprocess" in space["final"].named_steps, "server app.py needs a 'preprocess' step"
+    assert len(out) and ((out["low"] <= out["likely"]) & (out["likely"] <= out["high"])).all(), "bad price range"
+    assert out["month"].min() > "2026-12", "forecast is not in the future"
+    print("ok 04c_train_market_model.ipynb")
+
+    space = run("04a_train_soil_model.ipynb", folder, "msimu_soil_dataset.csv", soil())
+    assert "context_frame" not in space, "self-training is back"
+    for item in space["trained"].values():
+        assert item["metrics"]["split"].startswith("site holdout") and "site" not in item["features"]
+    print("ok 04a_train_soil_model.ipynb")
+
+space = {}
+tree = ast.parse(next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def isda_value" in s))
+exec(compile(ast.Module([n for n in tree.body if getattr(n, "name", "") == "isda_value"], []), "isda", "exec"), space)
+assert space["isda_value"]([{"value": {"value": 6.2}}]) == 6.2 and space["isda_value"](3) == 3
+print("ok 03 iSDA unpack\nAll notebook checks passed")
+
+# notebook 03 must read the combined .csv.gz and raw export columns
+import gzip, re
+from datetime import datetime, timezone
+from typing import Any
+space = {"Any": Any, "pd": pd, "re": re, "Path": Path, "datetime": datetime, "timezone": timezone}
+wanted = {"clean_col_name", "normalize_headers", "parse_observation_dates", "parse_market_price", "build_market_frame",
+          "_read_market_file", "_has_market_schema", "MARKET_COLUMNS", "MARKET_HEADER_ALIASES", "MARKET_ACTIVE_SOURCE"}
+for source in cells("03_kenya_dataset_preparation.ipynb"):
+    for node in ast.parse(source.replace("from __future__ import annotations", "")).body:
+        name = getattr(node, "name", None) or getattr(getattr(node, "targets", [None])[0], "id", None)
+        if name in wanted:
+            exec(compile(ast.Module([node], []), name, "exec"), space)
+with tempfile.TemporaryDirectory() as scratch:
+    path = Path(scratch) / "prices.csv.gz"
+    with gzip.open(path, "wt") as stream:
+        stream.write("date,county,market,product,variety,unit,wholesale,retail,flag\n2026-01-05,Meru,Town,Maize,,Kg,45,55,\n")
+    raw = space["_read_market_file"](path)[0][1]
+    assert space["_has_market_schema"](raw.columns), "combined file rejected"
+    row = space["build_market_frame"](raw, "f", "f", "h").iloc[0]
+    assert (row["product"], row["unit"], row["wholesale"], row["flag"]) == ("Maize", "Kg", 45, "")
+export = pd.DataFrame([{"Market": "Town", "Commodity": "Maize", "Classification": "-", "Grade": "-", "Sex": "-",
+                        "Wholesale": "45.00/Kg", "Retail": "55.00/Kg", "Supply Volume": "1,200", "County": "Meru", "Date": "2026-01-05"}])
+row = space["build_market_frame"](export, "f", "f", "h").iloc[0]
+assert (row["unit"], row["wholesale"], row["supply_volume"]) == ("Kg", 45, 1200)
+print("ok 1 price file reader")

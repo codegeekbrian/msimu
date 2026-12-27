@@ -3,6 +3,10 @@ node_modules/
 .history/
 .env
 __pycache__/
-backend/checks/
 backend/data/
-backend/kamis/
+# large data and model files
+*.csv.gz
+*.xls
+*.xlsx
+*.parquet
+*.joblib
