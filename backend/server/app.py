@@ -3,6 +3,7 @@ import warnings
 
 import gradio as gr
 import joblib
+import numpy as np
 import pandas as pd
 import spaces
 from huggingface_hub import hf_hub_download, list_repo_files
@@ -53,27 +54,67 @@ def find_choices(pipeline):
     return choices
 
 
+def list_inputs(bundle):
+    """What a person must supply. The weather file works out the season from the period."""
+    if "models" in bundle:
+        return bundle["targets"][next(iter(bundle["models"]))]["features"]
+    worked_out = ("season_sin", "season_cos")
+    return [f for f in bundle["base_features"] if f not in worked_out] + ["period"]
+
+
+def predict_seasonal(bundle, entry, row):
+    """One weather target: the usual seasonal figure, or the saved models."""
+    period, per_year = int(row["period"]), bundle["periods_per_year"]
+    angle = 2 * np.pi * (period % per_year) / per_year
+    full = {**row, "season_sin": np.sin(angle), "season_cos": np.cos(angle)}
+    series = tuple(str(row[c]) for c in entry["series_columns"])
+    key = series + ((period + entry["periods_ahead"]) % per_year,)
+    table = entry["seasonal_lookup"]
+    usual = table.loc[key] if key in table.index else None
+    for stat in ("mean", "median"):
+        full[f"seasonal_{stat}"] = float(row[entry["target_column"]] if usual is None else usual[stat])
+    if not entry["models"]:
+        return full[entry["method"]]
+    frame = pd.DataFrame([full])
+    guesses = []
+    for name, model in entry["models"].items():
+        guess = float(model.predict(frame[entry["features"]])[0])
+        if name.startswith("residual"):
+            guess += full["seasonal_mean"]
+        guesses.append(max(guess, 0.0))
+    return sum(guesses) / len(guesses)
+
+
 def predict(bundle, features, values):
     """Run every target. A target that fails shows its error beside the others."""
     row = dict(zip(features, values))
     blank = [name for name, value in row.items() if value is None or value == ""]
     frame = pd.DataFrame([{k: float("nan") if k in blank else v for k, v in row.items()}])
     results = {}
-    for target, pipeline in bundle["models"].items():
+    methods = {}
+    for target, entry in bundle["targets"].items():
         try:
-            wanted = bundle["targets"][target]["features"]
-            results[target] = round(float(pipeline.predict(frame[wanted])[0]), 4)
+            if "models" in bundle:
+                value = bundle["models"][target].predict(frame[entry["features"]])[0]
+            else:
+                methods[target] = entry["method"]
+                value = predict_seasonal(bundle, entry, frame.iloc[0].to_dict())
+            results[target] = round(float(value), 4)
         except Exception as error:
             results[target] = f"failed: {type(error).__name__}: {error}"
-    return {"predictions": results, "blank_inputs": blank}
+    return {"predictions": results, "methods": methods, "blank_inputs": blank}
 
 
 def add_predictor(path, bundle):
     """Build one form and one API endpoint, named after the bundle's domain."""
     name = bundle["domain"]
-    first = next(iter(bundle["models"]))
-    features = bundle["targets"][first]["features"]
-    choices = find_choices(bundle["models"][first])
+    features = list_inputs(bundle)
+    if "models" in bundle:
+        choices = find_choices(bundle["models"][next(iter(bundle["models"]))])
+    else:
+        entry = next(iter(bundle["targets"].values()))
+        index = entry["seasonal_lookup"].index
+        choices = {c: sorted(index.get_level_values(c).unique()) for c in entry["series_columns"]}
     with gr.Tab(name):
         inputs = [
             gr.Dropdown(choices[f], label=f, value=None) if f in choices else gr.Number(label=f, value=None)
