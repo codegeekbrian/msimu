@@ -35,8 +35,6 @@ Open \`http://localhost:8000\`.
 | \`backend/notebooks/01_crop_suitability_baseline.ipynb\` | Initial crop-classification benchmark |
 | \`backend/notebooks/02_crop_suitability_validation.ipynb\` | Benchmark validation and testing |
 | \`backend/notebooks/03_kenya_dataset_preparation.ipynb\` | Prepare the three independent Kenya datasets |
-| \`backend/notebooks/04a_train_soil_model.ipynb\` | Soil model training |
-| \`backend/notebooks/04b_train_weather_model.ipynb\` | Weather model training with baseline-gated evaluation |
 | \`backend/notebooks/04c_train_market_model.ipynb\` | Price forecast 1 to 8 months ahead |
 | \`backend/data/\` | Data source and staging notes |
 

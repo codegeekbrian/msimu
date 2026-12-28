@@ -17,8 +17,6 @@ Keep the datasets separate. Do not create a unified CSV or join unrelated record
 ## Notebooks
 
 - `03_kenya_dataset_preparation.ipynb` — collect and prepare the three Kenya datasets.
-- `04a_train_soil_model.ipynb` — soil model training, validation and testing.
-- `04b_train_weather_model.ipynb` — weather model training, validation and testing.
 - `04c_train_market_model.ipynb` — market model training, validation and testing.
 
 ## Data rules

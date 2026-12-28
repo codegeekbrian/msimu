@@ -1,5 +1,5 @@
 // Written by notebook 04c. The second address is used when the first cannot be read.
-const LIVE = 'https://raw.githubusercontent.com/codegeekbrian/msimu/app-data/';
+const LIVE = 'https://huggingface.co/CodeGeekBrian/msimu-models/resolve/main/app/';
 export const DATA_URLS = {
   forecasts: [LIVE + 'forecasts.json', './sample-data/forecasts.sample.json'],
   history: [LIVE + 'history.json', './sample-data/history.sample.json'],

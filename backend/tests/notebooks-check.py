@@ -16,6 +16,19 @@ def fake(name, **members):
     return module
 
 
+UPLOADS = []
+
+
+class Api:
+    def __init__(self, token):
+        assert token == "test-token"
+
+    def upload_folder(self, folder_path, path_in_repo, **_):
+        UPLOADS.append((path_in_repo, sorted(f.name for f in Path(folder_path).iterdir())))
+
+
+fake("kaggle_secrets", UserSecretsClient=lambda: types.SimpleNamespace(get_secret=lambda name: "test-token"))
+fake("huggingface_hub", HfApi=Api)
 fake("IPython"), fake("IPython.display", HTML=str, display=lambda *a: None)
 
 
@@ -42,73 +55,16 @@ def run(name, folder, data_name, frame):
     return space
 
 
-def weather():
-    dates = [f"{y}-{m:02d}-{d:02d}" for y in range(2005, 2025) for m in range(1, 13) for d in (1, 11, 21)]
-    rows = []
-    for adm in range(6):
-        for date, rain in zip(dates, rng.gamma(2, 20, len(dates))):
-            rows.append([date, adm, rain, rain * 3, rain * 9, rain, "x/africa-ken-rainfall-subnational/f.csv"])
-    return pd.DataFrame(rows, columns=["date", "adm_id", "rfh", "r1h", "r3h", "rfq", "_source_path"])
-
-
 def market():
     rows = []
     for county in ("Meru", "Nairobi"):
-        for product, base in (("Maize", 50), ("Beans", 120)):
+        for product, base in (("Dry Maize", 50), ("Mixed Beans", 120)):
             for i, date in enumerate(pd.date_range("2023-01-07", "2026-12-20", freq="7D")):
                 if i % 17:  # leave gaps
                     price = base * (1 + 0.2 * np.sin(date.month / 2)) * rng.uniform(0.9, 1.1)
-                    rows.append([date.strftime("%Y-%m-%d"), county, "Town", product, "kg", price, price * 1.2, 100, ""])
+                    rows.append([date.strftime("%Y-%m-%d"), county, "Town", product, "Kg", price, price * 1.2, 100, ""])
     columns = "date county market product unit wholesale retail supply_volume flag".split()
     return pd.DataFrame(rows, columns=columns)
-
-
-def soil():
-    measured = pd.DataFrame({"_source_file": "kenya_long_term_soil_trials.xlsx",
-                             "site": np.repeat(["A", "B", "C", "D"], 30), "nh4": rng.random(120), "no3": rng.random(120)})
-    estimates = pd.DataFrame({"_source_file": "stdfine_mir_soil_predictions", "predph": rng.random(50) + 5})
-    for target in ("ph", "toc", "tn", "clay", "silt", "sand", "bd"):
-        measured[target] = measured["nh4"] * 3 + rng.random(120)
-    return pd.concat([measured, estimates], ignore_index=True)
-
-
-def check_weather(space, ocean):
-    assert not [f for f in space["FEATURES"] if f.endswith("q")], "answer-revealing column used"
-    assert space["history"]["period"].max() < space["TEST_START"] <= space["test"]["period"].min(), "date leak"
-    tried = set(space["selection_df"]["candidate"])
-    assert any(n.endswith("+ocean") for n in tried) == ocean, "ocean signal not tried as expected"
-    assert_server_reads(space)
-
-
-def assert_server_reads(space):
-    """server/app.py must give the same forecasts as the notebook, from the saved file."""
-    import joblib
-    fake("gradio", Blocks=None), fake("spaces", GPU=lambda f: f)
-    fake("huggingface_hub", hf_hub_download=None, list_repo_files=lambda repo: [])
-    source = (BACKEND / "server" / "app.py").read_text(encoding="utf-8").split("with gr.Blocks()")[0]
-    server = {}
-    with contextlib.redirect_stdout(io.StringIO()):
-        exec(source, server)
-    bundle = joblib.load(space["MODEL_PATH"])
-    inputs = server["list_inputs"](bundle)
-    latest = space["latest"].iloc[0]
-    out = server["predict"](bundle, inputs, [latest[f] for f in inputs])
-    saved = space["latest_forecasts_df"]
-    for target, value in out["predictions"].items():
-        want = saved[(saved["target"] == target) & (saved["adm_id"] == latest["adm_id"])]["prediction"].iloc[0]
-        assert not isinstance(value, str) and np.isclose(value, want, atol=1e-3), (target, value, want)
-    # the models themselves must be readable too, even when "usual" wins on made-up data
-    for names in (["fast_model"], ["direct_model+ocean", "residual_model+ocean"] if space["OCEAN"] else ["residual_model"]):
-        column, step = space["TARGETS"]["next_3_months"]
-        rows = space["rows"]
-        part = space["seasonal_features"](rows, rows, column, step)
-        entry = dict(bundle["targets"]["next_3_months"], method=names[0],
-                     models={n: space["use_cpu"](space["fit_candidate"](n, part)) for n in names},
-                     features=space["list_features"](names[0]))
-        row = space["add_lookup_features"](space["latest"].head(1), entry["seasonal_lookup"], column, step)
-        want = space["predict_target"](entry, row)[0]
-        got = server["predict_seasonal"](bundle, entry, {f: latest[f] for f in inputs})
-        assert np.isclose(got, want, atol=1e-3), (names, got, want)
 
 
 warnings.filterwarnings("ignore")
@@ -118,8 +74,6 @@ for path in BACKEND.glob("notebooks/*.ipynb"):
 
 with tempfile.TemporaryDirectory() as scratch:
     folder = Path(scratch)
-    space = run("04b_train_weather_model.ipynb", folder, "msimu_weather_dataset.csv", weather())
-    check_weather(space, ocean=False)
     space = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", market())
     train, test, rows, out = space["train"], space["test"], space["rows"], space["forecast"]
     assert (train["period"] + train["h"]).max() < space["VAL_START"] < space["TEST_START"] <= test["period"].min(), "date leak"
@@ -129,13 +83,8 @@ with tempfile.TemporaryDirectory() as scratch:
     assert "preprocess" in space["final"].named_steps, "server app.py needs a 'preprocess' step"
     assert len(out) and ((out["low"] <= out["likely"]) & (out["likely"] <= out["high"])).all(), "bad price range"
     assert out["month"].min() > "2026-12", "forecast is not in the future"
+    assert UPLOADS == [("app", ["forecasts.json", "history.json", "prices.json"])], "app files not uploaded"
     print("ok 04c_train_market_model.ipynb")
-
-    space = run("04a_train_soil_model.ipynb", folder, "msimu_soil_dataset.csv", soil())
-    assert "context_frame" not in space, "self-training is back"
-    for item in space["trained"].values():
-        assert item["metrics"]["split"].startswith("site holdout") and "site" not in item["features"]
-    print("ok 04a_train_soil_model.ipynb")
 
 space = {}
 tree = ast.parse(next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def isda_value" in s))
@@ -187,17 +136,10 @@ for bad in (head + "2026-04-01,1,5,9,20,final\n", head + "2026-12-21,1,7,11,22,f
 
 with tempfile.TemporaryDirectory() as scratch:
     folder = Path(scratch)
-    history = market().head(150).assign(county="WFP Meru South", product="Maize")
+    history = market().head(150).assign(county="WFP Meru South", product="Dry Maize")
     run_market = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", pd.concat([market(), history]))
     assert any(n.endswith("+wfp") for n in run_market["fitted"]), "WFP history not tried"
     assert not run_market["forecast"]["county"].str.startswith("WFP").any()
-    data = weather().assign(oni=lambda f: rng.normal(0, 1, len(f)))
-    data = data.drop(data[data["adm_id"] == 0].index[-1:])  # one area a period behind
-    run_weather = run("04b_train_weather_model.ipynb", folder, "msimu_weather_dataset.csv", data)
-    assert run_weather["TARGETS"]["next_10_days"][1] == 2, "target starts before the reading is published"
-    assert "0" not in set(run_weather["latest"]["adm_id"]), "old reading used for a forecast"
-    assert run_weather["OCEAN"] == ["oni"] and run_weather["frame"]["oni"].notna().mean() > 0.9, "ocean signal not joined"
-    check_weather(run_weather, ocean=True)
 print("ok extra sources")
 
 # notebook 03 must read the combined .csv.gz and raw export columns
