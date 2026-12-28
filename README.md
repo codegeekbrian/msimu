@@ -1,21 +1,15 @@
 # Msimu 🌱
 
-Msimu is a machine-learning decision-support project for Kenyan farmers. It is being developed around three independent data and modelling tracks:
-
-- **Soil:** soil properties and soil response.
-- **Weather:** rainfall and other weather conditions.
-- **Market:** historical prices and related agricultural market signals.
-
-The three datasets remain separate. Models are trained and evaluated independently; a later recommendation layer can combine their predictions without merging the source datasets.
+Msimu helps Kenyan farmers, starting with Meru: price estimates, crop water advice and weather.
 
 ## Application
 
 The frontend uses vanilla JavaScript, Tailwind CSS 4 and three.js.
-- **Crop suitability:** assess which crops may be suitable under observed soil, weather and agronomic conditions.
-- **Market analysis:** study historical market prices and related information to estimate possible price trends and returns, with uncertainty clearly communicated.
+- **Crop water and soil advice:** what a crop needs against the usual rain, from data tables.
+- **Price estimates:** from one model on historical market prices. They do not predict sharp swings.
 ## What works
 - **Home:** season ring, what to plant, your crops and weather
-- **Forecast:** sample price forecasts and history, with search, filter and sort
+- **Forecast:** price estimates and history (samples until notebook 04c has run), with search, filter and sort
 - **Feed:** weather and news
 - **Farm (Shamba):** 3D field plan, calendar, earnings and records
 - **Weather:** live from Open-Meteo (free tier is non-commercial), says unavailable if it fails
@@ -28,15 +22,16 @@ npm start
 
 Open \`http://localhost:8000\`.
 
-## Backend workflow
+## How data reaches the app
 
-| Path | Purpose |
-|---|---|
-| \`backend/notebooks/01_crop_suitability_baseline.ipynb\` | Initial crop-classification benchmark |
-| \`backend/notebooks/02_crop_suitability_validation.ipynb\` | Benchmark validation and testing |
-| \`backend/notebooks/03_kenya_dataset_preparation.ipynb\` | Prepare the three independent Kenya datasets |
-| \`backend/notebooks/04c_train_market_model.ipynb\` | Price forecast 1 to 8 months ahead |
-| \`backend/data/\` | Data source and staging notes |
+Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history only.
+
+| Notebook | Makes | Run |
+|---|---|---|
+| `03_kenya_dataset_preparation` | datasets and new KAMIS prices | weekly |
+| `04a_build_crop_table` | crop needs table | when crops change |
+| `04b_build_rain_table` | usual rain per county | monthly |
+| `04c_train_market_model` | price forecast, the only model | weekly, after 03 |
 
 ## Dataset preparation
 
@@ -52,7 +47,7 @@ Run notebook 03 on Kaggle with Internet enabled. It downloads only the configure
 
 The version-controlled source and schema reference is \`backend/data/msimu_source_catalog.json\`. Runtime inventories, schemas, row counts and warnings are generated in Kaggle outputs; large raw datasets are not committed to GitHub.
 
-The weather and market training notebooks save validation/test score tables, test breakdowns, warning JSON, feature schemas, model metadata and latest input rows under \`/kaggle/working/models/\`. They upload a model only when it beats the simple baselines on validation and held-out test; rejected candidates still leave downloadable reports.
+Notebook 04c saves score tables and warnings under `/kaggle/working/models/`.
 
 Files are written to \`/kaggle/working/exports/\`. The notebook does not join the three domains or train models. iSDAsoil uses `ISDASOIL_USERNAME` and `ISDASOIL_PASSWORD` when coordinate columns are available. NASA POWER uses bounded coordinates supplied by selected weather inputs and records when no usable coordinates are available.
 
@@ -60,7 +55,7 @@ Use \`develop\` as the working branch. Save the executed Kaggle notebook version
 
 ## Status
 
-Msimu is under development. Soil suitability, weather response and market forecasts require independent evaluation on appropriate Kenyan data before their outputs are used for farm decisions.
+Msimu is under development. Treat advice as a guide until an extension officer has checked it.
 
 ## Data and licensing
 

@@ -1,14 +1,26 @@
 # Msimu
 
-## Run
-`cd frontend` then `npm install` and `npm start` -> http://localhost:8000
+Price estimates, crop water advice and weather for Meru farmers.
 
-- `npm run prices` / `npm run news`: refresh KAMIS prices and news
-- Checks: run each `node checks/<name>.check.mjs`
+## Run
+`cd frontend`, then `npm install` and `npm start` -> http://localhost:8000
+Checks: `node checks/<name>.check.mjs` and `python backend/tests/notebooks-check.py`
+
+## How data flows
+Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history only.
+
+| Notebook | Makes | Run |
+|---|---|---|
+| `03_kenya_dataset_preparation` | datasets and new KAMIS prices | weekly |
+| `04a_build_crop_table` | crop needs table | when crops change |
+| `04b_build_rain_table` | usual rain per county | monthly |
+| `04c_train_market_model` | price forecast, the only model | weekly, after 03 |
 
 ## Open
-- Forecasts are samples until the models are connected (chart and price sort too)
-- Planting months and farm tips need an extension officer
-- Ask an expert: not implemented (needs a contact)
-- Automatic price and news updates: not implemented
-- 3D field loads slowly at times; cause unknown
+- Run the notebooks on Kaggle (`HF_TOKEN` in Secrets), then set the schedule
+- Price forecasts are samples until 04c has uploaded
+- Advice screen not yet checked in a browser
+- Soil "Not sure" skips the soil check
+- Adding a crop means editing several files (no single crop list yet)
+- Crop ranges and planting months need an extension officer
+- Ask an expert: not implemented
