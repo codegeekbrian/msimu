@@ -7,11 +7,12 @@ import {
   DEFAULT_LAND,
   MAX_LAND,
   DEFAULT_PLACE,
+  DATA_URLS,
 } from './config/app.config.js';
 import { WORDS } from './data/words.data.js';
 import { FEED_TABS, MENU } from './data/tabs.data.js';
 import { bindGestures } from './utils/gesture.util.js';
-import { loadAll, loadLiveWeather } from './services/load.svc.js';
+import { loadAll, loadLiveWeather, fetchFirst } from './services/load.svc.js';
 import { renderNote } from './components/note.ui.js';
 import { renderTabBar } from './components/tab-bar.ui.js';
 import { renderHome } from './views/home.view.js';
@@ -396,9 +397,7 @@ $('view').addEventListener('submit', e => {
 Object.assign(state, { simRain: 'real', simHarvest: 100, simPrice: 100 });
 state.sets = await loadAll();
 state.sets.weather = readWeather();
-state.prices = await fetch('./prices.json')
-  .then(r => (r.ok ? r.json() : null))
-  .catch(() => null);
+state.prices = await fetchFirst(DATA_URLS.prices).catch(() => null);
 parseHash();
 render();
 playEnter();

@@ -1,10 +1,15 @@
+// Written by notebook 04c. The second address is used when the first cannot be read.
+const LIVE = 'https://raw.githubusercontent.com/codegeekbrian/msimu/app-data/';
 export const DATA_URLS = {
-  forecasts: './sample-data/forecasts.sample.json',
-  history: './sample-data/history.sample.json',
+  forecasts: [LIVE + 'forecasts.json', './sample-data/forecasts.sample.json'],
+  history: [LIVE + 'history.json', './sample-data/history.sample.json'],
   weather: './sample-data/weather.sample.json',
   news: './news.json',
+  prices: [LIVE + 'prices.json', './prices.json'],
 };
 export const MAX_AGE_DAYS = 10;
+// Market prices arrive monthly, so they count as old much later.
+export const PRICE_AGE_DAYS = 35;
 export const DEFAULT_LANG = 'sw';
 export const HISTORY_RANGES = [3, 6, 12];
 export const DEFAULT_ACRES = { maize: 4, beans: 3, potatoes: 3 };

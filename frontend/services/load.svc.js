@@ -1,12 +1,14 @@
-import { LIVE_WEATHER_URL, DATA_URLS, MAX_AGE_DAYS } from '../config/app.config.js';
+import { LIVE_WEATHER_URL, DATA_URLS, MAX_AGE_DAYS, PRICE_AGE_DAYS } from '../config/app.config.js';
 
 const SHAPES = {
   forecasts: {
+    maxAge: PRICE_AGE_DAYS,
     top: ['as_of', 'market', 'unit', 'items'],
     item: ['crop', 'now', 'baseline', 'forecast'],
     ok: i => i.forecast.length > 0 && i.baseline.length === i.forecast.length,
   },
   history: {
+    maxAge: PRICE_AGE_DAYS,
     top: ['as_of', 'market', 'unit', 'items'],
     item: ['crop', 'months', 'prices'],
     ok: i => i.prices.length > 0 && i.months.length === i.prices.length,
@@ -24,13 +26,23 @@ const isGood = (item, shape) => {
   }
 };
 
+export async function fetchFirst(urls) {
+  for (const url of [urls].flat()) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (res.ok) return await res.json();
+    } catch (err) {
+      console.warn('Could not read', url, err);
+    }
+  }
+  throw new Error('no data');
+}
+
 export async function loadSet(name) {
   const shape = SHAPES[name];
   let data;
   try {
-    const res = await fetch(DATA_URLS[name]);
-    if (!res.ok) throw new Error(res.status);
-    data = await res.json();
+    data = await fetchFirst(DATA_URLS[name]);
   } catch {
     return { data: null, flags: ['load'] };
   }
@@ -40,7 +52,7 @@ export async function loadSet(name) {
   if (!good.length) return { data: null, flags: ['schema'] };
   if (good.length < data.items.length) flags.push('schema');
   const age = (Date.now() - new Date(data.as_of)) / 864e5;
-  if (!(age <= MAX_AGE_DAYS)) flags.push('stale');
+  if (!(age <= (shape.maxAge || MAX_AGE_DAYS))) flags.push('stale');
   if (data.sample) flags.push('sample');
   return { data: { ...data, items: good }, flags };
 }
