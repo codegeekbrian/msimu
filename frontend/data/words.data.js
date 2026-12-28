@@ -1,3 +1,7 @@
+import { CROPS } from './crops.data.js';
+
+const getNames = lang => Object.fromEntries(Object.entries(CROPS).map(([id, c]) => [id, c[lang]]));
+
 export const WORDS = {
   en: {
     free: 'free',
@@ -44,17 +48,7 @@ export const WORDS = {
     sample: 'Sample data, not real prices',
     stale: 'Forecast is old',
     bad: 'Forecast data has problems',
-    crops: {
-      maize: 'Maize',
-      beans: 'Beans',
-      potatoes: 'Potatoes',
-      onions: 'Onions',
-      garlic: 'Garlic',
-      chia: 'Chia',
-      avocado: 'Avocado',
-      frenchbeans: 'French beans',
-      snowpeas: 'Snow peas',
-    },
+    crops: getNames('en'),
     tabs: { home: 'Home', forecast: 'Forecast', feed: 'Feed', planner: 'Planner' },
     feedTabs: { prices: 'Prices', weather: 'Weather', news: 'News' },
     tags: { prices: 'PRICES', weather: 'WEATHER', tips: 'FARM TIPS' },
@@ -116,17 +110,7 @@ export const WORDS = {
     sample: 'Data ya mfano, si bei halisi',
     stale: 'Utabiri umepitwa na wakati',
     bad: 'Data ya utabiri ina shida',
-    crops: {
-      maize: 'Mahindi',
-      beans: 'Maharagwe',
-      potatoes: 'Viazi',
-      onions: 'Vitunguu',
-      garlic: 'Kitunguu saumu',
-      chia: 'Chia',
-      avocado: 'Parachichi',
-      frenchbeans: 'Maharagwe mboga',
-      snowpeas: 'Njegere tamu',
-    },
+    crops: getNames('sw'),
     tabs: { home: 'Nyumbani', forecast: 'Utabiri', feed: 'Soko', planner: 'Shamba' },
     feedTabs: { prices: 'Bei', weather: 'Hewa', news: 'Habari' },
     tags: { prices: 'BEI', weather: 'HEWA', tips: 'USHAURI' },

@@ -1,3 +1,5 @@
+import { CROPS } from '../data/crops.data.js';
+
 // Written by notebook 04c. The second address is used when the first cannot be read.
 const LIVE = 'https://huggingface.co/CodeGeekBrian/msimu-models/resolve/main/app/';
 export const DATA_URLS = {
@@ -15,7 +17,7 @@ export const PRICE_AGE_DAYS = 35;
 export const DEFAULT_LANG = 'sw';
 export const HISTORY_RANGES = [3, 6, 12];
 export const DEFAULT_ACRES = { maize: 4, beans: 3, potatoes: 3 };
-export const EXTRA_CROPS = ['frenchbeans', 'snowpeas', 'onions', 'garlic', 'chia', 'avocado'];
+export const EXTRA_CROPS = Object.keys(CROPS).filter(id => !(id in DEFAULT_ACRES));
 export const HOME_WIDGETS = ['crops', 'weather', 'ideas'];
 export const DEFAULT_WIDGETS = ['crops', 'weather'];
 export const DEFAULT_MINE = ['maize', 'beans'];

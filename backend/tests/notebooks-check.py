@@ -1,11 +1,16 @@
 """Guard for the training notebooks: runs them on made-up data, offline. Run: python backend/tests/notebooks-check.py"""
-import ast, contextlib, io, json, sys, tempfile, types, warnings
+import ast, contextlib, io, json, os, sys, tempfile, types, warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 BACKEND = Path(__file__).resolve().parents[1]
+CROP_FILE = BACKEND.parent / "frontend" / "data" / "crops.data.js"
+os.environ["MSIMU_CROP_LIST"] = CROP_FILE.as_uri()  # offline: read the list from this copy
+listing = CROP_FILE.read_text(encoding="utf-8")
+for crop, entry in json.loads(listing[listing.index("{"):listing.rindex("}") + 1]).items():
+    assert {"species", "en", "sw"} <= set(entry), f"crop list: {crop} is missing a name or species"
 rng = np.random.default_rng(1)
 
 

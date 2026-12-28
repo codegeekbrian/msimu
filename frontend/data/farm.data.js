@@ -1,6 +1,8 @@
+import { CROPS } from './crops.data.js';
+
 // Rough planting guide for Meru's two rains. Not yet checked with an extension officer.
 export const PLANT_MONTHS = [3, 10];
-export const DAYS_TO_HARVEST = { maize: 150, beans: 90, potatoes: 110, onions: 150, garlic: 150, snowpeas: 80, frenchbeans: 60, chia: 120 };
+export const DAYS_TO_HARVEST = Object.fromEntries(Object.entries(CROPS).flatMap(([id, c]) => (c.days ? [[id, c.days]] : [])));
 export const GOOD_RAIN_MM = 20;
 export const FARM_SECTIONS = ['calendar', 'earnings', 'records', 'sky3d'];
 export const FARM_WORDS = {

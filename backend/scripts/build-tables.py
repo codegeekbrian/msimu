@@ -1,4 +1,6 @@
 """Builds crop-needs, fertiliser-prices and season-signals into backend/data/tables. Fails loudly."""
+import json
+import os
 from io import StringIO
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -11,9 +13,12 @@ URLS = {
     'oni.txt': 'https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt',
     'dmi.txt': 'https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data',
 }
-CROPS = {'maize': 'Zea mays', 'beans': 'Phaseolus vulgaris', 'frenchbeans': 'Phaseolus vulgaris',
-         'potatoes': 'Solanum tuberosum', 'onions': 'Allium cepa', 'garlic': 'Allium sativum',
-         'snowpeas': 'Pisum sativum', 'chia': 'Salvia hispanica', 'avocado': 'Persea americana'}
+# The crop list the app uses; read from the repository when this file runs on its own (notebook 04a).
+listed = Path(__file__).resolve().parents[2] / 'frontend' / 'data' / 'crops.data.js'
+LIST = os.environ.get('MSIMU_CROP_LIST') or (listed.as_uri() if listed.exists() else
+        'https://raw.githubusercontent.com/codegeekbrian/msimu/develop/frontend/data/crops.data.js')
+listing = urlopen(LIST, timeout=60).read().decode('utf-8')
+CROPS = {crop: c['species'] for crop, c in json.loads(listing[listing.index('{'):listing.rindex('}') + 1]).items()}
 NEEDS = ['TMIN', 'TOPMN', 'TOPMX', 'TMAX', 'RMIN', 'ROPMN', 'ROPMX', 'RMAX', 'PHMIN', 'PHOPMN',
          'PHOPMX', 'PHMAX', 'ALTMX', 'TEXT', 'TEXTR', 'DRA', 'DRAR', 'DEP', 'DEPR', 'FER', 'FERR', 'GMIN', 'GMAX']
 NEARBY = ['Meru', 'Embu', 'Tharaka-Nithi', 'Kirinyaga', 'Nyeri', 'Laikipia', 'Isiolo']

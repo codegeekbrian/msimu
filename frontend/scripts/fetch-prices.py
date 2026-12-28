@@ -2,7 +2,9 @@
 import json, re, sys, html, statistics, urllib.request
 from pathlib import Path
 
-PRODUCTS = {'maize': 1, 'beans': 64, 'potatoes': 163, 'onions': 158, 'garlic': 180, 'avocado': 142, 'frenchbeans': 177}
+listing = (Path(__file__).resolve().parent.parent / 'data' / 'crops.data.js').read_text(encoding='utf-8')
+CROP_LIST = json.loads(listing[listing.index('{'):listing.rindex('}') + 1])
+PRODUCTS = {crop: c['kamis_id'] for crop, c in CROP_LIST.items() if c.get('kamis_id')}
 URL = 'https://kamis.kilimo.go.ke/site/market?product={}&per_page=3000'
 
 def read(pid):
