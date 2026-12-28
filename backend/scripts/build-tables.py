@@ -13,7 +13,7 @@ URLS = {
 }
 CROPS = {'maize': 'Zea mays', 'beans': 'Phaseolus vulgaris', 'frenchbeans': 'Phaseolus vulgaris',
          'potatoes': 'Solanum tuberosum', 'onions': 'Allium cepa', 'garlic': 'Allium sativum',
-         'snowpeas': 'Pisum sativum', 'chia': 'Salvia hispanica'}
+         'snowpeas': 'Pisum sativum', 'chia': 'Salvia hispanica', 'avocado': 'Persea americana'}
 NEEDS = ['TMIN', 'TOPMN', 'TOPMX', 'TMAX', 'RMIN', 'ROPMN', 'ROPMX', 'RMAX', 'PHMIN', 'PHOPMN',
          'PHOPMX', 'PHMAX', 'ALTMX', 'TEXT', 'TEXTR', 'DRA', 'DRAR', 'DEP', 'DEPR', 'FER', 'FERR', 'GMIN', 'GMAX']
 NEARBY = ['Meru', 'Embu', 'Tharaka-Nithi', 'Kirinyaga', 'Nyeri', 'Laikipia', 'Isiolo']

@@ -46,3 +46,16 @@ Notebook 03 writes outputs to `/kaggle/working/` and temporary downloads to `/ka
 ## Model release
 
 Train and evaluate each model independently. Publish only compact inference artefacts after held-out testing and licence review. Keep credentials in Kaggle Secrets, never in GitHub. The farmer-facing app should call the hosted prediction API rather than download datasets or model files.
+
+## How data reaches the app
+
+Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history only.
+
+| Notebook | Output on Hugging Face | Run |
+|---|---|---|
+| 03 | none (datasets for the next three, plus new KAMIS prices) | weekly |
+| 04a | `tables/crops.json` | when crops change |
+| 04b | `tables/rain.json` | monthly |
+| 04c | `app/` price forecasts, history, prices | weekly |
+
+An area missing from a table falls back to its county, then the national average.

@@ -3,6 +3,9 @@ import { HOME_WIDGETS, LANGS } from '../config/app.config.js';
 import { EXTRA_WORDS, SIZES, THEMES } from '../data/extra.data.js';
 import { FARM_WORDS } from '../data/farm.data.js';
 
+const SOILS = [['unsure', 'Not sure', 'Sijui'], ['sandy', 'Sandy', 'Mchanga'], ['loam', 'Loam', 'Tifutifu'], ['clay', 'Clay', 'Mfinyanzi']];
+const WATERS = [['rain', 'Rain only', 'Mvua tu'], ['irrigate', 'I can irrigate', 'Naweza kumwagilia']];
+
 export function renderSettings({ t, state }) {
   const w = FARM_WORDS[state.lang],
     x = EXTRA_WORDS[state.lang];
@@ -49,6 +52,11 @@ export function renderSettings({ t, state }) {
         ),
     )}
     ${card(x.weather, places)}
+    ${card(
+      state.lang === 'sw' ? 'Shamba' : 'Farm',
+      pick(state.lang === 'sw' ? 'Udongo' : 'Soil', 'soil', SOILS.map(([id, ...n]) => [id, n[state.lang === 'sw' ? 1 : 0]]), state.soil) +
+        pick(state.lang === 'sw' ? 'Maji' : 'Water', 'water', WATERS.map(([id, ...n]) => [id, n[state.lang === 'sw' ? 1 : 0]]), state.water),
+    )}
     ${card(t.homeShows, widgets)}
     ${card(w.show, sections)}
     <section class="wide grid"><button type="button" data-act="reset" data-id="go" class="min-h-11 rounded-full border border-line px-5 text-down">${state.confirmReset ? t.resetSure : t.reset}</button></section>`;

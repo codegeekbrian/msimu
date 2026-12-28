@@ -121,13 +121,13 @@ for bad in ("a,b\n1,2\n", wfp.head(5).to_csv(index=False)):
 
 # rainfall: forecasts and the tag row are left out, old files are refused
 today = pd.Timestamp("2026-12-28")
-tag = "#date,#adm,#r,#r,#r,#v\n"
-head = "date,adm_id,rfh,r1h,r3h,version\n"
-body = "2026-12-01,1,5,9,20,final\n2026-12-11,1,6,10,21,prelim\n2026-12-21,1,7,11,22,forecast\n"
+tag = "#date,#adm,#p,#r,#r,#r,#r,#v\n"
+head = "date,adm_id,PCODE,rfh,rfh_avg,r1h,r3h,version\n"
+body = "2026-12-01,1,KE012057,5,8,9,20,final\n2026-12-11,1,KE012057,6,8,10,21,prelim\n2026-12-21,1,KE012057,7,8,11,22,forecast\n"
 rain = space["prepare_rainfall"](head + tag + body, today)
 assert rain["date"].tolist() == ["2026-12-01", "2026-12-11"], "forecast or tag row kept"
 assert space["add_ocean"](rain, ocean)["oni"].notna().all(), "ocean signal not joined"
-for bad in (head + "2026-04-01,1,5,9,20,final\n", head + "2026-12-21,1,7,11,22,forecast\n", "a,b\n1,2\n"):
+for bad in (head + "2026-04-01,1,KE012057,5,8,9,20,final\n", head + "2026-12-21,1,KE012057,7,8,11,22,forecast\n", "a,b\n1,2\n"):
     try:
         space["prepare_rainfall"](bad, today)
         raise AssertionError("bad rainfall file accepted")

@@ -29,6 +29,7 @@ import { getTheme } from './utils/theme.util.js';
 import { isPlantingRain } from './views/farm.view.js';
 import { FARM_WORDS } from './data/farm.data.js';
 import { renderRealPrices } from './components/real-prices.ui.js';
+import { renderAdvice } from './components/advice.ui.js';
 import { SIM_RAIN } from './components/what-if.ui.js';
 import { addSkyHero } from './components/sky-hero.ui.js';
 import { EXTRA_WORDS } from './data/extra.data.js';
@@ -89,6 +90,8 @@ const savePrefs = () =>
       costs: state.costs,
       records: state.records,
       order: state.order,
+      soil: state.soil,
+      water: state.water,
     }),
   );
 const toggle = (list, id) => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
@@ -117,6 +120,8 @@ const state = {
   order: prefs.order || ['calendar', 'earnings', 'records'],
   size: prefs.size || 'normal',
   theme: prefs.theme || 'auto',
+  soil: prefs.soil || 'unsure',
+  water: prefs.water || 'rain',
   place: prefs.place in PLACES ? prefs.place : DEFAULT_PLACE,
 };
 
@@ -126,6 +131,12 @@ const ACTIONS = {
   },
   sim: id => {
     state.simRain = id;
+  },
+  soil: id => {
+    state.soil = id;
+  },
+  water: id => {
+    state.water = id;
   },
   theme: id => {
     state.theme = id;
@@ -289,6 +300,7 @@ function render() {
     el.scrollLeft = scrolls[i] ?? ('end' in el.dataset ? el.scrollWidth : 0);
   });
   applySearch();
+  if (state.route === 'planner') $('view').insertAdjacentHTML('beforeend', renderAdvice({ t, lang: state.lang, state }));
   const field = $('view').querySelector('[data-field]');
   if (state.route === 'forecast') $('view').insertAdjacentHTML('afterbegin', renderRealPrices(state.prices, t, state.lang));
   if (field) field.dataset.sim = state.simRain;
@@ -398,6 +410,8 @@ Object.assign(state, { simRain: 'real', simHarvest: 100, simPrice: 100 });
 state.sets = await loadAll();
 state.sets.weather = readWeather();
 state.prices = await fetchFirst(DATA_URLS.prices).catch(() => null);
+const [crops, rain] = await Promise.all([DATA_URLS.crops, DATA_URLS.rain].map(u => fetchFirst(u).catch(() => null)));
+state.tables = { crops, rain };
 parseHash();
 render();
 playEnter();
