@@ -1,11 +1,19 @@
 # Data contract
 
-The app reads four JSON files (`DATA_URLS` in `frontend/config/app.config.js`), currently from `frontend/sample-data/`. The backend (Kaggle) will write them later.
+The app reads these JSON files (`DATA_URLS` in `frontend/config/app.config.js`).
+
+| File | Live source | Fallback |
+|---|---|---|
+| forecasts, history | Hugging Face `app/`, written by notebook 04c | `frontend/sample-data/` |
+| prices | Hugging Face `app/`, written by notebook 04c | `frontend/prices.json` (`npm run prices`) |
+| weather | Open-Meteo | none shown |
+| news | `frontend/news.json` (`npm run news`) | none |
 
 | File | Top level | Each item |
 |---|---|---|
 | forecasts | `as_of`, `market`, `unit`, `items` | `crop`, `now`, `baseline` (usual-pattern prices), `forecast` (list of `month`, `price`, `low`, `high`) |
 | history | `as_of`, `market`, `unit`, `items` | `crop`, `months`, `prices` |
+| prices | `as_of`, `market`, `unit`, `source`, `items` | `crop`, `price`, `date`, `place` |
 | weather | `as_of`, `market`, `items` | `day`, `hi`, `lo`, `rain` |
 | news | `as_of`, `items` | `tag`, `title`, `hours_ago` |
 
@@ -16,4 +24,3 @@ Bad items are dropped, never shown.
 
 Live weather comes from Open-Meteo and replaces the weather file when it loads.
 
-Not implemented: buyers list, offline mode, automatic land allocation (the planner is manual), real data, backend.
