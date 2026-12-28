@@ -91,11 +91,7 @@ with tempfile.TemporaryDirectory() as scratch:
     assert UPLOADS == [("app", ["forecasts.json", "history.json", "prices.json"])], "app files not uploaded"
     print("ok 04c_train_market_model.ipynb")
 
-space = {}
-tree = ast.parse(next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def isda_value" in s))
-exec(compile(ast.Module([n for n in tree.body if getattr(n, "name", "") == "isda_value"], []), "isda", "exec"), space)
-assert space["isda_value"]([{"value": {"value": 6.2}}]) == 6.2 and space["isda_value"](3) == 3
-print("ok 03 iSDA unpack\nAll notebook checks passed")
+print("All training checks passed")
 
 # extra sources: good files pass, wrong files fail loudly; the training notebooks use them
 source = next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def prepare_wfp" in s)
@@ -172,3 +168,44 @@ export = pd.DataFrame([{"Market": "Town", "Commodity": "Maize", "Classification"
 row = space["build_market_frame"](export, "f", "f", "h").iloc[0]
 assert (row["unit"], row["wholesale"], row["supply_volume"]) == ("Kg", 45, 1200)
 print("ok 1 price file reader")
+
+# notebook 03 runs from start to finish on made-up downloads, and 04b reads what it wrote
+def downloads(space, broken=()):
+    days = [pd.Timestamp(y, m, d) for y in (2024, 2025, 2026, 2027) for m in range(1, 13) for d in (1, 11, 21)]
+    days = [d for d in days if d <= pd.Timestamp.now() - pd.Timedelta(days=10)]
+    rain_text = "date,adm_id,PCODE,rfh,rfh_avg,r1h,r3h,version\n" + "".join(
+        f"{d:%Y-%m-%d},1,KE012057,5,8,9,20,final\n" for d in days)
+    replies = {space["HDX_API"]: json.dumps({"result": {"resources": [{"name": "a-subnat-full.csv", "url": "rain"}]}}),
+               "rain": rain_text, space["ONI_URL"]: oni, space["WFP_URL"]: wfp.to_csv(index=False)}
+
+    def fetch(url):
+        if url in broken:
+            raise OSError("offline")
+        return replies[url]
+    return fetch
+
+def prepare(folder, broken=()):
+    space = {"__name__": "nb03"}
+    for source in cells("03_kenya_dataset_preparation.ipynb"):
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(source.replace("/kaggle/working", folder.as_posix()), space)
+        if "def fetch_text" in source:
+            space["fetch_text"] = downloads(space, [space[name] for name in broken])
+    return folder / "exports"
+
+with tempfile.TemporaryDirectory() as scratch:
+    folder = Path(scratch)
+    market().to_csv(folder / "prices.csv", index=False)
+    os.environ["MSIMU_MARKET_MANUAL_FILE"] = str(folder / "prices.csv")
+    out = prepare(folder)
+    written = pd.read_csv(out / "msimu_market_dataset.csv")
+    assert written["county"].str.startswith("WFP ").any() and written["county"].eq("Meru").any(), "a price source is missing"
+    run("04b_build_rain_table.ipynb", folder, "msimu_weather_dataset.csv", pd.read_csv(out / "msimu_weather_dataset.csv"))
+    assert json.loads((folder / "rain.json").read_text())["areas"]["KE012"], "rain table empty"
+    out = prepare(folder, broken=("HDX_API", "WFP_URL"))
+    assert not (out / "msimu_weather_dataset.csv").exists(), "a stale rain file was left behind"
+    assert len(pd.read_csv(out / "msimu_market_dataset.csv")), "prices lost when a download failed"
+    report = json.loads((out / "msimu_run_report.json").read_text())
+    assert {e["source"] for e in report["sources"] if e["status"] == "failed"} == {"hdx rainfall", "wfp prices"}
+    del os.environ["MSIMU_MARKET_MANUAL_FILE"]
+print("ok 03 end to end, then 04b\nAll notebook checks passed")

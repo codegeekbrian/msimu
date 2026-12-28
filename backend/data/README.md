@@ -1,48 +1,15 @@
-# Dataset sources
+# Data sources
 
-Notebook 03 prepares three independent datasets:
+| Data | Source | How it arrives |
+|---|---|---|
+| Wholesale and retail prices | KAMIS | attached by hand as a Kaggle input |
+| Monthly price history | WFP via HDX (CC BY-IGO) | notebook 03 downloads it |
+| 10-day rainfall | HDX subnational rainfall (CC BY-IGO) | notebook 03 downloads it |
+| Ocean index (El Nino) | NOAA CPC | notebook 03 downloads it |
+| Crop needs | FAO ECOCROP | notebook 04a |
 
-- \`msimu_soil_dataset.csv\`
-- \`msimu_weather_dataset.csv\`
-- \`msimu_market_dataset.csv\`
+A price file needs these columns: date, county, market, commodity or product, wholesale, retail.
 
-It scans supported tabular files attached to Kaggle and downloads the configured public Hugging Face datasets. Source rows are preserved and appended only within their assigned domain. No cross-domain joins or county-only row filters are applied.
+If HDX rainfall cannot be downloaded, attach `ken-rainfall-subnat-full.csv` as a Kaggle input.
 
-## Configured Hugging Face sources
-
-| Source | Dataset |
-|---|---|
-| Subnational rainfall | \`electricsheepafrica/africa-ken-rainfall-subnational\` |
-
-## Prices
-
-Attach the price exports, or the combined `.csv.gz`, as a Kaggle input. Needed columns: date, county, market, commodity or product, wholesale, retail.
-
-## iSDAsoil
-
-When source tables contain latitude/longitude columns and Kaggle Secrets contain \`ISDASOIL_USERNAME\` and \`ISDASOIL_PASSWORD\`, notebook 03 authenticates, reads the available layer metadata and queries iSDAsoil for each unique coordinate. Requests include retry handling for expired tokens, rate limits and transient server errors. If coordinates or credentials are unavailable, the notebook records the reason and continues without fabricating soil rows.
-
-## Other sources
-
-CHIRPS, ERA5-Land, NASA POWER, AfSIS and restricted SoilHive files can be attached as Kaggle inputs. The notebook scans supported local tables, queries iSDAsoil at unique coordinates found in those tables. NASA POWER is fetched for Meru points first. ERA5-Land download is not implemented; attach the files as Kaggle inputs.
-
-Keep credentials in Kaggle Secrets. Never commit credentials or raw large datasets to GitHub.
-
-## Run and inspect
-
-1. Pull the latest \`develop\` branch into Kaggle.
-2. Enable Internet and attach any additional source datasets.
-3. Run all cells.
-4. Inspect the three CSVs and \`manifest.json\` under \`/kaggle/working/exports/\`.
-5. Save a Kaggle Version with outputs retained, then push the executed notebook to \`develop\`.
-
-The manifest records each discovered file, its assigned domain, row and column counts, read errors, download logs and output checksums. Unclassified files are reported rather than silently discarded.
-
-## Data handling
-
-- Keep soil, weather and market outputs independent.
-- Preserve source columns and all available rows.
-- Retain source file/path provenance.
-- Do not infer missing observations or labels.
-- Keep county aggregates, gridded estimates, modelled soil layers, observed market prices distinguishable.
-- Meru is the initial geographic focus; retain wider regional or national coverage when a source does not provide Meru-specific records.
+Keep credentials in Kaggle Secrets. Do not commit large data files.
