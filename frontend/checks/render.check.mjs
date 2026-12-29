@@ -15,6 +15,15 @@ const { renderPlanner, getSpread } = await import('../views/planner.view.js');
 const { renderTabBar } = await import('../components/tab-bar.ui.js');
 const { renderSettings } = await import('../views/settings.view.js');
 const { renderAbout } = await import('../views/about.view.js');
+const { renderAlmanac } = await import('../components/almanac.ui.js');
+{
+  const past = [{ year: 2025, season: 'short rains', harvest_change_pct: null }];
+  for (const lang of ['en', 'sw']) {
+    const shown = renderAlmanac({ lang, state: { seasons: past } }, new Date(2026, 11, 29));
+    if (!shown.includes('<svg') || !shown.includes('2025') || /NaN|undefined|null/.test(shown)) throw new Error('almanac ' + lang);
+    if (/NaN|undefined/.test(renderAlmanac({ lang, state: {} }))) throw new Error('almanac without data ' + lang);
+  }
+}
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
 const { CROP_LOOK } = await import('../data/crops3d.data.js');
 const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');

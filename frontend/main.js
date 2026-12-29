@@ -14,6 +14,7 @@ import { FEED_TABS, MENU } from './data/tabs.data.js';
 import { bindGestures } from './utils/gesture.util.js';
 import { loadAll, loadLiveWeather, fetchFirst } from './services/load.svc.js';
 import { renderNote } from './components/note.ui.js';
+import { renderAlmanac } from './components/almanac.ui.js';
 import { renderTabBar } from './components/tab-bar.ui.js';
 import { renderHome } from './views/home.view.js';
 import { renderForecast } from './views/forecast.view.js';
@@ -48,6 +49,7 @@ const VIEWS = {
   planner: renderPlanner,
   settings: renderSettings,
   about: renderAbout,
+  almanac: renderAlmanac,
 };
 const MENU_LINK = 'flex min-h-11 items-center rounded-xl px-3';
 
@@ -412,6 +414,7 @@ state.sets.weather = readWeather();
 state.prices = await fetchFirst(DATA_URLS.prices).catch(() => null);
 const [crops, rain] = await Promise.all([DATA_URLS.crops, DATA_URLS.rain].map(u => fetchFirst(u).catch(() => null)));
 state.tables = { crops, rain };
+state.seasons = await fetchFirst('./data/maize-seasons.json').catch(() => null);
 parseHash();
 render();
 playEnter();

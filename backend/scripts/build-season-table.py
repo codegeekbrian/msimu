@@ -108,6 +108,8 @@ for year in range(FIRST_YEAR, pd.Timestamp.now().year + 1):
         })
 table = pd.DataFrame(rows).round(2)
 table.to_csv(DATA / "tables/maize-seasons.csv", index=False)
+# the app's copy
+table.to_json(DATA.parents[1] / "frontend/data/maize-seasons.json", orient="records")
 
 # ---------- the test ----------
 done = table.dropna(subset=["harvest_change_pct"]).reset_index(drop=True)
