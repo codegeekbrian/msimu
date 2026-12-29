@@ -22,5 +22,8 @@ The app reads these JSON files (`DATA_URLS` in `frontend/config/app.config.js`).
 The app shows a note when a file is missing, malformed, older than `MAX_AGE_DAYS`, or marked sample.
 Bad items are dropped, never shown.
 
+`estimated: true` (prices and forecasts) means the wholesale price was worked out from the FEWS NET / NDMA shop price.
+Notebook 04c does this only for crops whose estimate passes its test.
+
 Live weather comes from Open-Meteo and replaces the weather file when it loads.
 

@@ -13,7 +13,7 @@ function getPrice(crop, today, forecasts, harvest) {
   const ahead = !forecasts?.sample && forecasts?.items.find(i => i.crop === crop)?.forecast.find(f => f.month === month);
   if (ahead) return { price: ahead.price, source: 'forecast' };
   const now = today?.items.find(p => p.crop === crop);
-  return now ? { price: now.price, source: 'today' } : { price: null, source: 'none' };
+  return now ? { price: now.price, source: now.estimated ? 'estimate' : 'today' } : { price: null, source: 'none' };
 }
 
 // Blank yield or cost stays unknown (null), never zero.

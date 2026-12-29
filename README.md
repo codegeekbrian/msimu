@@ -28,14 +28,14 @@ Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history onl
 
 | Notebook | Makes | Run |
 |---|---|---|
-| `03_kenya_dataset_preparation` | price and rainfall datasets | weekly |
+| `03_kenya_dataset_preparation` | price, shop price and rainfall datasets | weekly |
 | `04a_build_crop_table` | crop needs table | when crops change |
 | `04b_build_rain_table` | usual rain per county | monthly |
 | `04c_train_market_model` | price forecast, the only model | weekly, after 03 |
 
 ## Data preparation
 
-Notebook 03 builds a price dataset and a rainfall dataset. To update prices, attach a new KAMIS export on Kaggle. Steps are in [backend/README.md](backend/README.md).
+Notebook 03 builds price, shop price and rainfall datasets. To update prices, attach a new KAMIS export on Kaggle. Steps are in [backend/README.md](backend/README.md).
 
 ## Status
 

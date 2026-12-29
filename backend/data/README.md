@@ -3,6 +3,7 @@
 | Data | Source | How it arrives |
 |---|---|---|
 | Wholesale and retail prices | KAMIS | attached by hand as a Kaggle input |
+| Meru shop (retail) prices, monthly | FEWS NET, collected by NDMA | notebook 03 downloads it |
 | Monthly price history | WFP via HDX (CC BY-IGO) | notebook 03 downloads it |
 | 10-day rainfall | HDX subnational rainfall (CC BY-IGO) | notebook 03 downloads it |
 | Ocean index (El Nino) | NOAA CPC | notebook 03 downloads it |

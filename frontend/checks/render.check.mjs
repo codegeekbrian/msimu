@@ -142,6 +142,13 @@ check(
   priced.split('999 KSh/kg').length + priced.split('KSh 999/kg').length === 4,
   'prices: Home must show the KAMIS price everywhere for a crop',
 );
+// An estimated price must say so on every screen that shows it, and the shop price must keep its month.
+const { renderRealPrices } = await import('../components/real-prices.ui.js');
+const guessed = { items: [{ crop: 'beans', price: 999, date: '2026-11-30', place: 'Meru', estimated: true, shop: { price: 1111, date: '2026-11-30' } }] };
+const shown = renderHome({ t: WORDS.en, lang: 'en', sets, state: { lang: 'en', ...base, prices: guessed } });
+check(!shown.includes('KAMIS') && shown.split('estimated').length === 3, 'prices: an estimate must be labelled on Home');
+const stall = renderRealPrices(guessed, WORDS.en, 'en');
+check(/estimated/.test(stall) && /Shop KSh 1111\/kg &middot; Nov 2026/.test(stall) && /FEWS NET/.test(stall), 'prices: shop price, month and source');
 check(/bg-down[^>]*>-\d/.test(priced), 'pick: a falling price must not be green');
 for (const tab of ['plan', 'calendar', 'earnings', 'records'])
   check(

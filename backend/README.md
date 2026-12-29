@@ -8,7 +8,7 @@ Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history onl
 
 | Notebook | Does | Output on Hugging Face | Run |
 |---|---|---|---|
-| 03 | reads your price files, downloads rainfall and ocean data | none (two datasets) | weekly |
+| 03 | reads your price files, downloads rainfall, ocean data and Meru shop prices | none (three datasets) | weekly |
 | 04a | crop needs table | `tables/crops.json` | when crops change |
 | 04b | usual rain per county | `tables/rain.json` | monthly |
 | 04c | price forecast | `market/` model, `app/` files | weekly |
@@ -22,6 +22,9 @@ KAMIS cannot be reached from Kaggle or GitHub, and no other source has current M
 1. Download a new export from KAMIS.
 2. Attach it to notebook 03 as a Kaggle input. Keep the older files attached.
 3. Run 03, then 04c.
+
+If the KAMIS export is older than the FEWS NET shop prices (monthly), 04c estimates the wholesale price for crops
+that pass its test (today: maize only) and labels it as estimated.
 
 ## Running on Kaggle
 

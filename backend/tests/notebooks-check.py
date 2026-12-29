@@ -60,11 +60,11 @@ def run(name, folder, data_name, frame):
     return space
 
 
-def market():
+def market(until=pd.Timestamp.now().normalize()):
     rows = []
     for county in ("Meru", "Nairobi"):
         for product, base in (("Dry Maize", 50), ("Mixed Beans", 120)):
-            for i, date in enumerate(pd.date_range("2023-01-07", "2026-12-20", freq="7D")):
+            for i, date in enumerate(pd.date_range("2023-01-07", until, freq="7D")):
                 if i % 17:  # leave gaps
                     price = base * (1 + 0.2 * np.sin(date.month / 2)) * rng.uniform(0.9, 1.1)
                     rows.append([date.strftime("%Y-%m-%d"), county, "Town", product, "Kg", price, price * 1.2, 100, ""])
@@ -87,15 +87,43 @@ with tempfile.TemporaryDirectory() as scratch:
         assert np.isclose(row.target_price, price[(row.county, row.product, row.unit, row.period + row.h)]), "target misaligned"
     assert "preprocess" in space["final"].named_steps, "server app.py needs a 'preprocess' step"
     assert len(out) and ((out["low"] <= out["likely"]) & (out["likely"] <= out["high"])).all(), "bad price range"
-    assert out["month"].min() > "2026-12", "forecast is not in the future"
+    assert out["month"].min() > f"{pd.Timestamp.now():%Y-%m}", "forecast is not in the future"
+    assert out["start"].eq("recorded").all(), "estimated without shop prices"
     assert UPLOADS == [("app", ["forecasts.json", "history.json", "prices.json"])], "app files not uploaded"
     print("ok 04c_train_market_model.ipynb")
+
+# shop prices: a steady crop is estimated, a noisy one is not, and old wholesale data still gives forecasts
+with tempfile.TemporaryDirectory() as scratch:
+    folder = Path(scratch)
+    now = pd.Timestamp.now().normalize()
+    old = market(until=now - pd.DateOffset(months=5))
+    months = pd.date_range("2023-01-31", now - pd.DateOffset(months=1), freq="ME")
+    local = old[old["county"] == "Meru"].assign(month=lambda f: f["date"].str[:7]).groupby(["product", "month"])["wholesale"].median()
+    shop = []
+    for product, noise in (("Dry Maize", 0.02), ("Mixed Beans", 0.6)):
+        for month in months:
+            base = local.get((product, f"{month:%Y-%m}"), local[product].iloc[-1])
+            shop.append([f"{month:%Y-%m-%d}", "Meru", product, base / 0.9 * rng.uniform(1 - noise, 1 + noise)])
+    pd.DataFrame(shop, columns=["date", "county", "product", "retail"]).to_csv(folder / "msimu_retail_dataset.csv", index=False)
+    newer_wfp = market().assign(county="WFP Meru South")
+    UPLOADS.clear()
+    space = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", pd.concat([old, newer_wfp]))
+    assert set(space["estimates"]) == {"Dry Maize"}, f"wrong crops estimated: {set(space['estimates'])}"
+    out = space["forecast"]
+    assert set(out.loc[out["start"] == "estimated", "product"]) == {"Dry Maize"}
+    assert "Mixed Beans" in set(out["product"]), "a crop with no estimate lost its forecast"
+    assert out["month"].min() >= f"{now:%Y-%m}", "past month in the forecast"
+    assert space["monthly"].query("county == 'Meru'")["period"].max() == space["HOME_LAST"], "estimate saved as a real price"
+    items = {i["crop"]: i for i in json.loads((folder / "app" / "prices.json").read_text())["items"]}
+    assert items["maize"]["estimated"] and items["maize"]["shop"]["price"] > 0
+    assert "estimated" not in items["beans"] and items["beans"]["shop"]["price"] > 0
+print("ok shop price estimate")
 
 print("All training checks passed")
 
 # extra sources: good files pass, wrong files fail loudly; the training notebooks use them
 source = next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def prepare_wfp" in s)
-names = {"WFP_PRODUCTS", "prepare_wfp", "prepare_ocean", "prepare_rainfall", "add_ocean", "MAX_RAIN_AGE_DAYS"}
+names = {"FEWS_PRODUCTS", "MAX_RETAIL_AGE_DAYS", "prepare_retail", "WFP_PRODUCTS", "prepare_wfp", "prepare_ocean", "prepare_rainfall", "add_ocean", "MAX_RAIN_AGE_DAYS"}
 helpers = [n for s in cells("03_kenya_dataset_preparation.ipynb") for n in ast.parse(s.replace("from __future__ import annotations", "")).body
            if getattr(n, "name", "") in {"clean_col_name", "normalize_headers"}]
 picked = helpers + [n for n in ast.parse(source).body
@@ -104,6 +132,7 @@ import io, re
 from typing import Any
 space = {"pd": pd, "io": io, "re": re, "Any": Any}
 exec(compile(ast.Module(picked, []), "extra", "exec"), space)
+space_03 = space
 months = pd.date_range("2006-01-15", "2026-10-15", freq="MS")
 wfp = pd.DataFrame({"date": months.strftime("%Y-%m-%d"), "admin2": "Meru South", "market": "Town", "commodity": "Maize (white)",
                     "unit": "90 KG", "priceflag": "actual", "pricetype": "Wholesale", "currency": "KES",
@@ -141,6 +170,17 @@ with tempfile.TemporaryDirectory() as scratch:
     run_market = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", pd.concat([market(), history]))
     assert any(n.endswith("+wfp") for n in run_market["fitted"]), "WFP history not tried"
     assert not run_market["forecast"]["county"].str.startswith("WFP").any()
+# shop prices: only Meru retail rows are kept, and an old file is refused
+fews = pd.DataFrame({"market": ["Meru", "Meru", "Nairobi"], "product": "Maize Grain (White)", "price_type": ["Retail", "Wholesale", "Retail"],
+                     "unit": "kg", "currency": "KES", "period_date": "2026-11-30", "value": [60, 50, 70]}).to_csv(index=False)
+kept = space_03["prepare_retail"](fews, today)
+assert kept["retail"].tolist() == [60] and kept["product"].tolist() == ["Dry Maize"], "wrong shop rows kept"
+for bad, when in ((fews, today + pd.Timedelta(days=120)), ("a,b\n1,2\n", today)):
+    try:
+        space_03["prepare_retail"](bad, when)
+        raise AssertionError("bad shop price file accepted")
+    except ValueError:
+        pass
 print("ok extra sources")
 
 # notebook 03 must read the combined .csv.gz and raw export columns
@@ -170,13 +210,17 @@ assert (row["unit"], row["wholesale"], row["supply_volume"]) == ("Kg", 45, 1200)
 print("ok 1 price file reader")
 
 # notebook 03 runs from start to finish on made-up downloads, and 04b reads what it wrote
+def shop_text():
+    month = pd.Timestamp.now() - pd.Timedelta(days=30)
+    return f"market,product,price_type,unit,currency,period_date,value\nMeru,Maize Grain (White),Retail,kg,KES,{month:%Y-%m-%d},60\n"
+
 def downloads(space, broken=()):
     days = [pd.Timestamp(y, m, d) for y in (2024, 2025, 2026, 2027) for m in range(1, 13) for d in (1, 11, 21)]
     days = [d for d in days if d <= pd.Timestamp.now() - pd.Timedelta(days=10)]
     rain_text = "date,adm_id,PCODE,rfh,rfh_avg,r1h,r3h,version\n" + "".join(
         f"{d:%Y-%m-%d},1,KE012057,5,8,9,20,final\n" for d in days)
     replies = {space["HDX_API"]: json.dumps({"result": {"resources": [{"name": "a-subnat-full.csv", "url": "rain"}]}}),
-               "rain": rain_text, space["ONI_URL"]: oni, space["WFP_URL"]: wfp.to_csv(index=False)}
+               "rain": rain_text, space["ONI_URL"]: oni, space["FEWS_URL"]: shop_text(), space["WFP_URL"]: wfp.to_csv(index=False)}
 
     def fetch(url):
         if url in broken:
@@ -202,10 +246,11 @@ with tempfile.TemporaryDirectory() as scratch:
     assert written["county"].str.startswith("WFP ").any() and written["county"].eq("Meru").any(), "a price source is missing"
     run("04b_build_rain_table.ipynb", folder, "msimu_weather_dataset.csv", pd.read_csv(out / "msimu_weather_dataset.csv"))
     assert json.loads((folder / "rain.json").read_text())["areas"]["KE012"], "rain table empty"
-    out = prepare(folder, broken=("HDX_API", "WFP_URL"))
+    out = prepare(folder, broken=("HDX_API", "WFP_URL", "FEWS_URL"))
     assert not (out / "msimu_weather_dataset.csv").exists(), "a stale rain file was left behind"
     assert len(pd.read_csv(out / "msimu_market_dataset.csv")), "prices lost when a download failed"
     report = json.loads((out / "msimu_run_report.json").read_text())
-    assert {e["source"] for e in report["sources"] if e["status"] == "failed"} == {"hdx rainfall", "wfp prices"}
+    assert {e["source"] for e in report["sources"] if e["status"] == "failed"} == {"hdx rainfall", "wfp prices", "fews shop prices"}
+    assert not (out / "msimu_retail_dataset.csv").exists(), "a stale shop price file was left behind"
     del os.environ["MSIMU_MARKET_MANUAL_FILE"]
 print("ok 03 end to end, then 04b\nAll notebook checks passed")
