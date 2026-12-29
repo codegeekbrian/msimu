@@ -14,13 +14,13 @@ import { FEED_TABS, MENU } from './data/tabs.data.js';
 import { bindGestures } from './utils/gesture.util.js';
 import { loadAll, loadLiveWeather, fetchFirst } from './services/load.svc.js';
 import { renderNote } from './components/note.ui.js';
-import { renderAlmanac } from './components/almanac.ui.js';
-import { renderCompass } from './components/compass.ui.js';
 import { renderShamba } from './components/shamba.ui.js';
+import { renderMarket } from './views/market.view.js';
+import { getHeadlines } from './utils/price.util.js';
+import { renderSvg } from './data/icons.data.js';
 import { renderScore } from './components/score.ui.js';
 import { renderTabBar } from './components/tab-bar.ui.js';
 import { renderHome } from './views/home.view.js';
-import { renderForecast } from './views/forecast.view.js';
 import { renderFeed } from './views/feed.view.js';
 import { renderPlanner } from './views/planner.view.js';
 import { renderSettings } from './views/settings.view.js';
@@ -32,8 +32,6 @@ import { getTheme } from './utils/theme.util.js';
 
 import { isPlantingRain } from './views/farm.view.js';
 import { FARM_WORDS } from './data/farm.data.js';
-import { renderRealPrices } from './components/real-prices.ui.js';
-import { renderAdvice } from './components/advice.ui.js';
 import { SIM_RAIN } from './components/what-if.ui.js';
 import { addSkyHero } from './components/sky-hero.ui.js';
 import { EXTRA_WORDS } from './data/extra.data.js';
@@ -47,17 +45,17 @@ const $ = id => document.getElementById(id);
 const FLAG_WORD = { load: 'bad', schema: 'bad', stale: 'stale', sample: 'sample' };
 const VIEWS = {
   home: renderHome,
-  forecast: renderForecast,
+  market: renderMarket,
   feed: renderFeed,
   planner: renderPlanner,
   settings: renderSettings,
   about: renderAbout,
-  almanac: renderAlmanac,
-  compass: renderCompass,
   shamba: renderShamba,
   scores: renderScore,
 };
-const MENU_LINK = 'flex min-h-11 items-center rounded-xl px-3';
+const MENU_LINK = 'flex min-h-11 items-center gap-3 rounded-xl px-3';
+// Old links keep working.
+const ALIAS = { almanac: '', forecast: 'market/prices', compass: 'market/sell', farm: 'planner/calendar' };
 
 const getSavedLang = () => {
   try {
@@ -180,7 +178,7 @@ const ACTIONS = {
   open: id => {
     if (state.route === 'home') {
       state.open = id;
-      location.hash = '#/forecast';
+      location.hash = '#/market/prices';
     } else state.open = state.open === id ? null : id;
   },
   unrecord: id => {
@@ -265,14 +263,11 @@ async function refreshWeather() {
 }
 
 function parseHash() {
-  const [, id = 'home', sub] = location.hash.replace('#', '').split('/');
+  const path = location.hash.replace('#/', '').split('/');
+  const [id, sub] = path[0] in ALIAS ? ALIAS[path[0]].split('/') : path;
   state.route = id in VIEWS ? id : 'home';
   state.sub = FEED_TABS.includes(sub) ? sub : FEED_TABS[0];
   state.tab = sub;
-  if (id === 'farm') {
-    state.route = 'planner';
-    state.tab = 'calendar';
-  }
 }
 
 function applySearch() {
@@ -303,7 +298,7 @@ function render() {
     (flags.includes('sample')
       ? ` <span class="ml-2 rounded-full bg-warn px-2 py-0.5 font-sans text-xs">${EXTRA_WORDS[state.lang].samplePrices}</span>`
       : '');
-  $('menu').innerHTML = MENU.map(id => `<a href="#/${id}" class="${MENU_LINK}">${t.menu[id]}</a>`).join('');
+  $('menu').innerHTML = MENU.map(id => `<a href="#/${id === 'news' ? 'feed/news' : id}" class="${MENU_LINK}">${renderSvg(id)}${t.menu[id]}</a>`).join('');
   $('notes').innerHTML = [
     ...flags.filter(f => f !== 'sample').map(f => t[FLAG_WORD[f]]),
     ...(state.route === 'home' && isPlantingRain(state.sets.weather?.data) ? [FARM_WORDS[state.lang].rain] : []),
@@ -321,9 +316,7 @@ function render() {
     el.scrollLeft = scrolls[i] ?? ('end' in el.dataset ? el.scrollWidth : 0);
   });
   applySearch();
-  if (state.route === 'planner') $('view').insertAdjacentHTML('beforeend', renderAdvice({ t, lang: state.lang, state }));
   const field = $('view').querySelector('[data-field]');
-  if (state.route === 'forecast') $('view').insertAdjacentHTML('afterbegin', renderRealPrices(state.prices, t, state.lang));
   if (field) field.dataset.sim = state.simRain;
   if (field)
     showField(field, {
@@ -334,9 +327,9 @@ function render() {
     });
   const today = state.sets.weather?.data?.items[state.day];
   if (state.route === 'feed' && state.sub === 'weather' && today && !state.hidden.includes('sky3d')) {
-    addSkyHero($('view').querySelector('nav'), state.sets.weather.data, state.day, { lang: state.lang, t });
+    addSkyHero($('view').firstElementChild, state.sets.weather.data, state.day, { lang: state.lang, t });
   }
-  $('tabs').innerHTML = renderTabBar(t, state.route);
+  $('tabs').innerHTML = renderTabBar(t, { feed: 'home', shamba: 'planner' }[state.route] || state.route);
   // A background redraw (weather) must not drop the box being typed in.
   if (typing) $('view').querySelector(`[name="${typing}"]`)?.focus({ preventScroll: true });
 }
@@ -400,6 +393,7 @@ $('view').addEventListener('change', e => {
   savePrefs();
   // A new place must not keep showing the old place's weather.
   if (set === 'place') {
+    state.prices = getHeadlines(state.prices, state.markets, state.place);
     state.sets.weather = readWeather();
     refreshWeather();
   }
@@ -408,18 +402,24 @@ $('view').addEventListener('change', e => {
   render();
   if (widget) $('view').querySelector(`[data-widget="${widget}"]`)?.focus();
 });
-window.addEventListener('hashchange', () => {
+let tap = [innerWidth / 2, innerHeight / 2];
+document.addEventListener('pointerdown', e => (tap = [e.clientX, e.clientY]), true);
+const showScreen = () => {
   state.q = '';
   state.confirmReset = false;
   $('more').open = false;
   parseHash();
   render();
-  playEnter();
   window.scrollTo(0, 0);
-  if (state.route === 'forecast' && state.open)
+  if (state.route === 'market' && state.open)
     $('view')
       .querySelector(`[data-item="${CSS.escape(state.open)}"]`)
       ?.scrollIntoView();
+};
+window.addEventListener('hashchange', () => {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return showScreen();
+  ['x', 'y'].forEach((axis, i) => document.documentElement.style.setProperty(`--tap-${axis}`, `${tap[i]}px`));
+  document.startViewTransition(showScreen);
 });
 
 $('view').addEventListener('submit', e => {
@@ -433,11 +433,12 @@ $('view').addEventListener('submit', e => {
 Object.assign(state, { simRain: 'real', simHarvest: 100, simPrice: 100 });
 state.sets = await loadAll();
 state.sets.weather = readWeather();
-state.prices = await fetchFirst(DATA_URLS.prices).catch(() => null);
+const published = await fetchFirst(DATA_URLS.prices).catch(() => null);
 const [crops, rain] = await Promise.all([DATA_URLS.crops, DATA_URLS.rain].map(u => fetchFirst(u).catch(() => null)));
 state.tables = { crops, rain };
 state.seasons = await fetchFirst('./data/maize-seasons.json').catch(() => null);
 [state.markets, state.scores] = await Promise.all(['markets', 'scores'].map(n => fetchFirst(`./data/${n}.json`).catch(() => null)));
+state.prices = getHeadlines(published, state.markets, state.place);
 parseHash();
 render();
 playEnter();

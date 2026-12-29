@@ -77,4 +77,4 @@ function renderGame(w, state) {
 // The one diary, shown here and under Farm > Records.
 export const renderRecords = ({ lang, state }) => renderDiary(WORDS[lang], state.records, state.draft);
 
-export const renderShamba = ({ lang, state }) => renderGame(WORDS[lang], state) + renderDiary(WORDS[lang], state.records, state.draft);
+export const renderShamba = ({ lang, state }) => renderGame(WORDS[lang], state);

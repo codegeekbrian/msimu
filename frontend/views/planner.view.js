@@ -7,6 +7,9 @@ import { getFree } from '../utils/land.util.js';
 import { renderMapWeather } from '../components/map-weather.ui.js';
 import { renderFarm } from './farm.view.js';
 import { getRainTotal } from '../utils/field.util.js';
+import { renderAdvice } from '../components/advice.ui.js';
+import { renderArt } from '../components/crop-art.ui.js';
+import { renderSvg } from '../data/icons.data.js';
 
 const CARD = 'pane rounded-3xl';
 const getColor = crop => (CROP_LOOK[crop] || DEFAULT_LOOK).color;
@@ -20,17 +23,23 @@ export const getSpread = list => {
 };
 
 const TAB_WORDS = {
-  en: { plan: 'Plan', calendar: 'Calendar', earnings: 'Earnings', records: 'Records' },
-  sw: { plan: 'Mpango', calendar: 'Kalenda', earnings: 'Mapato', records: 'Rekodi' },
+  en: { plan: 'Plan', calendar: 'Calendar', earnings: 'Earnings', records: 'Diary', game: 'Practice game', ideas: 'Crop ideas' },
+  sw: { plan: 'Mpango', calendar: 'Kalenda', earnings: 'Mapato', records: 'Shajara', game: 'Mchezo wa mazoezi', ideas: 'Mawazo ya mazao' },
 };
 
 export function renderPlanner(ctx) {
-  const tabs = ['plan', ...ctx.state.order.filter(id => !ctx.state.hidden.includes(id))];
+  const tabs = ['plan', 'calendar', 'earnings', 'records'];
   const tab = tabs.includes(ctx.state.tab) ? ctx.state.tab : 'plan';
   const nav = `<nav class="wide segmented">${tabs.map(id => `<a href="#/planner/${id}" aria-current="${id === tab ? 'page' : 'false'}" class="grid min-h-11 flex-1 place-items-center rounded-full text-sm ${id === tab ? 'bg-gold font-semibold text-ground' : ''}">${TAB_WORDS[ctx.lang][id]}</a>`).join('')}</nav>`;
-  if (tab === 'plan') return nav + renderPlan(ctx);
-  return nav + `<div class="wide grid gap-3">${renderFarm(ctx, tab)}${tab === 'earnings' ? renderWhatIf(ctx) : ''}</div>`;
+  if (tab === 'plan') return nav + renderPlan(ctx) + renderIdeas(ctx);
+  return nav + `<div class="wide grid gap-3">${renderFarm(ctx, tab)}${tab === 'earnings' ? renderWhatIf(ctx) : ''}${tab === 'calendar' ? renderAdvice(ctx) : ''}</div>`;
 }
+
+const renderIdeas = ({ t, lang, state }) => `<div class="wide grid gap-2"><h3 class="font-head text-xl">${TAB_WORDS[lang].ideas}</h3><p class="text-xs text-soft">${t.research}</p>
+  <div class="scroll-row">${EXTRA_CROPS.map(
+    c => `<button type="button" data-act="add" data-id="${c}" class="door grid w-36 gap-2 bg-card p-3 text-left">${renderArt(c, 'h-20 w-full')}<b class="font-head text-lg">${getCropName(t, c)}</b><span class="text-sm text-gold">${c in state.acres ? t.added : t.addIt}</span></button>`,
+  ).join('')}</div></div>
+  <a href="#/shamba" class="door wide flex min-h-14 items-center justify-center gap-2 bg-card font-semibold">${renderSvg('play')}${TAB_WORDS[lang].game}</a>`;
 
 function renderPlan(ctx) {
   const { t, state, sets } = ctx;

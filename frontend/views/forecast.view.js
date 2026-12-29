@@ -55,7 +55,7 @@ export function renderForecast(ctx) {
   const list = data.items.filter(i => FILTERS[state.filter](i, state)).sort(SORTS[state.sort]);
   const rows = list.map(i => renderRow(i, ctx, { detail: state.open === i.crop ? renderDetail(ctx, i) : '' })).join('');
   return `<div class="wide">
-    <div class="pane sticky top-[4.25rem] z-10 -mx-2 grid gap-2 rounded-3xl p-3">${renderTitle(t.tabs.forecast, t, state.q)}
+    <div class="pane sticky top-[4.25rem] z-10 -mx-2 grid gap-2 rounded-3xl p-3">${renderTitle(t.fc, t, state.q)}
       <div class="flex gap-2">${renderSelect('filter', FILTERS, state.filter, t.filters, t.filter)}${renderSelect('sort', SORTS, state.sort, t.sorts, t.sort)}</div></div>
     <div class="mt-3 grid gap-2 lg:grid-cols-2">${rows || `<p class="text-sm text-soft">${t.none}</p>`}</div></div>`;
 }

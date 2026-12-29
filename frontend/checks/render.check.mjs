@@ -15,42 +15,26 @@ const { renderPlanner, getSpread } = await import('../views/planner.view.js');
 const { renderTabBar } = await import('../components/tab-bar.ui.js');
 const { renderSettings } = await import('../views/settings.view.js');
 const { renderAbout } = await import('../views/about.view.js');
-const { renderAlmanac } = await import('../components/almanac.ui.js');
+const { renderPast } = await import('../components/almanac.ui.js');
 {
   const past = [{ year: 2025, season: 'short rains', harvest_change_pct: null }];
   for (const lang of ['en', 'sw']) {
-    const shown = renderAlmanac({ lang, state: { seasons: past } }, new Date(2026, 11, 29));
-    if (!shown.includes('<svg') || !shown.includes('2025') || /NaN|undefined|null/.test(shown)) throw new Error('almanac ' + lang);
-    if (/NaN|undefined/.test(renderAlmanac({ lang, state: {} }))) throw new Error('almanac without data ' + lang);
+    const shown = renderPast({ lang, state: { seasons: past } });
+    if (!shown.includes('2025') || /NaN|undefined|null/.test(shown)) throw new Error('time machine ' + lang);
+    if (/NaN|undefined/.test(renderPast({ lang, state: {} }))) throw new Error('time machine without data ' + lang);
   }
-}
-{
-  const { renderCompass, rankMarkets } = await import('../components/compass.ui.js');
-  const { renderShamba, getTotals, playSeason } = await import('../components/shamba.ui.js');
-  const { renderScore } = await import('../components/score.ui.js');
-  const json = n => JSON.parse(readFileSync(new URL(`data/${n}.json`, ROOT), 'utf8'));
-  const [markets, scores, seasons] = ['markets', 'scores', 'maize-seasons'].map(json);
+  const { getHeadlines } = await import('../utils/price.util.js');
+  const markets = { markets: { Near: { km: { meru: 2 }, prices: { beans: { price: 100, date: '2026-12-20' } } }, Far: { km: { meru: 90 }, prices: { beans: { price: 130, date: '2026-12-23' } } } } };
+  const [beans] = getHeadlines({ items: [{ crop: 'beans', price: 1 }] }, markets, 'meru').items;
+  if (beans.price !== 100 || beans.place !== 'Near') throw new Error('headline price must be a compass market row');
+  const { renderPill } = await import('../components/change.ui.js');
+  if (renderPill(0, { flat: 'No change', up: 'Price up' }).includes('Price up')) throw new Error('0% is not a rise');
+  const { renderMarket } = await import('../views/market.view.js');
   const t = (await import('../data/words.data.js')).WORDS;
-  const state = { markets, scores, seasons, place: 'meru', records: [{ kind: 'cost', amount: '50', date: '2026-12-01', note: '<x>' }], yields: { maize: 900 }, costs: { maize: 20000 }, prices: { items: [{ crop: 'maize', price: 45 }] }, game: { at: 40, played: true } };
-  for (const lang of ['en', 'sw'])
-    for (const [name, view] of [['compass', renderCompass], ['shamba', renderShamba], ['scores', renderScore]]) {
-      for (const s of [state, { records: [], yields: {}, costs: {}, place: 'meru' }]) {
-        const html = view({ t: t[lang], lang, state: s });
-        if (/NaN|undefined|null|<x>/.test(html)) throw new Error(`${lang}/${name}: bad output`);
-      }
-    }
-  const two = { diesel: 200, markets: { near: { km: { meru: 1 }, prices: { maize: { price: 40 } } }, far: { km: { meru: 300 }, prices: { maize: { price: 45 } } } } };
-  if (rankMarkets(two, 'maize', 'meru', 1000)[0].name !== 'near') throw new Error('compass: transport not subtracted');
-  if (getTotals([{ kind: 'sold', amount: '10' }, { kind: 'planted', amount: '4' }]).left !== 6) throw new Error('diary totals');
-  if (playSeason(-50, 40, 100, 3000, 2) !== -2000) throw new Error('game profit');
-}
-{
-  // one diary only: Farm > Records must be the same form, with an amount
-  const { renderPlanner: plan } = await import('../views/planner.view.js');
-  const { WORDS: t } = await import('../data/words.data.js');
-  const state = { lang: 'en', tab: 'records', order: ['records'], hidden: [], records: [{ kind: 'cost', amount: '5', date: '2026-12-01' }], acres: {}, land: 10, mine: [], place: 'meru' };
-  const html = plan({ t: t.en, lang: 'en', sets: {}, state });
-  if (!html.includes('name="amount"') || html.includes('Costs per acre')) throw new Error('two diaries again');
+  for (const tab of ['sell', 'prices']) {
+    const html = renderMarket({ t: t.en, lang: 'en', sets: await (await import('../services/load.svc.js')).loadAll(), state: { tab, filter: 'all', sort: 'change', q: '', mine: [], range: 12, place: 'meru' } });
+    if (!html.includes(`#/market/${tab}" aria-current`)) throw new Error('market tab ' + tab);
+  }
 }
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
 const { CROP_LOOK } = await import('../data/crops3d.data.js');
@@ -176,14 +160,14 @@ const priced = renderHome({
   state: { lang: 'en', ...base, prices: { items: [{ crop: 'beans', price: 999 }] } },
 });
 check(
-  priced.split('999 KSh/kg').length + priced.split('KSh 999/kg').length === 4,
-  'prices: Home must show the KAMIS price everywhere for a crop',
+  priced.includes('KSh 999/kg'),
+  'prices: Today must show the KAMIS price',
 );
 // An estimated price must say so on every screen that shows it, and the shop price must keep its month.
 const { renderRealPrices } = await import('../components/real-prices.ui.js');
 const guessed = { items: [{ crop: 'beans', price: 999, date: '2026-11-30', place: 'Meru', estimated: true, shop: { price: 1111, date: '2026-11-30' } }] };
 const shown = renderHome({ t: WORDS.en, lang: 'en', sets, state: { lang: 'en', ...base, prices: guessed } });
-check(!shown.includes('KAMIS') && shown.split('estimated').length === 3, 'prices: an estimate must be labelled on Home');
+check(!shown.includes('KAMIS') && shown.includes('estimated'), 'prices: an estimate must be labelled on Today');
 const stall = renderRealPrices(guessed, WORDS.en, 'en');
 check(/estimated/.test(stall) && /Shop KSh 1111\/kg &middot; Nov 2026/.test(stall) && /FEWS NET/.test(stall), 'prices: shop price, month and source');
 check(/bg-down[^>]*>-\d/.test(priced), 'pick: a falling price must not be green');

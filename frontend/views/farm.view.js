@@ -13,7 +13,6 @@ import { getProfit, getNextPlanting } from '../utils/earnings.util.js';
 
 export function renderFarm({ t, lang, state }, only) {
   const w = FARM_WORDS[lang];
-  const show = id => !state.hidden.includes(id);
   const month = d => d.toLocaleDateString(lang === 'sw' ? 'sw-KE' : 'en-KE', { month: 'short', year: 'numeric' });
   const calendar = () =>
     card(
@@ -48,8 +47,8 @@ export function renderFarm({ t, lang, state }, only) {
   };
   const records = () => renderRecords({ lang, state });
   const parts = { calendar, earnings, records };
-  return state.order
-    .filter(id => parts[id] && show(id) && (!only || id === only))
+  return Object.keys(parts)
+    .filter(id => !only || id === only)
     .map(id => parts[id]())
     .join('');
 }

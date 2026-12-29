@@ -1,0 +1,118 @@
+/* Msimu look: smooth old-style serif, glass, sloped panels, hard-edged controls. Every colour comes from a variable. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --font-head: 'Fraunces', Georgia, serif;
+  --slope: 0.9rem;
+  --edge: 0.125rem solid var(--color-ink);
+  --drop: 0.25rem 0.25rem 0 var(--color-ink);
+}
+body {
+  background-image:
+    radial-gradient(40rem 26rem at 100% 0, color-mix(in srgb, var(--color-gold) 16%, transparent), transparent),
+    radial-gradient(36rem 30rem at 0 60%, color-mix(in srgb, var(--color-up) 14%, transparent), transparent);
+  background-attachment: fixed;
+}
+#view :is(section, figure, li).pane:not(.sticky) {
+  border: 0;
+  border-radius: 0;
+  padding-block: calc(var(--slope) + 0.75rem);
+  background: color-mix(in srgb, var(--color-card) 78%, transparent);
+  backdrop-filter: blur(1rem) saturate(1.5);
+  box-shadow: none;
+  clip-path: polygon(0 var(--slope), 100% 0, 100% calc(100% - var(--slope)), 0 100%);
+}
+#view a.pane,
+.door {
+  border: var(--edge);
+  border-radius: 0.5rem 1.25rem;
+  box-shadow: var(--drop);
+}
+#view :is(h2, h3).font-head {
+  border: 0;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.segmented {
+  border: var(--edge);
+  border-radius: 0.5rem 1.25rem;
+  box-shadow: var(--drop);
+  background: var(--color-card);
+}
+.segmented > * {
+  border-radius: 0.3rem 1rem;
+}
+#view button.bg-gold {
+  border: var(--edge);
+  box-shadow: 0.1875rem 0.1875rem 0 var(--color-ink);
+}
+#view button.bg-gold:active {
+  translate: 0.1875rem 0.1875rem;
+  box-shadow: none;
+}
+#view .price-tag {
+  border: var(--edge);
+  box-shadow: var(--drop);
+}
+.scene {
+  display: block;
+  width: 100%;
+  clip-path: polygon(0 var(--slope), 100% 0, 100% calc(100% - var(--slope)), 0 100%);
+}
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The portal: the next screen opens in a circle from where you tapped. */
+@keyframes portal-in {
+  from {
+    clip-path: circle(0 at var(--tap-x, 50%) var(--tap-y, 50%));
+  }
+  to {
+    clip-path: circle(150% at var(--tap-x, 50%) var(--tap-y, 50%));
+  }
+}
+@keyframes portal-out {
+  to {
+    scale: 1.08;
+    opacity: 0.4;
+  }
+}
+::view-transition-old(root) {
+  animation: portal-out 0.5s ease both;
+}
+::view-transition-new(root) {
+  animation: portal-in 0.55s cubic-bezier(0.6, 0, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+
+progress {
+  appearance: none;
+  border: 0;
+  background: var(--color-line);
+}
+progress::-webkit-progress-bar {
+  background: var(--color-line);
+}
+progress::-webkit-progress-value {
+  background: var(--color-gold);
+}
+progress::-moz-progress-bar {
+  background: var(--color-gold);
+}
+select.pane,
+input.pane {
+  border: var(--edge);
+  border-radius: 0.5rem 1.25rem;
+}

@@ -32,7 +32,7 @@ export function renderRow(item, { t, state, sets }, { idle = false, detail = '' 
   const real = state.prices?.items.find(p => p.crop === item.crop);
   return `<div data-name="${name.toLowerCase()}" data-item="${item.crop}" data-idle="${idle ? 1 : 0}" ${idle && !state.q ? 'hidden' : ''} class="scroll-mt-56 self-start rounded-2xl border bg-card/70 ${detail ? 'border-gold/50' : 'border-line'}">
     <div class="flex items-center pr-1">
-      <button type="button" data-act="open" data-id="${item.crop}" ${state.route === 'forecast' ? `aria-expanded="${!!detail}"` : ''} class="flex min-h-16 min-w-0 flex-1 items-center gap-2 pl-2 text-left">
+      <button type="button" data-act="open" data-id="${item.crop}" ${state.route === 'market' ? `aria-expanded="${!!detail}"` : ''} class="flex min-h-16 min-w-0 flex-1 items-center gap-2 pl-2 text-left">
         ${renderArt(item.crop)}<span class="min-w-0 flex-1"><b class="font-head font-medium">${name}</b><br><span class="text-xs text-soft">${real ? `${Number(real.price)} KSh/kg &middot; ${getPriceSource(real, EXTRA_WORDS[state.lang])}` : `${item.now} KSh/kg &middot; ${t.sampleShort}`}</span></span>
         ${spark([...past.slice(-6), ...item.forecast.map(f => f.price)])}${renderPill(getChange(item).pct, t)}</button>
       <button type="button" data-act="star" data-id="${item.crop}" aria-pressed="${mine}" aria-label="${mine ? t.unwatch : t.watch} ${name}" class="grid size-11 place-items-center ${mine ? 'text-gold' : 'text-soft'}">${renderIcon('star', mine ? 'currentColor' : 'none')}</button>
