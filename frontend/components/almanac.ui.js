@@ -11,12 +11,14 @@ const WORDS = {
     green: 'Greenness before planting', diesel: 'Diesel over the year', change: 'Price, planting to harvest', meru: 'Meru price at planting',
     open: 'No harvest price yet', none: 'Past seasons could not be loaded.', note: 'This is what happened, not a forecast.',
     months: 'J F M A M J J A S O N D',
+    compass: 'Soko compass', shamba: 'Game & diary', scores: 'Scoreboard',
   },
   sw: {
     now: 'Uko hapa', long: 'mvua ndefu', short: 'mvua fupi', title: 'Mashine ya Wakati (mahindi)', rain: 'Mvua kabla ya kupanda',
     green: 'Ukijani kabla ya kupanda', diesel: 'Dizeli kwa mwaka', change: 'Bei, kupanda hadi kuvuna', meru: 'Bei ya Meru wakati wa kupanda',
     open: 'Bei ya mavuno bado', none: 'Misimu ya zamani haikupatikana.', note: 'Hivi ndivyo ilivyokuwa, si utabiri.',
     months: 'J F M A M J J A S O N D',
+    compass: 'Dira ya soko', shamba: 'Mchezo na shajara', scores: 'Ubao wa alama',
   },
 };
 const FACTS = [
@@ -51,6 +53,9 @@ function renderWheel(w, today) {
     <figcaption class="text-center text-sm">${w.now}: <b>${here}</b></figcaption></figure>`;
 }
 
+const renderDoors = w =>
+  `<nav class="grid grid-cols-3 gap-2">${['compass', 'shamba', 'scores'].map(id => `<a href="#/${id}" class="pane grid min-h-16 place-items-center rounded-2xl p-2 text-center text-sm font-medium">${w[id]}</a>`).join('')}</nav>`;
+
 const getName = (s, w) => `${s.year} ${w[s.season.split(' ')[0]]}`;
 
 function renderMachine(w, seasons, chosen) {
@@ -68,4 +73,4 @@ function renderMachine(w, seasons, chosen) {
 }
 
 export const renderAlmanac = ({ lang, state }, today = new Date()) =>
-  renderWheel(WORDS[lang], today) + renderMachine(WORDS[lang], state.seasons, state.season);
+  renderWheel(WORDS[lang], today) + renderDoors(WORDS[lang]) + renderMachine(WORDS[lang], state.seasons, state.season);

@@ -1,0 +1,374 @@
+{
+ "diesel": 225.8,
+ "diesel_month": "2026-12",
+ "markets": {
+  "Gakoromone": {
+   "km": {
+    "meru": 2.5,
+    "maua": 50.3,
+    "nkubu": 18.1,
+    "timau": 55.0
+   },
+   "prices": {
+    "beans": {
+     "price": 139,
+     "date": "2026-11-13"
+    },
+    "frenchbeans": {
+     "price": 50,
+     "date": "2026-11-19"
+    },
+    "garlic": {
+     "price": 370,
+     "date": "2026-11-27"
+    },
+    "maize": {
+     "price": 50,
+     "date": "2026-11-27"
+    },
+    "onions": {
+     "price": 70,
+     "date": "2026-11-27"
+    },
+    "potatoes": {
+     "price": 57,
+     "date": "2026-11-19"
+    }
+   }
+  },
+  "Kangeta": {
+   "km": {
+    "meru": 42.2,
+    "maua": 11.7,
+    "nkubu": 57.8,
+    "timau": 88.9
+   },
+   "prices": {
+    "avocado": {
+     "price": 50,
+     "date": "2026-12-23"
+    },
+    "beans": {
+     "price": 160,
+     "date": "2026-12-23"
+    },
+    "frenchbeans": {
+     "price": 110,
+     "date": "2026-12-23"
+    },
+    "garlic": {
+     "price": 400,
+     "date": "2026-12-23"
+    },
+    "maize": {
+     "price": 45,
+     "date": "2026-12-23"
+    },
+    "onions": {
+     "price": 70,
+     "date": "2026-12-14"
+    },
+    "potatoes": {
+     "price": 72,
+     "date": "2026-12-23"
+    }
+   }
+  },
+  "Maua": {
+   "km": {
+    "meru": 51.7,
+    "maua": 0.7,
+    "nkubu": 67.3,
+    "timau": 98.4
+   },
+   "prices": {
+    "beans": {
+     "price": 133,
+     "date": "2026-12-22"
+    },
+    "garlic": {
+     "price": 400,
+     "date": "2026-12-17"
+    },
+    "maize": {
+     "price": 50,
+     "date": "2026-12-22"
+    },
+    "onions": {
+     "price": 80,
+     "date": "2026-12-22"
+    },
+    "potatoes": {
+     "price": 50,
+     "date": "2026-12-22"
+    }
+   }
+  },
+  "Nkubu": {
+   "km": {
+    "meru": 15.3,
+    "maua": 66.6,
+    "nkubu": 1.1,
+    "timau": 70.6
+   },
+   "prices": {
+    "beans": {
+     "price": 133,
+     "date": "2026-12-22"
+    },
+    "maize": {
+     "price": 50,
+     "date": "2026-12-22"
+    },
+    "onions": {
+     "price": 80,
+     "date": "2026-12-22"
+    },
+    "potatoes": {
+     "price": 50,
+     "date": "2026-12-22"
+    }
+   }
+  },
+  "Embu Town": {
+   "km": {
+    "meru": 96.7,
+    "maua": 148.0,
+    "nkubu": 82.5,
+    "timau": 152.0
+   },
+   "prices": {
+    "avocado": {
+     "price": 60,
+     "date": "2026-12-23"
+    },
+    "beans": {
+     "price": 125,
+     "date": "2026-12-23"
+    },
+    "frenchbeans": {
+     "price": 80,
+     "date": "2026-12-23"
+    },
+    "maize": {
+     "price": 42,
+     "date": "2026-12-23"
+    },
+    "onions": {
+     "price": 80,
+     "date": "2026-12-23"
+    },
+    "potatoes": {
+     "price": 58,
+     "date": "2026-12-23"
+    }
+   }
+  },
+  "Kutus": {
+   "km": {
+    "meru": 114.2,
+    "maua": 165.5,
+    "nkubu": 100.0,
+    "timau": 119.8
+   },
+   "prices": {
+    "frenchbeans": {
+     "price": 80,
+     "date": "2026-12-21"
+    },
+    "garlic": {
+     "price": 400,
+     "date": "2026-12-21"
+    },
+    "maize": {
+     "price": 42,
+     "date": "2026-11-23"
+    },
+    "onions": {
+     "price": 95,
+     "date": "2026-12-21"
+    },
+    "potatoes": {
+     "price": 50,
+     "date": "2026-12-07"
+    }
+   }
+  },
+  "Kerugoya": {
+   "km": {
+    "meru": 124.3,
+    "maua": 175.7,
+    "nkubu": 110.2,
+    "timau": 109.9
+   },
+   "prices": {
+    "beans": {
+     "price": 135,
+     "date": "2026-12-23"
+    },
+    "garlic": {
+     "price": 370,
+     "date": "2026-12-21"
+    },
+    "maize": {
+     "price": 40,
+     "date": "2026-12-17"
+    },
+    "onions": {
+     "price": 60,
+     "date": "2026-12-21"
+    },
+    "potatoes": {
+     "price": 30,
+     "date": "2026-12-21"
+    }
+   }
+  },
+  "Ngurubani Market": {
+   "km": {
+    "meru": 124.7,
+    "maua": 176.1,
+    "nkubu": 110.6,
+    "timau": 143.3
+   },
+   "prices": {
+    "avocado": {
+     "price": 70,
+     "date": "2026-12-21"
+    },
+    "beans": {
+     "price": 132,
+     "date": "2026-12-23"
+    },
+    "frenchbeans": {
+     "price": 60,
+     "date": "2026-12-23"
+    },
+    "maize": {
+     "price": 40,
+     "date": "2026-12-23"
+    },
+    "onions": {
+     "price": 80,
+     "date": "2026-12-23"
+    },
+    "potatoes": {
+     "price": 44,
+     "date": "2026-12-23"
+    }
+   }
+  },
+  "Chaka": {
+   "km": {
+    "meru": 119.9,
+    "maua": 162.6,
+    "nkubu": 135.5,
+    "timau": 64.8
+   },
+   "prices": {
+    "avocado": {
+     "price": 30,
+     "date": "2026-12-16"
+    },
+    "beans": {
+     "price": 117,
+     "date": "2026-12-16"
+    },
+    "garlic": {
+     "price": 300,
+     "date": "2026-12-16"
+    },
+    "maize": {
+     "price": 50,
+     "date": "2026-12-16"
+    },
+    "onions": {
+     "price": 75,
+     "date": "2026-12-16"
+    }
+   }
+  },
+  "Karatina": {
+   "km": {
+    "meru": 144.0,
+    "maua": 186.8,
+    "nkubu": 129.7,
+    "timau": 89.0
+   },
+   "prices": {
+    "beans": {
+     "price": 150,
+     "date": "2026-12-17"
+    },
+    "garlic": {
+     "price": 320,
+     "date": "2026-12-17"
+    },
+    "maize": {
+     "price": 61,
+     "date": "2026-12-17"
+    },
+    "onions": {
+     "price": 88,
+     "date": "2026-12-17"
+    },
+    "potatoes": {
+     "price": 46,
+     "date": "2026-12-17"
+    }
+   }
+  },
+  "Nyeri open air": {
+   "km": {
+    "meru": 130.0,
+    "maua": 172.8,
+    "nkubu": 145.7,
+    "timau": 74.9
+   },
+   "prices": {
+    "beans": {
+     "price": 162,
+     "date": "2026-12-23"
+    },
+    "frenchbeans": {
+     "price": 80,
+     "date": "2026-12-23"
+    },
+    "garlic": {
+     "price": 350,
+     "date": "2026-12-23"
+    },
+    "maize": {
+     "price": 47,
+     "date": "2026-12-23"
+    },
+    "onions": {
+     "price": 80,
+     "date": "2026-12-23"
+    },
+    "potatoes": {
+     "price": 35,
+     "date": "2026-12-23"
+    }
+   }
+  },
+  "Kawangware": {
+   "km": {
+    "meru": 232.1,
+    "maua": 283.4,
+    "nkubu": 217.9,
+    "timau": 222.8
+   },
+   "prices": {
+    "beans": {
+     "price": 134,
+     "date": "2026-11-25"
+    },
+    "maize": {
+     "price": 51,
+     "date": "2026-11-25"
+    }
+   }
+  }
+ }
+}

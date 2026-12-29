@@ -6,6 +6,7 @@
     "news": "python scripts/fetch-news.py",
     "prices": "python scripts/fetch-prices.py",
     "start": "npm run build && echo Open http://localhost:8000 && python -m http.server 8000",
+    "refresh": "python ../backend/scripts/build-season-table.py && python ../backend/scripts/build-markets.py && python ../backend/scripts/train-jobs.py",
     "build": "tailwindcss -i styles/input.css -o dist/styles.css --minify",
     "watch": "tailwindcss -i styles/input.css -o dist/styles.css --watch"
   },

@@ -134,8 +134,10 @@ def score(first, pool_for):
             for name, e in errors.items()}
 
 print(f"{len(table)} seasons, {len(done)} with a harvest price, Meru price for {int(done['meru_change_pct'].notna().sum())}")
-for label, result in (("hide one season", score(0, lambda i: done.drop(index=i))),
-                      ("past seasons only", score(FIRST_PAST_TEST, lambda i: done.iloc[:i]))):
+tests = (("hide one season", score(0, lambda i: done.drop(index=i))),
+                      ("past seasons only", score(FIRST_PAST_TEST, lambda i: done.iloc[:i])))
+(DATA / "tables/season-scores.json").write_text(json.dumps(dict(tests)))
+for label, result in tests:
     print(f"\nprice error %, {label}\n{pd.DataFrame(result).T.to_string()}")
 both = done.dropna(subset=["meru_change_pct", "national_change_pct"])
 if len(both) > 3:

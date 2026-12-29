@@ -15,6 +15,9 @@ import { bindGestures } from './utils/gesture.util.js';
 import { loadAll, loadLiveWeather, fetchFirst } from './services/load.svc.js';
 import { renderNote } from './components/note.ui.js';
 import { renderAlmanac } from './components/almanac.ui.js';
+import { renderCompass } from './components/compass.ui.js';
+import { renderShamba } from './components/shamba.ui.js';
+import { renderScore } from './components/score.ui.js';
 import { renderTabBar } from './components/tab-bar.ui.js';
 import { renderHome } from './views/home.view.js';
 import { renderForecast } from './views/forecast.view.js';
@@ -50,6 +53,9 @@ const VIEWS = {
   settings: renderSettings,
   about: renderAbout,
   almanac: renderAlmanac,
+  compass: renderCompass,
+  shamba: renderShamba,
+  scores: renderScore,
 };
 const MENU_LINK = 'flex min-h-11 items-center rounded-xl px-3';
 
@@ -94,6 +100,9 @@ const savePrefs = () =>
       order: state.order,
       soil: state.soil,
       water: state.water,
+      crop: state.crop,
+      load: state.load,
+      gameAcres: state.gameAcres,
     }),
   );
 const toggle = (list, id) => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
@@ -124,10 +133,20 @@ const state = {
   theme: prefs.theme || 'auto',
   soil: prefs.soil || 'unsure',
   water: prefs.water || 'rain',
+  crop: prefs.crop,
+  load: prefs.load,
+  gameAcres: prefs.gameAcres,
+  draft: {},
   place: prefs.place in PLACES ? prefs.place : DEFAULT_PLACE,
 };
 
 const ACTIONS = {
+  play: () => {
+    state.game = { ...state.game, played: true };
+  },
+  deal: () => {
+    state.game = { at: Math.floor(Math.random() * 1000), played: false };
+  },
   add: id => {
     if (!state.acres[id] && getFree(state.acres, state.land)) state.acres[id] = 1;
   },
@@ -359,6 +378,8 @@ $('menu').addEventListener('click', () => {
   $('more').open = false;
 });
 $('view').addEventListener('input', e => {
+  // Keep a half-written diary entry through background redraws.
+  if (e.target.form) state.draft = Object.fromEntries(new FormData(e.target.form));
   if (e.target.matches('[data-q]')) {
     state.q = e.target.value;
     applySearch();
@@ -404,6 +425,7 @@ window.addEventListener('hashchange', () => {
 $('view').addEventListener('submit', e => {
   e.preventDefault();
   state.records.unshift(Object.fromEntries(new FormData(e.target)));
+  state.draft = {};
   savePrefs();
   render();
 });
@@ -415,6 +437,7 @@ state.prices = await fetchFirst(DATA_URLS.prices).catch(() => null);
 const [crops, rain] = await Promise.all([DATA_URLS.crops, DATA_URLS.rain].map(u => fetchFirst(u).catch(() => null)));
 state.tables = { crops, rain };
 state.seasons = await fetchFirst('./data/maize-seasons.json').catch(() => null);
+[state.markets, state.scores] = await Promise.all(['markets', 'scores'].map(n => fetchFirst(`./data/${n}.json`).catch(() => null)));
 parseHash();
 render();
 playEnter();

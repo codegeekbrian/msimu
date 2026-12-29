@@ -24,6 +24,26 @@ const { renderAlmanac } = await import('../components/almanac.ui.js');
     if (/NaN|undefined/.test(renderAlmanac({ lang, state: {} }))) throw new Error('almanac without data ' + lang);
   }
 }
+{
+  const { renderCompass, rankMarkets } = await import('../components/compass.ui.js');
+  const { renderShamba, getTotals, playSeason } = await import('../components/shamba.ui.js');
+  const { renderScore } = await import('../components/score.ui.js');
+  const json = n => JSON.parse(readFileSync(new URL(`data/${n}.json`, ROOT), 'utf8'));
+  const [markets, scores, seasons] = ['markets', 'scores', 'maize-seasons'].map(json);
+  const t = (await import('../data/words.data.js')).WORDS;
+  const state = { markets, scores, seasons, place: 'meru', records: [{ kind: 'cost', amount: '50', date: '2026-12-01', note: '<x>' }], yields: { maize: 900 }, costs: { maize: 20000 }, prices: { items: [{ crop: 'maize', price: 45 }] }, game: { at: 40, played: true } };
+  for (const lang of ['en', 'sw'])
+    for (const [name, view] of [['compass', renderCompass], ['shamba', renderShamba], ['scores', renderScore]]) {
+      for (const s of [state, { records: [], yields: {}, costs: {}, place: 'meru' }]) {
+        const html = view({ t: t[lang], lang, state: s });
+        if (/NaN|undefined|null|<x>/.test(html)) throw new Error(`${lang}/${name}: bad output`);
+      }
+    }
+  const two = { diesel: 200, markets: { near: { km: { meru: 1 }, prices: { maize: { price: 40 } } }, far: { km: { meru: 300 }, prices: { maize: { price: 45 } } } } };
+  if (rankMarkets(two, 'maize', 'meru', 1000)[0].name !== 'near') throw new Error('compass: transport not subtracted');
+  if (getTotals([{ kind: 'sold', amount: '10' }, { kind: 'planted', amount: '4' }]).left !== 6) throw new Error('diary totals');
+  if (playSeason(-50, 40, 100, 3000, 2) !== -2000) throw new Error('game profit');
+}
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
 const { CROP_LOOK } = await import('../data/crops3d.data.js');
 const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');

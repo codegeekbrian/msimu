@@ -1,0 +1,78 @@
+{
+ "from": "2025-07-01",
+ "to": "2026-12-25",
+ "jobs": [
+  {
+   "job": "week",
+   "unit": "error",
+   "model": 7.9,
+   "simple": 7.9,
+   "simple_name": "same price",
+   "tests": 5625,
+   "wins": false
+  },
+  {
+   "job": "market",
+   "unit": "right",
+   "model": 81.7,
+   "simple": 82.2,
+   "simple_name": "this week's best",
+   "tests": 398,
+   "wins": false
+  },
+  {
+   "job": "range",
+   "unit": "loss",
+   "model": 6.1,
+   "simple": 7.2,
+   "simple_name": "usual past swing",
+   "tests": 5052,
+   "wins": true,
+   "inside": 84
+  },
+  {
+   "job": "season",
+   "unit": "error",
+   "model": 10.6,
+   "simple": 9.4,
+   "simple_name": "same price",
+   "tests": 29,
+   "wins": false
+  }
+ ],
+ "odd": {
+  "left_out": 723,
+  "percent": 1.39
+ },
+ "best_next_week": {},
+ "range_4_weeks": {
+  "avocado": {
+   "low": 45,
+   "high": 61
+  },
+  "beans": {
+   "low": 116,
+   "high": 146
+  },
+  "frenchbeans": {
+   "low": 76,
+   "high": 118
+  },
+  "garlic": {
+   "low": 353,
+   "high": 445
+  },
+  "maize": {
+   "low": 44,
+   "high": 51
+  },
+  "onions": {
+   "low": 60,
+   "high": 99
+  },
+  "potatoes": {
+   "low": 41,
+   "high": 63
+  }
+ }
+}
