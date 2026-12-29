@@ -1,4 +1,4 @@
-﻿// Smoke check: runs the real loader + every view on the sample data, no browser needed.
+// Smoke check: runs the real loader + every view on the sample data, no browser needed.
 // Run from frontend/:  node checks/render.check.mjs   (after: npm run build)
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +43,14 @@ const { renderAlmanac } = await import('../components/almanac.ui.js');
   if (rankMarkets(two, 'maize', 'meru', 1000)[0].name !== 'near') throw new Error('compass: transport not subtracted');
   if (getTotals([{ kind: 'sold', amount: '10' }, { kind: 'planted', amount: '4' }]).left !== 6) throw new Error('diary totals');
   if (playSeason(-50, 40, 100, 3000, 2) !== -2000) throw new Error('game profit');
+}
+{
+  // one diary only: Farm > Records must be the same form, with an amount
+  const { renderPlanner: plan } = await import('../views/planner.view.js');
+  const { WORDS: t } = await import('../data/words.data.js');
+  const state = { lang: 'en', tab: 'records', order: ['records'], hidden: [], records: [{ kind: 'cost', amount: '5', date: '2026-12-01' }], acres: {}, land: 10, mine: [], place: 'meru' };
+  const html = plan({ t: t.en, lang: 'en', sets: {}, state });
+  if (!html.includes('name="amount"') || html.includes('Costs per acre')) throw new Error('two diaries again');
 }
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
 const { CROP_LOOK } = await import('../data/crops3d.data.js');
