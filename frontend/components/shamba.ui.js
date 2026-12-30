@@ -1,5 +1,6 @@
 import { sum, esc } from '../utils/format.util.js';
 import { renderNote } from './note.ui.js';
+import { getSacks, SACK_KSH, MAX_SACKS } from './field-extras.ui.js';
 
 const WORDS = {
   en: {
@@ -8,7 +9,7 @@ const WORDS = {
     game: 'Shamba game', intro: 'A real past season, hidden. Choose your maize acres.', acres: 'Acres', yield: 'Yield per acre (kg)', costs: 'Costs per acre (KSh)',
     plant: 'Plant', again: 'New season', profit: 'Profit', loss: 'Loss', was: 'It was', move: 'price moved', rain: 'rain while growing',
     odds: 'Past seasons that would have lost money', need: 'Add yield and costs first.', basis: 'Today\u2019s maize price, moved as that season moved. Your yield is assumed unchanged.',
-    long: 'long rains', short: 'short rains', replay: 'Replay a season', guess: 'Guess', hidden: 'Hidden season', green: 'greenness', diesel: 'diesel, year', noData: 'Season data could not be loaded.',
+    long: 'long rains', short: 'short rains', replay: 'Replay a season', sown: 'Plant', reaped: 'Harvest', sack: 'sack', most: 'showing at most', guess: 'Guess', hidden: 'Hidden season', green: 'greenness', diesel: 'diesel, year', noData: 'Season data could not be loaded.',
   },
   sw: {
     diary: 'Shajara ya shamba', planted: 'Nilipanda', cost: 'Nilitumia', sold: 'Niliuza', note: 'Nini na kiasi', ksh: 'KSh', save: 'Hifadhi', del: 'Futa', empty: 'Bado hakuna',
@@ -16,7 +17,7 @@ const WORDS = {
     game: 'Mchezo wa shamba', intro: 'Msimu halisi wa zamani, umefichwa. Chagua ekari za mahindi.', acres: 'Ekari', yield: 'Mavuno kwa ekari (kg)', costs: 'Gharama kwa ekari (KSh)',
     plant: 'Panda', again: 'Msimu mpya', profit: 'Faida', loss: 'Hasara', was: 'Ulikuwa', move: 'bei ilibadilika', rain: 'mvua wakati wa kukua',
     odds: 'Misimu ya zamani ambayo ingeleta hasara', need: 'Weka mavuno na gharama kwanza.', basis: 'Bei ya mahindi ya leo, ikibadilika kama msimu huo. Mavuno yako yamechukuliwa hayabadiliki.',
-    long: 'mvua ndefu', short: 'mvua fupi', replay: 'Rudia msimu', guess: 'Bashiri', hidden: 'Msimu uliofichwa', green: 'ukijani', diesel: 'dizeli, mwaka', noData: 'Data ya misimu haikupatikana.',
+    long: 'mvua ndefu', short: 'mvua fupi', replay: 'Rudia msimu', sown: 'Panda', reaped: 'Vuna', sack: 'gunia', most: 'mwisho', guess: 'Bashiri', hidden: 'Msimu uliofichwa', green: 'ukijani', diesel: 'dizeli, mwaka', noData: 'Data ya misimu haikupatikana.',
   },
 };
 const KINDS = ['planted', 'cost', 'sold'];
@@ -80,6 +81,7 @@ function renderGame(w, state) {
   const input = (attr, label, value) => `<label class="grid content-end gap-1 text-xs">${label}<input ${attr} type="number" min="0" inputmode="numeric" value="${value ?? ''}" class="${INPUT}"></label>`;
   const fact = (label, value) => `<div class="grid justify-items-center rounded-2xl border border-line bg-card/70 p-2 text-center"><span class="text-xs text-soft">${label}</span><b class="font-head text-lg">${value}</b></div>`;
   const pct = v => (v == null ? '-' : `${Math.round(v)}%`);
+  const sacks = ready && !hidden ? getSacks(playSeason(season.harvest_change_pct, price, kg, cost, acres)) : 0;
   let money_ = `<p class="text-sm text-soft">${w.need}</p>`;
   if (ready && !hidden) {
     const profit = playSeason(season.harvest_change_pct, price, kg, cost, acres);
@@ -88,7 +90,9 @@ function renderGame(w, state) {
   } else if (ready) money_ = '';
   const tab = (id, label) => `<button type="button" data-act="simtab" data-id="${id}" aria-pressed="${(id === 'guess') === guess}">${label}</button>`;
   return `<div class="segmented">${tab('replay', w.replay)}${tab('guess', w.guess)}</div>
-    <div data-field data-season="${at}" data-rain="${(rain / 100) * 15}" data-vigour="${green / 100}" class="relative h-[34svh] min-h-56 w-full touch-pan-y overflow-hidden rounded-[2rem]"></div>
+    <div data-field data-season="${at}" data-rain="${(rain / 100) * 15}" data-vigour="${green / 100}" data-cloud="${Math.min(rain / 200, 1)}" data-sacks="${sacks}" data-key="${at}-${hidden}-${state.lapse || 0}" data-hold="${hidden ? 0.12 : ''}" class="relative h-[34svh] min-h-56 w-full touch-pan-y overflow-hidden rounded-[2rem]"></div>
+    ${hidden ? '' : `<div class="flex items-center gap-2 text-xs"><button type="button" data-act="regrow" data-id="go" aria-label="${w.again}" class="min-h-11 px-2">&#9654;</button><span>${w.sown}</span><input data-lapse type="range" min="0" max="100" aria-label="${w.sown} - ${w.reaped}" class="min-h-11 min-w-0 flex-1 accent-gold"><span>${w.reaped}</span></div>
+    ${sacks > 0 ? `<p class="text-center text-xs text-soft">1 ${w.sack} = ${money(SACK_KSH)}${sacks === MAX_SACKS ? ` (${w.most} ${MAX_SACKS})` : ''}</p>` : ''}`}
     <section class="${CARD}"><h2 class="font-head text-2xl">${hidden ? w.hidden : `${season.year} ${w[season.season.split(' ')[0]]}`}</h2>
     <div class="grid grid-cols-2 gap-2">${fact(w.move, hidden ? '?' : pct(season.harvest_change_pct))}${fact(w.rain, hidden ? '?' : pct(season.rain_during_pct))}${fact(w.green, hidden ? '?' : pct(season.green_during_pct))}${fact(w.diesel, hidden ? '?' : pct(season.diesel_12m_pct))}</div>
     <div class="grid grid-cols-2 gap-2">${input('data-set="gameAcres" name="gameAcres"', w.acres, acres)}${input('data-yield="maize" name="yield"', w.yield, kg)}${input('data-cost="maize" name="cost"', w.costs, cost)}

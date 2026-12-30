@@ -169,6 +169,9 @@ const ACTIONS = {
   mode: () => {
     state.theme = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark';
   },
+  regrow: () => {
+    state.lapse = (state.lapse || 0) + 1;
+  },
   simtab: id => {
     state.simTab = id;
   },
@@ -331,6 +334,11 @@ function render() {
       acres: past ? { maize: 1 } : state.acres,
       rain: past ? Number(field.dataset.rain) : (SIM_RAIN[state.simRain] ?? getMapRain(state.sets.weather?.data)),
       vigour: past ? Number(field.dataset.vigour) : 1,
+      lapse: past ? { key: field.dataset.key, hold: field.dataset.hold ? Number(field.dataset.hold) : null } : null,
+      sacks: past ? Number(field.dataset.sacks) : 0,
+      // the planner's sky follows live weather; a past season's clouds follow its rain
+      cloud: past ? Number(field.dataset.cloud) : (state.sets.weather?.data?.now?.cloud ?? 0) / 100,
+      night: !past && state.sets.weather?.data?.now?.day === false,
       failText: t.no3d,
       waitText: state.lang === 'sw' ? 'Shamba la 3D linapakia…' : 'Loading 3D field…',
     });

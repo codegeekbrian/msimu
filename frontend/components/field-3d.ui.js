@@ -1,6 +1,7 @@
 import { FIELD } from '../config/app.config.js';
 import { CROP_LOOK, DEFAULT_LOOK, SOIL } from '../data/crops3d.data.js';
 import { getFieldLayout } from '../utils/field.util.js';
+import { createExtras, updateExtras, getRipeness, LAPSE_MS } from './field-extras.ui.js';
 
 // 3D planting field. three.js loads only when the planner opens; if it can't, the flat view stays and says so.
 const GROW_MS = 1100;
@@ -44,7 +45,8 @@ function createScene(THREE) {
   base.position.y = -0.22;
   const field = new THREE.Group(),
     rain = new THREE.Group();
-  scene.add(new THREE.HemisphereLight('#e4f1e8', '#3a2a1a', 1.5), sun, base, field, rain);
+  const fill = new THREE.HemisphereLight('#e4f1e8', '#3a2a1a', 1.5);
+  scene.add(fill, sun, base, field, rain);
   const c = {
     THREE,
     renderer,
@@ -53,6 +55,12 @@ function createScene(THREE) {
     camera,
     field,
     rain,
+    sun,
+    fill,
+    extras: createExtras(THREE, scene),
+    show: { stage: null, cloud: 0, night: false, sacks: 0 },
+    playFrom: null,
+    key: '',
     az: -0.55,
     tilt: 0.62,
     sig: '',
@@ -89,7 +97,22 @@ function bindDrag(c) {
   );
 }
 
+// stage null means the planner: plants stay full grown and keep their own colour.
+function applyStage(c) {
+  const { stage } = c.show;
+  c.field.children.forEach(({ userData: { plants } }) => {
+    plants.userData.base ||= plants.material.color.clone();
+    plants.material.color.copy(plants.userData.base);
+    if (stage === null) return;
+    plants.scale.y = 0.04 + 0.96 * ease(clamp(stage / 0.8, 0, 1));
+    plants.material.color.lerp(new c.THREE.Color('#e0a526'), getRipeness(stage));
+    if (c.show.sacks < 0) plants.scale.y *= 1 - 0.95 * getRipeness(stage);
+  });
+}
+
 function draw(c) {
+  applyStage(c);
+  updateExtras(c.extras, c, c.show, performance.now());
   const r = 14,
     { az, tilt } = c;
   c.camera.position.set(r * Math.cos(tilt) * Math.sin(az), r * Math.sin(tilt), r * Math.cos(tilt) * Math.cos(az));
@@ -174,9 +197,16 @@ function writeRain({ drops: { list, pos, geo, n } }) {
 function step(c, now) {
   const dt = Math.min(now - c.last, 50);
   c.last = now;
-  if (!c.drag) c.az += dt * 0.00012;
+  if (c.playFrom !== null) {
+    c.show.stage = clamp((now - c.playFrom) / LAPSE_MS, 0, 1);
+    if (c.show.stage === 1) c.playFrom = null;
+    const slider = document.querySelector('[data-lapse]');
+    if (slider) slider.value = c.show.stage * 100;
+  }
+  // a season sways so the harvest pile stays in front; the planner turns all the way round
+  if (!c.drag) c.az = c.show.stage === null ? c.az + dt * 0.00012 : -0.4 + Math.sin(now / 4000) * 0.3;
   c.field.children.forEach(({ userData: { plants, born, phase } }) => {
-    plants.scale.y = 0.02 + 0.98 * ease(clamp((now - born) / GROW_MS, 0, 1));
+    if (c.show.stage === null) plants.scale.y = 0.02 + 0.98 * ease(clamp((now - born) / GROW_MS, 0, 1));
     plants.rotation.z = Math.sin(now / 900 + phase) * 0.012;
   });
   if (!c.drops) return;
@@ -224,7 +254,32 @@ function run(c) {
   requestAnimationFrame(frame);
 }
 
-export async function showField(el, { acres, rain, vigour = 1, failText, waitText }) {
+// A new season plays from planting; a redraw of the same one carries on where it was.
+function setLapse(c, lapse) {
+  if (!lapse) {
+    Object.assign(c, { playFrom: null, key: '' });
+    c.show.stage = null;
+    return;
+  }
+  if (lapse.hold !== null) {
+    c.playFrom = null;
+    c.show.stage = lapse.hold;
+  } else if (lapse.key !== c.key) {
+    c.playFrom = c.reduced ? null : performance.now();
+    c.show.stage = c.reduced ? 1 : 0;
+  }
+  c.key = lapse.key;
+  const slider = document.querySelector('[data-lapse]');
+  if (!slider) return;
+  slider.value = c.show.stage * 100;
+  slider.oninput = () => {
+    c.playFrom = null;
+    c.show.stage = slider.value / 100;
+    draw(c);
+  };
+}
+
+export async function showField(el, { acres, rain, vigour = 1, lapse = null, cloud = 0, night = false, sacks = 0, failText, waitText }) {
   const id = ++token;
   if (!ctx) el.insertAdjacentHTML('beforeend', `<p data-wait class="absolute inset-x-0 bottom-1 text-center text-xs">${waitText}</p>`);
   try {
@@ -239,6 +294,8 @@ export async function showField(el, { acres, rain, vigour = 1, failText, waitTex
       buildSections(ctx, strips, vigour);
     }
     setRain(ctx, rain);
+    Object.assign(ctx.show, { cloud, night, sacks });
+    setLapse(ctx, lapse);
     attach(ctx, el);
     run(ctx);
     draw(ctx);

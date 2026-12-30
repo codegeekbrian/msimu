@@ -43,6 +43,10 @@ const { renderPast } = await import('../components/almanac.ui.js');
   const replay = renderShamba({ lang: 'en', state: { ...base, replay: '0' } });
   if (!replay.includes('data-season="0"') || !replay.includes('2006 long rains')) throw new Error('simulator: chosen season not shown');
   const hidden = renderShamba({ lang: 'en', state: { ...base, simTab: 'guess', game: { at: 0 } } });
+  const { getSacks, getRipeness, MAX_SACKS } = await import('../components/field-extras.ui.js');
+  if (getSacks(-1) !== -1 || getSacks(0) !== 0 || getSacks(1) !== 1 || getSacks(9e9) !== MAX_SACKS) throw new Error('harvest pile count');
+  if (getRipeness(0.5) !== 0 || getRipeness(1) !== 1) throw new Error('crop ripens only near harvest');
+  if (!hidden.includes('data-sacks="0"') || hidden.includes('data-lapse')) throw new Error('hidden season shows its harvest');
   if (hidden.includes('2006') || /NaN|undefined/.test(hidden)) throw new Error('simulator: hidden season leaks');
 }
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
