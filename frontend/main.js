@@ -139,6 +139,9 @@ const state = {
 };
 
 const ACTIONS = {
+  replay: id => {
+    state.replay = id;
+  },
   play: () => {
     state.game = { ...state.game, played: true };
   },
@@ -165,6 +168,9 @@ const ACTIONS = {
   },
   mode: () => {
     state.theme = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark';
+  },
+  simtab: id => {
+    state.simTab = id;
   },
   tag: id => {
     state.tag = id;
@@ -241,7 +247,7 @@ function playEnter() {
   el.classList.remove('enter');
   void el.offsetWidth;
   el.classList.add('enter');
-  setTimeout(() => el.classList.remove('enter'), 900);
+  setTimeout(() => el.classList.remove('enter'), 1600);
 }
 
 let retryTimer;
@@ -290,7 +296,7 @@ function render() {
   root.size = state.size;
   root.mode = state.theme === 'dark' || (state.theme === 'auto' && root.sky === 'night') ? 'dark' : 'light';
   root.page = state.route === 'feed' ? state.sub : state.route;
-  document.querySelector('meta[name=theme-color]').content = root.mode === 'dark' ? '#0d1b14' : '#f6f1e4';
+  document.querySelector('meta[name=theme-color]').content = root.mode === 'dark' ? '#170f2b' : '#f4eefb';
   $('place').textContent = PLACES[state.place].name;
   $('mode').innerHTML = root.mode === 'dark' ? '&#9728;' : '&#9790;';
   $('title').innerHTML =
@@ -317,11 +323,14 @@ function render() {
   });
   applySearch();
   const field = $('view').querySelector('[data-field]');
-  if (field) field.dataset.sim = state.simRain;
+  // A replayed season drives the field with its own rain and greenness.
+  const past = field?.dataset.season !== undefined;
+  if (field && !past) field.dataset.sim = state.simRain;
   if (field)
     showField(field, {
-      acres: state.acres,
-      rain: SIM_RAIN[state.simRain] ?? getMapRain(state.sets.weather?.data),
+      acres: past ? { maize: 1 } : state.acres,
+      rain: past ? Number(field.dataset.rain) : (SIM_RAIN[state.simRain] ?? getMapRain(state.sets.weather?.data)),
+      vigour: past ? Number(field.dataset.vigour) : 1,
       failText: t.no3d,
       waitText: state.lang === 'sw' ? 'Shamba la 3D linapakia…' : 'Loading 3D field…',
     });
@@ -411,6 +420,7 @@ const showScreen = () => {
   parseHash();
   render();
   window.scrollTo(0, 0);
+  playEnter();
   if (state.route === 'market' && state.open)
     $('view')
       .querySelector(`[data-item="${CSS.escape(state.open)}"]`)

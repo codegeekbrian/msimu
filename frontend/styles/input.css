@@ -4,15 +4,15 @@
 
 
 @theme {
-  --color-ground: #f6f1e4;
-  --color-card: #fffdf7;
-  --color-ink: #17301f;
-  --color-soft: #526457;
-  --color-gold: #8f5b00;
-  --color-up: #1f7a45;
-  --color-down: #a8401c;
-  --color-line: rgb(23 48 31 / 0.14);
-  --color-warn: #f4dfa6;
+  --color-ground: #f4eefb;
+  --color-card: #fffaff;
+  --color-ink: #22123d;
+  --color-soft: #5b4e74;
+  --color-gold: #a82458;
+  --color-up: #0b6e66;
+  --color-down: #a63d14;
+  --color-line: rgb(34 18 61 / 0.16);
+  --color-warn: #ffdcc2;
   --font-head: 'Palatino Linotype', Palatino, 'Book Antiqua', 'EB Garamond', Georgia, serif;
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
@@ -39,15 +39,15 @@
 
 /* Daylight is the default; night switches to the dark set. */
 :root[data-mode='dark'] {
-  --color-ground: #0d1b14;
-  --color-card: #14281e;
-  --color-ink: #f3ebdd;
-  --color-soft: #9db0a3;
-  --color-gold: #f2b44b;
-  --color-up: #7fd6a0;
-  --color-down: #e8825a;
-  --color-line: rgb(243 235 221 / 0.12);
-  --color-warn: #3a2f12;
+  --color-ground: #170f2b;
+  --color-card: #241943;
+  --color-ink: #f7f0ff;
+  --color-soft: #c0b3dc;
+  --color-gold: #ff9166;
+  --color-up: #5eead4;
+  --color-down: #ffa3a3;
+  --color-line: rgb(247 240 255 / 0.16);
+  --color-warn: #4a2a1f;
 }
 
 @keyframes rise {

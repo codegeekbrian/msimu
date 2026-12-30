@@ -44,8 +44,8 @@ export function renderCompass({ t, lang, state }) {
     )
     .join('');
   return `<section class="pane grid gap-3 rounded-3xl p-4"><h2 class="font-head text-2xl">${w.title}</h2>
-    <label class="grid gap-1 text-sm">${w.crop}<select data-set="crop" name="crop" class="pane min-h-11 rounded-xl px-3">${crops.map(c => `<option value="${c}" ${c === crop ? 'selected' : ''}>${getCropName(t, c)}</option>`).join('')}</select></label>
-    <label class="grid gap-1 text-sm">${w.load}<input data-set="load" name="load" type="number" min="1" inputmode="numeric" value="${load}" class="pane min-h-11 rounded-xl px-3"></label>
+    <div class="grid grid-cols-2 gap-2"><label class="grid gap-1 text-sm">${w.crop}<select data-set="crop" name="crop" class="pane min-h-11 rounded-xl px-3">${crops.map(c => `<option value="${c}" ${c === crop ? 'selected' : ''}>${getCropName(t, c)}</option>`).join('')}</select></label>
+    <label class="grid gap-1 text-sm">${w.load}<input data-set="load" name="load" type="number" min="1" inputmode="numeric" value="${load}" class="pane min-h-11 min-w-0 rounded-xl px-3"></label></div>
     ${range ? `<p class="text-sm">${w.range}: <b>KSh ${range.low}-${range.high}/kg</b></p>` : ''}
     <p class="text-xs text-soft">${w.net}. ${w.far} KSh ${state.markets.diesel} (${state.markets.diesel_month})</p>
     <ul class="grid gap-3">${rows}</ul><p class="text-xs text-soft">${w.note} &copy; OpenStreetMap</p></section>`;

@@ -1,4 +1,5 @@
 import { sum, esc } from '../utils/format.util.js';
+import { renderNote } from './note.ui.js';
 
 const WORDS = {
   en: {
@@ -7,7 +8,7 @@ const WORDS = {
     game: 'Shamba game', intro: 'A real past season, hidden. Choose your maize acres.', acres: 'Acres', yield: 'Yield per acre (kg)', costs: 'Costs per acre (KSh)',
     plant: 'Plant', again: 'New season', profit: 'Profit', loss: 'Loss', was: 'It was', move: 'price moved', rain: 'rain while growing',
     odds: 'Past seasons that would have lost money', need: 'Add yield and costs first.', basis: 'Today\u2019s maize price, moved as that season moved. Your yield is assumed unchanged.',
-    long: 'long rains', short: 'short rains',
+    long: 'long rains', short: 'short rains', replay: 'Replay a season', guess: 'Guess', hidden: 'Hidden season', green: 'greenness', diesel: 'diesel, year', noData: 'Season data could not be loaded.',
   },
   sw: {
     diary: 'Shajara ya shamba', planted: 'Nilipanda', cost: 'Nilitumia', sold: 'Niliuza', note: 'Nini na kiasi', ksh: 'KSh', save: 'Hifadhi', del: 'Futa', empty: 'Bado hakuna',
@@ -15,7 +16,7 @@ const WORDS = {
     game: 'Mchezo wa shamba', intro: 'Msimu halisi wa zamani, umefichwa. Chagua ekari za mahindi.', acres: 'Ekari', yield: 'Mavuno kwa ekari (kg)', costs: 'Gharama kwa ekari (KSh)',
     plant: 'Panda', again: 'Msimu mpya', profit: 'Faida', loss: 'Hasara', was: 'Ulikuwa', move: 'bei ilibadilika', rain: 'mvua wakati wa kukua',
     odds: 'Misimu ya zamani ambayo ingeleta hasara', need: 'Weka mavuno na gharama kwanza.', basis: 'Bei ya mahindi ya leo, ikibadilika kama msimu huo. Mavuno yako yamechukuliwa hayabadiliki.',
-    long: 'mvua ndefu', short: 'mvua fupi',
+    long: 'mvua ndefu', short: 'mvua fupi', replay: 'Rudia msimu', guess: 'Bashiri', hidden: 'Msimu uliofichwa', green: 'ukijani', diesel: 'dizeli, mwaka', noData: 'Data ya misimu haikupatikana.',
   },
 };
 const KINDS = ['planted', 'cost', 'sold'];
@@ -40,38 +41,59 @@ function renderDiary(w, records, draft = {}) {
     )
     .join('');
   return `<section class="${CARD}"><h2 class="font-head text-2xl">${w.diary}</h2>
-    <form class="grid gap-2"><select name="kind" class="${INPUT}">${KINDS.map(k => `<option value="${k}" ${draft.kind === k ? 'selected' : ''}>${w[k]}</option>`).join('')}</select>
+    <form class="grid grid-cols-2 gap-2"><select name="kind" class="${INPUT} col-span-2">${KINDS.map(k => `<option value="${k}" ${draft.kind === k ? 'selected' : ''}>${w[k]}</option>`).join('')}</select>
       <input name="date" type="date" required value="${esc(draft.date || '')}" class="${INPUT}"><input name="amount" value="${esc(draft.amount || '')}" type="number" min="0" inputmode="numeric" placeholder="${w.ksh}" aria-label="${w.ksh}" class="${INPUT}">
-      <input name="note" value="${esc(draft.note || '')}" maxlength="80" placeholder="${w.note}" aria-label="${w.note}" class="${INPUT}"><button class="${BUTTON}">${w.save}</button></form>
+      <input name="note" value="${esc(draft.note || '')}" maxlength="80" placeholder="${w.note}" aria-label="${w.note}" class="${INPUT} col-span-2"><button class="${BUTTON} col-span-2">${w.save}</button></form>
     <p class="text-sm">${Object.entries(totals).map(([k, v]) => `${w[k]} <b>${money(v)}</b>`).join(' &middot; ')}</p>
     <ul class="grid gap-2">${rows || `<li class="text-soft">${w.empty}</li>`}</ul><p class="text-xs text-soft">${w.local}</p></section>`;
 }
 
 export const playSeason = (change, price, kg, cost, acres) => acres * (kg * price * (1 + change / 100) - cost);
 
+function renderBars(seasons, at) {
+  const top = Math.max(...seasons.map(x => Math.abs(x.harvest_change_pct)), 1);
+  return `<div class="scroll-row items-center" data-end>${seasons
+    .map((x, i) => {
+      const size = Math.max(0.25, (Math.abs(x.harvest_change_pct) / top) * 3).toFixed(2);
+      const rose = x.harvest_change_pct >= 0;
+      return `<button type="button" data-act="replay" data-id="${i}" aria-pressed="${i === at}" aria-label="${x.year} ${x.season}" class="grid h-32 w-8 grid-rows-[3rem_3rem_auto] justify-items-center rounded-xl text-[0.625rem] ${i === at ? 'bg-gold/25' : ''}">
+        <span class="self-end w-3 rounded-t-full ${rose ? 'bg-up' : ''}" style="height:${rose ? size : 0}rem"></span><span class="w-3 rounded-b-full ${rose ? '' : 'bg-down'}" style="height:${rose ? 0 : size}rem"></span><span>'${String(x.year).slice(2)}</span></button>`;
+    })
+    .join('')}</div>`;
+}
+
 function renderGame(w, state) {
   const seasons = (state.seasons || []).filter(s => s.harvest_change_pct != null);
   const price = Number(state.prices?.items.find(p => p.crop === 'maize')?.price);
-  if (!seasons.length || !price) return '';
-  const { at = seasons.length - 1, played = false } = state.game || {};
-  const season = seasons[at % seasons.length];
+  if (!seasons.length || !price) return renderNote(w.noData);
+  const guess = state.simTab === 'guess';
+  const { at: secret = 0, played = false } = state.game || {};
+  const at = guess ? secret % seasons.length : (seasons[state.replay] ? Number(state.replay) : seasons.length - 1);
+  const season = seasons[at];
+  const hidden = guess && !played;
   const acres = Number(state.gameAcres) > 0 ? Number(state.gameAcres) : 1;
   const kg = state.yields.maize;
   const cost = state.costs.maize;
   const ready = kg > 0 && cost != null;
-  const input = (attr, label, value) => `<label class="grid gap-1 text-sm">${label}<input ${attr} type="number" min="0" inputmode="numeric" value="${value ?? ''}" class="${INPUT}"></label>`;
-  let result = ready ? '' : `<p class="text-sm text-soft">${w.need}</p>`;
-  if (ready && played) {
+  const rain = hidden ? 100 : (season.rain_during_pct ?? 100);
+  const green = hidden ? 100 : (season.green_during_pct ?? 100);
+  const input = (attr, label, value) => `<label class="grid content-end gap-1 text-xs">${label}<input ${attr} type="number" min="0" inputmode="numeric" value="${value ?? ''}" class="${INPUT}"></label>`;
+  const fact = (label, value) => `<div class="grid justify-items-center rounded-2xl border border-line bg-card/70 p-2 text-center"><span class="text-xs text-soft">${label}</span><b class="font-head text-lg">${value}</b></div>`;
+  const pct = v => (v == null ? '-' : `${Math.round(v)}%`);
+  let money_ = `<p class="text-sm text-soft">${w.need}</p>`;
+  if (ready && !hidden) {
     const profit = playSeason(season.harvest_change_pct, price, kg, cost, acres);
     const lost = seasons.filter(s => playSeason(s.harvest_change_pct, price, kg, cost, acres) < 0).length;
-    result = `<p>${w.was} <b>${season.year} ${w[season.season.split(' ')[0]]}</b>: ${w.move} ${Math.round(season.harvest_change_pct)}%${season.rain_during_pct == null ? '' : `, ${w.rain} ${Math.round(season.rain_during_pct)}%`}</p>
-      <p class="font-head text-2xl">${profit < 0 ? w.loss : w.profit}: ${money(profit)}</p>
-      <p class="text-sm">${w.odds}: <b>${lost}/${seasons.length}</b></p>`;
-  }
-  return `<section class="${CARD}"><h2 class="font-head text-2xl">${w.game}</h2><p class="text-sm">${w.intro}</p>
-    ${input('data-set="gameAcres" name="gameAcres"', w.acres, acres)}${input('data-yield="maize" name="yield"', w.yield, kg)}${input('data-cost="maize" name="cost"', w.costs, cost)}
-    <div class="flex gap-2"><button type="button" data-act="play" data-id="go" class="${BUTTON}">${w.plant}</button><button type="button" data-act="deal" data-id="new" class="min-h-11 px-3">${w.again}</button></div>
-    ${result}<p class="text-xs text-soft">${w.basis}</p></section>`;
+    money_ = `<p class="font-head text-2xl">${profit < 0 ? w.loss : w.profit}: ${money(profit)}</p><p class="text-sm">${w.odds}: <b>${lost}/${seasons.length}</b></p>`;
+  } else if (ready) money_ = '';
+  const tab = (id, label) => `<button type="button" data-act="simtab" data-id="${id}" aria-pressed="${(id === 'guess') === guess}">${label}</button>`;
+  return `<div class="segmented">${tab('replay', w.replay)}${tab('guess', w.guess)}</div>
+    <div data-field data-season="${at}" data-rain="${(rain / 100) * 15}" data-vigour="${green / 100}" class="relative h-[34svh] min-h-56 w-full touch-pan-y overflow-hidden rounded-[2rem]"></div>
+    <section class="${CARD}"><h2 class="font-head text-2xl">${hidden ? w.hidden : `${season.year} ${w[season.season.split(' ')[0]]}`}</h2>
+    <div class="grid grid-cols-2 gap-2">${fact(w.move, hidden ? '?' : pct(season.harvest_change_pct))}${fact(w.rain, hidden ? '?' : pct(season.rain_during_pct))}${fact(w.green, hidden ? '?' : pct(season.green_during_pct))}${fact(w.diesel, hidden ? '?' : pct(season.diesel_12m_pct))}</div>
+    <div class="grid grid-cols-2 gap-2">${input('data-set="gameAcres" name="gameAcres"', w.acres, acres)}${input('data-yield="maize" name="yield"', w.yield, kg)}${input('data-cost="maize" name="cost"', w.costs, cost)}
+    ${guess ? `<div class="grid content-end gap-1"><button type="button" data-act="play" data-id="go" class="${BUTTON}">${w.plant}</button><button type="button" data-act="deal" data-id="new" class="min-h-11">${w.again}</button></div>` : ''}</div>
+    ${money_}${guess ? '' : renderBars(seasons, at)}<p class="text-xs text-soft">${w.basis}</p></section>`;
 }
 
 // The one diary, shown here and under Farm > Records.

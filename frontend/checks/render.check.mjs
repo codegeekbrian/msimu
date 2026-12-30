@@ -36,6 +36,15 @@ const { renderPast } = await import('../components/almanac.ui.js');
     if (!html.includes(`#/market/${tab}" aria-current`)) throw new Error('market tab ' + tab);
   }
 }
+{
+  const { renderShamba } = await import('../components/shamba.ui.js');
+  const seasons = JSON.parse(readFileSync(new URL('data/maize-seasons.json', ROOT), 'utf8'));
+  const base = { seasons, yields: { maize: 900 }, costs: { maize: 1 }, prices: { items: [{ crop: 'maize', price: 40 }] } };
+  const replay = renderShamba({ lang: 'en', state: { ...base, replay: '0' } });
+  if (!replay.includes('data-season="0"') || !replay.includes('2006 long rains')) throw new Error('simulator: chosen season not shown');
+  const hidden = renderShamba({ lang: 'en', state: { ...base, simTab: 'guess', game: { at: 0 } } });
+  if (hidden.includes('2006') || /NaN|undefined/.test(hidden)) throw new Error('simulator: hidden season leaks');
+}
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
 const { CROP_LOOK } = await import('../data/crops3d.data.js');
 const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');
@@ -51,7 +60,8 @@ const check = (ok, msg) => {
 
 const sets = await loadAll();
 for (const [name, s] of Object.entries(sets))
-  check(s.data && s.flags.join() === (name === 'news' ? '' : 'sample'), `${name}: expected data with only the sample flag, got ${s.flags}`);
+  // samples age with the calendar, so 'stale' is not a fault here
+  check(s.data && s.flags.filter(f => f !== 'stale').join() === (name === 'news' ? '' : 'sample'), `${name}: expected data with only the sample flag, got ${s.flags}`);
 
 const used = new Set();
 const base = {

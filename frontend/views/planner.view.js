@@ -23,8 +23,8 @@ export const getSpread = list => {
 };
 
 const TAB_WORDS = {
-  en: { plan: 'Plan', calendar: 'Calendar', earnings: 'Earnings', records: 'Diary', game: 'Practice game', ideas: 'Crop ideas' },
-  sw: { plan: 'Mpango', calendar: 'Kalenda', earnings: 'Mapato', records: 'Shajara', game: 'Mchezo wa mazoezi', ideas: 'Mawazo ya mazao' },
+  en: { plan: 'Plan', calendar: 'Calendar', earnings: 'Earnings', records: 'Diary', game: 'Season simulator', ideas: 'Crop ideas' },
+  sw: { plan: 'Mpango', calendar: 'Kalenda', earnings: 'Mapato', records: 'Shajara', game: 'Kiigaji cha misimu', ideas: 'Mawazo ya mazao' },
 };
 
 export function renderPlanner(ctx) {

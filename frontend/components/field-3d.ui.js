@@ -97,7 +97,8 @@ function draw(c) {
   c.renderer.render(c.scene, c.camera);
 }
 
-function buildSections(c, strips) {
+// vigour: 1 is a usual season. Less makes plants shorter and yellower.
+function buildSections(c, strips, vigour) {
   const { THREE } = c,
     now = performance.now(),
     dummy = new THREE.Object3D(),
@@ -115,12 +116,12 @@ function buildSections(c, strips) {
     );
     const plants = new THREE.InstancedMesh(
       cone ? new THREE.ConeGeometry(1, 1, 6) : new THREE.IcosahedronGeometry(1, 0),
-      new THREE.MeshStandardMaterial({ color: look.leaf, flatShading: true, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(look.leaf).lerp(new THREE.Color('#c9a227'), clamp((1 - vigour) * 3, 0, 1)), flatShading: true, roughness: 0.85 }),
       cols * rows,
     );
     for (let i = 0; i < cols * rows; i++) {
       const k = hash(i + s.x * 31),
-        h = look.height * (0.85 + k * 0.3);
+        h = look.height * (0.85 + k * 0.3) * clamp(1 + (vigour - 1) * 3, 0.35, 1.5);
       dummy.position.set(
         -s.w / 2 + ((i % cols) + 0.5) * (s.w / cols) + (k - 0.5) * 0.06,
         0.07 + h / 2,
@@ -223,7 +224,7 @@ function run(c) {
   requestAnimationFrame(frame);
 }
 
-export async function showField(el, { acres, rain, failText, waitText }) {
+export async function showField(el, { acres, rain, vigour = 1, failText, waitText }) {
   const id = ++token;
   if (!ctx) el.insertAdjacentHTML('beforeend', `<p data-wait class="absolute inset-x-0 bottom-1 text-center text-xs">${waitText}</p>`);
   try {
@@ -231,10 +232,11 @@ export async function showField(el, { acres, rain, failText, waitText }) {
     if (id !== token || !el.isConnected) return;
     ctx ||= createScene(THREE);
     const strips = getFieldLayout(acres, FIELD.width, FIELD.gap),
-      sig = JSON.stringify(strips);
+      sig = JSON.stringify([strips, vigour]);
     if (sig !== ctx.sig) {
       ctx.sig = sig;
-      buildSections(ctx, strips);
+      ctx.seen.clear(); // grow again for every new layout or season
+      buildSections(ctx, strips, vigour);
     }
     setRain(ctx, rain);
     attach(ctx, el);
