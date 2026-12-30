@@ -1,5 +1,5 @@
-// The one crop list. The app, notebooks 03, 04a and 04c and the price script all read it.
-// Keep it plain JSON after the equals sign: Python reads it too. Add a crop here, then run 04a.
+// The one crop list. The app, notebooks 1, 2 and 3 and the price script all read it.
+// Keep it plain JSON after the equals sign: Python reads it too. Add a crop here, then run notebook 3.
 // "days" is left out for tree crops. "kamis_id" and "kamis" are only needed for prices.
 export const CROPS = {
   "maize": {"species": "Zea mays", "days": 150, "en": "Maize", "sw": "Mahindi", "kamis_id": 1, "kamis": ["Dry Maize"]},

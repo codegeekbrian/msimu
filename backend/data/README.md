@@ -3,11 +3,11 @@
 | Data | Source | How it arrives |
 |---|---|---|
 | Wholesale and retail prices | KAMIS | attached by hand as a Kaggle input |
-| Meru shop (retail) prices, monthly | FEWS NET, collected by NDMA | notebook 03 downloads it |
-| Monthly price history | WFP via HDX (CC BY-IGO) | notebook 03 downloads it |
-| 10-day rainfall | HDX subnational rainfall (CC BY-IGO) | notebook 03 downloads it |
-| Ocean index (El Nino) | NOAA CPC | notebook 03 downloads it |
-| Crop needs | FAO ECOCROP | notebook 04a |
+| Meru shop (retail) prices, monthly | FEWS NET, collected by NDMA | notebook 1 downloads it |
+| Monthly price history | WFP via HDX (CC BY-IGO) | notebook 1 downloads it |
+| 10-day rainfall | HDX subnational rainfall (CC BY-IGO) | notebook 1 downloads it |
+| Ocean index (El Nino) | NOAA CPC | notebook 1 downloads it |
+| Crop needs | FAO ECOCROP | notebook 3 |
 
 A price file needs these columns: date, county, market, commodity or product, wholesale, retail.
 

@@ -11,17 +11,15 @@ Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history onl
 
 | Notebook | Makes | Run |
 |---|---|---|
-| `03_kenya_dataset_preparation` | price, shop price and rainfall datasets | weekly |
-| `04a_build_crop_table` | crop needs table | when crops change |
-| `04b_build_rain_table` | usual rain per county | monthly |
-| `04c_train_market_model` | price forecast, the only model | weekly, after 03 |
+| `1-prepare-data` | price, shop price and rainfall datasets | weekly |
+| `2-train-prices` | price forecast, the only model | weekly, after notebook 1 |
+| `3-build-tables` | crop needs and usual rain tables | monthly, and after adding a crop |
 
 ## Add a crop
-One entry in `frontend/data/crops.data.js`, push, then run 04a.
+One entry in `frontend/data/crops.data.js`, push, then run notebook 3.
 
 ## Open
-- Run the notebooks on Kaggle (`HF_TOKEN` in Secrets), then set the schedule
-- Price forecasts are samples until 04c has uploaded
+- Import the three notebooks on Kaggle (`HF_TOKEN` in Secrets), run notebook 3, then set the schedules
 - Advice screen not yet checked in a browser
 - Soil "Not sure" skips the soil check
 - Crop ranges and planting months need an extension officer

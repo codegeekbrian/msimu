@@ -4,8 +4,8 @@ The app reads these JSON files (`DATA_URLS` in `frontend/config/app.config.js`).
 
 | File | Live source | Fallback |
 |---|---|---|
-| forecasts, history | Hugging Face `app/`, written by notebook 04c | `frontend/sample-data/` |
-| prices | Hugging Face `app/`, written by notebook 04c | `frontend/prices.json` (`npm run prices`) |
+| forecasts, history | Hugging Face `app/`, written by notebook 2 | `frontend/sample-data/` |
+| prices | Hugging Face `app/`, written by notebook 2 | `frontend/prices.json` (`npm run prices`) |
 | weather | Open-Meteo | none shown |
 | news | `frontend/news.json` (`npm run news`) | none |
 
@@ -23,7 +23,7 @@ The app shows a note when a file is missing, malformed, older than `MAX_AGE_DAYS
 Bad items are dropped, never shown.
 
 `estimated: true` (prices and forecasts) means the wholesale price was worked out from the FEWS NET / NDMA shop price.
-Notebook 04c does this only for crops whose estimate passes its test.
+Notebook 2 does this only for crops whose estimate passes its test.
 
 Live weather comes from Open-Meteo and replaces the weather file when it loads.
 

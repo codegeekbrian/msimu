@@ -28,6 +28,9 @@ class Api:
     def __init__(self, token):
         assert token == "test-token"
 
+    def upload_file(self, path_in_repo, **_):
+        UPLOADS.append((path_in_repo, []))
+
     def upload_folder(self, folder_path, path_in_repo, **_):
         UPLOADS.append((path_in_repo, sorted(f.name for f in Path(folder_path).iterdir())))
 
@@ -79,7 +82,7 @@ for path in BACKEND.glob("notebooks/*.ipynb"):
 
 with tempfile.TemporaryDirectory() as scratch:
     folder = Path(scratch)
-    space = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", market())
+    space = run("2-train-prices.ipynb", folder, "msimu_market_dataset.csv", market())
     train, test, rows, out = space["train"], space["test"], space["rows"], space["forecast"]
     assert (train["period"] + train["h"]).max() < space["VAL_START"] < space["TEST_START"] <= test["period"].min(), "date leak"
     price = space["monthly"].set_index(space["SERIES"] + ["period"])["price"]
@@ -90,7 +93,7 @@ with tempfile.TemporaryDirectory() as scratch:
     assert out["month"].min() > f"{pd.Timestamp.now():%Y-%m}", "forecast is not in the future"
     assert out["start"].eq("recorded").all(), "estimated without shop prices"
     assert UPLOADS == [("app", ["forecasts.json", "history.json", "prices.json"])], "app files not uploaded"
-    print("ok 04c_train_market_model.ipynb")
+    print("ok 2-train-prices.ipynb")
 
 # shop prices: a steady crop is estimated, a noisy one is not, and old wholesale data still gives forecasts
 with tempfile.TemporaryDirectory() as scratch:
@@ -107,7 +110,7 @@ with tempfile.TemporaryDirectory() as scratch:
     pd.DataFrame(shop, columns=["date", "county", "product", "retail"]).to_csv(folder / "msimu_retail_dataset.csv", index=False)
     newer_wfp = market().assign(county="WFP Meru South")
     UPLOADS.clear()
-    space = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", pd.concat([old, newer_wfp]))
+    space = run("2-train-prices.ipynb", folder, "msimu_market_dataset.csv", pd.concat([old, newer_wfp]))
     assert set(space["estimates"]) == {"Dry Maize"}, f"wrong crops estimated: {set(space['estimates'])}"
     out = space["forecast"]
     assert set(out.loc[out["start"] == "estimated", "product"]) == {"Dry Maize"}
@@ -122,9 +125,9 @@ print("ok shop price estimate")
 print("All training checks passed")
 
 # extra sources: good files pass, wrong files fail loudly; the training notebooks use them
-source = next(s for s in cells("03_kenya_dataset_preparation.ipynb") if "def prepare_wfp" in s)
+source = next(s for s in cells("1-prepare-data.ipynb") if "def prepare_wfp" in s)
 names = {"FEWS_PRODUCTS", "MAX_RETAIL_AGE_DAYS", "prepare_retail", "WFP_PRODUCTS", "prepare_wfp", "prepare_ocean", "prepare_rainfall", "add_ocean", "MAX_RAIN_AGE_DAYS"}
-helpers = [n for s in cells("03_kenya_dataset_preparation.ipynb") for n in ast.parse(s.replace("from __future__ import annotations", "")).body
+helpers = [n for s in cells("1-prepare-data.ipynb") for n in ast.parse(s.replace("from __future__ import annotations", "")).body
            if getattr(n, "name", "") in {"clean_col_name", "normalize_headers"}]
 picked = helpers + [n for n in ast.parse(source).body
                     if (getattr(n, "name", None) or getattr(getattr(n, "targets", [None])[0], "id", None)) in names]
@@ -167,7 +170,7 @@ for bad in (head + "2026-04-01,1,KE012057,5,8,9,20,final\n", head + "2026-12-21,
 with tempfile.TemporaryDirectory() as scratch:
     folder = Path(scratch)
     history = market().head(150).assign(county="WFP Meru South", product="Dry Maize")
-    run_market = run("04c_train_market_model.ipynb", folder, "msimu_market_dataset.csv", pd.concat([market(), history]))
+    run_market = run("2-train-prices.ipynb", folder, "msimu_market_dataset.csv", pd.concat([market(), history]))
     assert any(n.endswith("+wfp") for n in run_market["fitted"]), "WFP history not tried"
     assert not run_market["forecast"]["county"].str.startswith("WFP").any()
 # shop prices: only Meru retail rows are kept, and an old file is refused
@@ -183,14 +186,14 @@ for bad, when in ((fews, today + pd.Timedelta(days=120)), ("a,b\n1,2\n", today))
         pass
 print("ok extra sources")
 
-# notebook 03 must read the combined .csv.gz and raw export columns
+# notebook 1 must read the combined .csv.gz and raw export columns
 import gzip, re
 from datetime import datetime, timezone
 from typing import Any
 space = {"Any": Any, "pd": pd, "re": re, "Path": Path, "datetime": datetime, "timezone": timezone}
 wanted = {"clean_col_name", "normalize_headers", "parse_observation_dates", "parse_market_price", "build_market_frame",
           "_read_market_file", "_has_market_schema", "MARKET_COLUMNS", "MARKET_HEADER_ALIASES", "MARKET_ACTIVE_SOURCE"}
-for source in cells("03_kenya_dataset_preparation.ipynb"):
+for source in cells("1-prepare-data.ipynb"):
     for node in ast.parse(source.replace("from __future__ import annotations", "")).body:
         name = getattr(node, "name", None) or getattr(getattr(node, "targets", [None])[0], "id", None)
         if name in wanted:
@@ -209,7 +212,7 @@ row = space["build_market_frame"](export, "f", "f", "h").iloc[0]
 assert (row["unit"], row["wholesale"], row["supply_volume"]) == ("Kg", 45, 1200)
 print("ok 1 price file reader")
 
-# notebook 03 runs from start to finish on made-up downloads, and 04b reads what it wrote
+# notebook 1 runs from start to finish on made-up downloads, and notebook 3 reads what it wrote
 def shop_text():
     month = pd.Timestamp.now() - pd.Timedelta(days=30)
     return f"market,product,price_type,unit,currency,period_date,value\nMeru,Maize Grain (White),Retail,kg,KES,{month:%Y-%m-%d},60\n"
@@ -229,8 +232,8 @@ def downloads(space, broken=()):
     return fetch
 
 def prepare(folder, broken=()):
-    space = {"__name__": "nb03"}
-    for source in cells("03_kenya_dataset_preparation.ipynb"):
+    space = {"__name__": "nb1"}
+    for source in cells("1-prepare-data.ipynb"):
         with contextlib.redirect_stdout(io.StringIO()):
             exec(source.replace("/kaggle/working", folder.as_posix()), space)
         if "def fetch_text" in source:
@@ -244,7 +247,15 @@ with tempfile.TemporaryDirectory() as scratch:
     out = prepare(folder)
     written = pd.read_csv(out / "msimu_market_dataset.csv")
     assert written["county"].str.startswith("WFP ").any() and written["county"].eq("Meru").any(), "a price source is missing"
-    run("04b_build_rain_table.ipynb", folder, "msimu_weather_dataset.csv", pd.read_csv(out / "msimu_weather_dataset.csv"))
+    # tables: the crop part cannot run offline, and that must not stop the rain table
+    os.environ["MSIMU_TABLES_SCRIPT"] = (folder / "missing.py").as_uri()
+    UPLOADS.clear()
+    try:
+        run("3-build-tables.ipynb", folder, "msimu_weather_dataset.csv", pd.read_csv(out / "msimu_weather_dataset.csv"))
+        raise AssertionError("a failed table did not fail the run")
+    except RuntimeError as error:
+        assert "crop" in str(error) and "rain" not in str(error), f"wrong table failed: {error}"
+    assert UPLOADS == [("tables/rain.json", [])], "rain table not uploaded"
     assert json.loads((folder / "rain.json").read_text())["areas"]["KE012"], "rain table empty"
     out = prepare(folder, broken=("HDX_API", "WFP_URL", "FEWS_URL"))
     assert not (out / "msimu_weather_dataset.csv").exists(), "a stale rain file was left behind"
@@ -253,4 +264,4 @@ with tempfile.TemporaryDirectory() as scratch:
     assert {e["source"] for e in report["sources"] if e["status"] == "failed"} == {"hdx rainfall", "wfp prices", "fews shop prices"}
     assert not (out / "msimu_retail_dataset.csv").exists(), "a stale shop price file was left behind"
     del os.environ["MSIMU_MARKET_MANUAL_FILE"]
-print("ok 03 end to end, then 04b\nAll notebook checks passed")
+print("ok 1 end to end, then 3\nAll notebook checks passed")

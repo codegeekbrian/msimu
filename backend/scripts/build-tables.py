@@ -13,7 +13,7 @@ URLS = {
     'oni.txt': 'https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt',
     'dmi.txt': 'https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data',
 }
-# The crop list the app uses; read from the repository when this file runs on its own (notebook 04a).
+# The crop list the app uses; read from the repository when this file runs on its own (notebook 3).
 listed = Path(__file__).resolve().parents[2] / 'frontend' / 'data' / 'crops.data.js'
 LIST = os.environ.get('MSIMU_CROP_LIST') or (listed.as_uri() if listed.exists() else
         'https://raw.githubusercontent.com/codegeekbrian/msimu/develop/frontend/data/crops.data.js')

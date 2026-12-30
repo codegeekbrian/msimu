@@ -1,6 +1,6 @@
 import { CROPS } from '../data/crops.data.js';
 
-// Written by notebook 04c. The second address is used when the first cannot be read.
+// Written by notebook 2. The second address is used when the first cannot be read.
 const LIVE = 'https://huggingface.co/CodeGeekBrian/msimu-models/resolve/main/app/';
 export const DATA_URLS = {
   forecasts: [LIVE + 'forecasts.json', './sample-data/forecasts.sample.json'],
