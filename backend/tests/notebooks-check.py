@@ -126,7 +126,7 @@ print("All training checks passed")
 
 # extra sources: good files pass, wrong files fail loudly; the training notebooks use them
 source = next(s for s in cells("1-prepare-data.ipynb") if "def prepare_wfp" in s)
-names = {"FEWS_PRODUCTS", "MAX_RETAIL_AGE_DAYS", "prepare_retail", "WFP_PRODUCTS", "prepare_wfp", "prepare_ocean", "prepare_rainfall", "add_ocean", "MAX_RAIN_AGE_DAYS"}
+names = {"FEWS_COUNTY_FIX", "FEWS_PRODUCTS", "MAX_RETAIL_AGE_DAYS", "prepare_retail", "WFP_PRODUCTS", "prepare_wfp", "prepare_ocean", "prepare_rainfall", "add_ocean", "MAX_RAIN_AGE_DAYS"}
 helpers = [n for s in cells("1-prepare-data.ipynb") for n in ast.parse(s.replace("from __future__ import annotations", "")).body
            if getattr(n, "name", "") in {"clean_col_name", "normalize_headers"}]
 picked = helpers + [n for n in ast.parse(source).body
@@ -173,11 +173,13 @@ with tempfile.TemporaryDirectory() as scratch:
     run_market = run("2-train-prices.ipynb", folder, "msimu_market_dataset.csv", pd.concat([market(), history]))
     assert any(n.endswith("+wfp") for n in run_market["fitted"]), "WFP history not tried"
     assert not run_market["forecast"]["county"].str.startswith("WFP").any()
-# shop prices: only Meru retail rows are kept, and an old file is refused
-fews = pd.DataFrame({"market": ["Meru", "Meru", "Nairobi"], "product": "Maize Grain (White)", "price_type": ["Retail", "Wholesale", "Retail"],
-                     "unit": "kg", "currency": "KES", "period_date": "2026-11-30", "value": [60, 50, 70]}).to_csv(index=False)
+# shop prices: retail rows for every county are kept, and an old Meru file is refused
+fews = pd.DataFrame({"admin_1": ["Meru", "Meru", "Nairobi", None], "market": ["Meru", "Meru", "Toi", "Kilifi"], "product": "Maize Grain (White)",
+                     "price_type": ["Retail", "Wholesale", "Retail", "Retail"],
+                     "unit": "kg", "currency": "KES", "period_date": "2026-11-30", "value": [60, 50, 70, 80]}).to_csv(index=False)
 kept = space_03["prepare_retail"](fews, today)
-assert kept["retail"].tolist() == [60] and kept["product"].tolist() == ["Dry Maize"], "wrong shop rows kept"
+assert sorted(zip(kept["county"], kept["retail"])) == [("Kilifi", 80), ("Meru", 60), ("Nairobi", 70)], "wrong shop rows kept"
+assert set(kept["product"]) == {"Dry Maize"}
 for bad, when in ((fews, today + pd.Timedelta(days=120)), ("a,b\n1,2\n", today)):
     try:
         space_03["prepare_retail"](bad, when)
