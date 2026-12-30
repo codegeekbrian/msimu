@@ -49,6 +49,14 @@ const { renderPast } = await import('../components/almanac.ui.js');
   if (!hidden.includes('data-sacks="0"') || hidden.includes('data-lapse')) throw new Error('hidden season shows its harvest');
   if (hidden.includes('2006') || /NaN|undefined/.test(hidden)) throw new Error('simulator: hidden season leaks');
 }
+{
+  const { getSky } = await import('../utils/sky.util.js');
+  const cases = [[undefined, 12, 'clear'], [{ cloud: 90, day: true }, 12, 'cloudy'], [{ cloud: 0, day: true }, 17, 'golden'], [{ day: false }, 12, 'night'], [undefined, 23, 'night']];
+  for (const [now, hour, want] of cases) if (getSky(now, hour) !== want) throw new Error(`sky at ${hour}: wanted ${want}`);
+  const { renderHome } = await import('../views/home.view.js');
+  const home = renderHome({ t: (await import('../data/words.data.js')).WORDS.en, lang: 'en', sets: await (await import('../services/load.svc.js')).loadAll(), state: { mine: [], prices: null, place: 'meru', q: '', range: 12, acres: {}, yields: {}, costs: {} } });
+  if (!home.includes('data-field data-hero') || home.includes('<polygon')) throw new Error('Today must open on the 3D field');
+}
 const { getFieldLayout, getRainTotal } = await import('../utils/field.util.js');
 const { CROP_LOOK } = await import('../data/crops3d.data.js');
 const { EXTRA_CROPS, DEFAULT_ACRES, FIELD } = await import('../config/app.config.js');

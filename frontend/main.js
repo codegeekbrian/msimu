@@ -16,6 +16,7 @@ import { loadAll, loadLiveWeather, fetchFirst } from './services/load.svc.js';
 import { renderNote } from './components/note.ui.js';
 import { renderShamba } from './components/shamba.ui.js';
 import { renderMarket } from './views/market.view.js';
+import { getSky } from './utils/sky.util.js';
 import { getHeadlines } from './utils/price.util.js';
 import { renderSvg } from './data/icons.data.js';
 import { renderScore } from './components/score.ui.js';
@@ -328,11 +329,14 @@ function render() {
   const field = $('view').querySelector('[data-field]');
   // A replayed season drives the field with its own rain and greenness.
   const past = field?.dataset.season !== undefined;
-  if (field && !past) field.dataset.sim = state.simRain;
+  // Today's field shows the real sky, never the planner's rain practice.
+  const hero = field?.dataset.hero !== undefined;
+  if (field && !past && !hero) field.dataset.sim = state.simRain;
+  document.documentElement.dataset.sky = getSky(state.sets.weather?.data?.now, new Date().getHours());
   if (field)
     showField(field, {
       acres: past ? { maize: 1 } : state.acres,
-      rain: past ? Number(field.dataset.rain) : (SIM_RAIN[state.simRain] ?? getMapRain(state.sets.weather?.data)),
+      rain: past ? Number(field.dataset.rain) : ((hero ? undefined : SIM_RAIN[state.simRain]) ?? getMapRain(state.sets.weather?.data)),
       vigour: past ? Number(field.dataset.vigour) : 1,
       lapse: past ? { key: field.dataset.key, hold: field.dataset.hold ? Number(field.dataset.hold) : null } : null,
       sacks: past ? Number(field.dataset.sacks) : 0,

@@ -14,15 +14,45 @@
 body {
   background: none;
 }
+/* The living sky. Text always sits on the lower, ground colour. */
+:root {
+  --sky: #9fd0f5;
+}
+:root[data-sky='golden'] {
+  --sky: #ffc59a;
+}
+:root[data-sky='cloudy'] {
+  --sky: #c3cbd9;
+}
+:root[data-sky='night'] {
+  --sky: #c9c4ee;
+}
+:root[data-mode='dark'] {
+  --sky: #1d4a72;
+}
+:root[data-mode='dark'][data-sky='golden'] {
+  --sky: #7a3d4f;
+}
+:root[data-mode='dark'][data-sky='cloudy'] {
+  --sky: #38405a;
+}
+:root[data-mode='dark'][data-sky='night'] {
+  --sky: #0d1238;
+}
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: var(--color-ground) url('../assets/poly-light.svg') center / cover;
+  background: linear-gradient(var(--sky), var(--color-ground) 70%);
 }
-:root[data-mode='dark'] body::before {
-  background-image: url('../assets/poly-dark.svg');
+.hero canvas {
+  animation: float-up 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero canvas {
+    animation: none;
+  }
 }
 /* Crescent cards: a hollow top that the rounded bottom of the card above sits into. */
 #view :is(section, figure, li).pane:not(.sticky) {

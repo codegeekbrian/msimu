@@ -1,4 +1,3 @@
-import { renderScene } from '../components/scene.ui.js';
 import { renderSeasonRing } from '../components/season-ring.ui.js';
 import { renderPlantPick } from '../components/plant-pick.ui.js';
 import { renderPast } from '../components/almanac.ui.js';
@@ -19,4 +18,7 @@ function renderSky({ t, lang, sets }) {
   return `<a href="#/feed/weather" class="pane flex min-h-14 items-center justify-between gap-2 px-4 py-3 text-xs">${days}<span class="text-soft">&rsaquo;</span></a>`;
 }
 
-export const renderHome = ctx => renderScene() + renderSeasonRing(ctx) + renderSky(ctx) + renderPlantPick(ctx) + renderPast(ctx);
+// The sky shows at once; the field rises into it when the 3D has loaded.
+const renderField = () => '<div data-field data-hero class="wide hero relative h-[38svh] min-h-60 w-full touch-pan-y"></div>';
+
+export const renderHome = ctx => renderField() + renderSeasonRing(ctx) + renderSky(ctx) + renderPlantPick(ctx) + renderPast(ctx);
