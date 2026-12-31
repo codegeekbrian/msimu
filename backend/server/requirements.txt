@@ -1,5 +1,0 @@
-scikit-learn==1.6.1
-joblib
-pandas
-numpy
-xgboost==3.4.1
