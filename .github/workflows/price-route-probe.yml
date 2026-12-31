@@ -9,26 +9,17 @@ jobs:
       - run: |
           cat > p.py <<'EOF'
           import re, urllib.request
-          K = "https://kamis.kilimo.go.ke/site/market?product=1&per_page=50"
-          ROUTES = {
-              "direct-https": K,
-              "direct-http": K.replace("https", "http"),
-              "amis-domain": "https://amis.co.ke/site/market?product=1&per_page=50",
-              "google-translate": "https://kamis-kilimo-go-ke.translate.goog/site/market?product=1&per_page=50&_x_tr_sl=en&_x_tr_tl=sw",
-              "wayback-save": "https://web.archive.org/save/" + K,
-              "wayback-latest": "https://web.archive.org/web/2026id_/" + K,
-              "mkulimabora-meru": "https://portal.mkulimabora.org/market-prices?county=12&sort=recent",
-          }
-          for name, url in ROUTES.items():
+          for path in ("/site/market?product=1&per_page=50", "/site/market", "/", "/site/market/50?product=1"):
               try:
-                  with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as r:
-                      text = r.read().decode("utf-8", "replace")
-                  dates = sorted(re.findall(r"20\d\d-\d\d-\d\d", text))
-                  out = f"{r.status} {len(text)}B wholesale={'Wholesale' in text} newest={dates[-1] if dates else None}"
-                  if "mkulima" in name:
-                      out += " " + " ".join(re.findall(r"\d{1,2} \w{3} 20\d\d", text)[:3])
+                  with urllib.request.urlopen(urllib.request.Request("https://amis.co.ke" + path, headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as r:
+                      t = r.read().decode("utf-8", "replace")
+                      title = re.search(r"<title>(.*?)</title>", t, re.S)
+                      heads = [re.sub(r"<[^>]+>|\s+", " ", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", t, re.S)][:10]
+                      row = re.search(r"<tbody>.*?<tr[^>]*>(.*?)</tr>", t, re.S)
+                      row = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " | ", row.group(1))) if row else None
+                      out = f"final={r.geturl()} title={title and title.group(1).strip()!r} rows={t.count('<tr')} heads={heads} first={row}"
               except Exception as e:
                   out = f"FAILED {type(e).__name__}: {str(e)[:120]}"
-              print(f"::notice title={name}::{out}", flush=True)
+              print(f"::notice title={path}::{out}"[:900], flush=True)
           EOF
           python p.py
