@@ -15,6 +15,8 @@ npm --prefix frontend install
 npm start          # http://localhost:8000
 ```
 
+Live: https://codegeekbrian.github.io/msimu/ (a workflow publishes `frontend/` whenever `main` changes).
+
 The advice is a guide until an extension officer has checked it.
 
 - [CHANGELOG.md](CHANGELOG.md): what I built and when

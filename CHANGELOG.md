@@ -11,6 +11,7 @@ First complete version. Open work and untried parts are in PROJECT.md.
 - National soil tiles from iSDAsoil, and shop prices for all counties
 - Diesel price from the public EPRA archive, with no upload needed
 - Notebook 3 builds the market, season and score files; the app reads them from Hugging Face
+- Workflow that publishes the app to GitHub Pages when `main` changes
 - Docs written in first person, with the weekly schedule and the KAMIS routes I tried
 
 ### Removed
