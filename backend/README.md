@@ -1,42 +1,33 @@
 # Backend
 
-This folder contains the data-preparation and model-training notebooks for Msimu.
+Kaggle builds, Hugging Face holds, the app reads.
 
-## Workflow
-
-Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history only.
-
-| Notebook | Does | Output on Hugging Face | Run |
+| Order | Notebook | Makes | Needs |
 |---|---|---|---|
-| 1 | reads your price files, downloads rainfall, ocean data and Meru shop prices | none (three datasets) | weekly |
-| 2 | price forecast | `market/` model, `app/` files | weekly |
-| 3 | crop needs and usual rain | `tables/` | monthly, and after adding a crop |
+| 1 | `1-prepare-data` | price, shop price and rainfall datasets | your KAMIS price file |
+| 2 | `2-train-prices` | price model and forecasts | notebook 1 output, `HF_TOKEN` |
+| 3 | `3-build-tables` | crop needs, rain, soil tiles, shop prices, market, season and score files | notebook 1 output, `HF_TOKEN` |
 
-An area missing from a table falls back to its county, then the national average.
+Schedule them weekly in that order, with internet on.
 
-## Updating prices
+A changed notebook must be re-imported into Kaggle from GitHub. Scripts in `scripts/` are fetched from `develop` on each run.
 
-KAMIS cannot be reached from Kaggle or GitHub, and no other source has current Meru wholesale prices.
+## Updating wholesale prices
+
+KAMIS cannot be reached from a server, so this is by hand:
 
 1. Download a new export from KAMIS.
-2. Attach it to notebook 1 as a Kaggle input. Keep the older files attached.
-3. Run notebook 1, then notebook 2.
+2. Attach it to notebook 1, keeping the older files.
+3. Run notebooks 1, 2 and 3.
 
-If the KAMIS export is older than the FEWS NET shop prices (monthly), notebook 2 estimates the wholesale price for crops
-that pass its test (today: maize only) and labels it as estimated.
+When KAMIS is older than the monthly shop prices, notebook 2 estimates maize wholesale and labels it.
 
-## Running on Kaggle
+## Add a crop
 
-1. Re-import the notebook from GitHub `develop`.
-2. Turn internet on; add the `HF_TOKEN` secret (notebooks 2 and 3).
-3. Save & Run All.
-
-## Checks
-
-`python backend/tests/notebooks-check.py` runs notebooks 1, 2 and 3 on made-up data.
+One entry in `frontend/data/crops.data.js`, push, then run notebook 3.
 
 ## Rules
 
-- Keep sources, dates, units and licences. WFP and HDX data is CC BY-IGO.
-- Price forecasts are tested by date, and used only if they beat the simple guesses.
-- Credentials stay in Kaggle Secrets, never in GitHub.
+- Keep sources, dates, units and licences.
+- Forecasts are tested by date and used only if they beat the simple guesses.
+- Credentials stay in Kaggle Secrets.

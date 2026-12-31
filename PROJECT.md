@@ -1,26 +1,28 @@
-# Msimu
+# Project
 
-Price estimates, crop water advice and weather for Meru farmers.
+Version 1 is complete on `develop`. Work from here is updates, fixes and upgrades.
 
-## Run
-`cd frontend`, then `npm install` and `npm start` -> http://localhost:8000
-Checks: `node checks/<name>.check.mjs` and `python backend/tests/notebooks-check.py`
+## Folders
+- `frontend/`: the app
+- `backend/notebooks/`: the three Kaggle notebooks
+- `backend/scripts/`: code the notebooks fetch from GitHub `develop`
+- `backend/tests/`, `frontend/checks/`: checks
 
-## How data flows
-Kaggle builds, Hugging Face holds, the app reads. GitHub is for code history only.
+## Checks
+- In `frontend/`: `node checks/<name>.check.mjs`
+- `python backend/tests/notebooks-check.py`
+- `python backend/tests/soil-check.py` (needs `rasterio`)
 
-| Notebook | Makes | Run |
-|---|---|---|
-| `1-prepare-data` | price, shop price and rainfall datasets | weekly |
-| `2-train-prices` | price forecast, the only model | weekly, after notebook 1 |
-| `3-build-tables` | crop needs and usual rain tables | monthly, and after adding a crop |
+## Before release
+- Run the new notebook 3 on Kaggle, then schedule all three notebooks
+- Remove the bundled data copies once the server files exist
+- Test on a real phone (county picker, location, 3D field)
 
-## Add a crop
-One entry in `frontend/data/crops.data.js`, push, then run notebook 3.
-
-## Open
-- Import the three notebooks on Kaggle (`HF_TOKEN` in Secrets), run notebook 3, then set the schedules
-- Advice screen not yet checked in a browser
-- Soil "Not sure" skips the soil check
-- Crop ranges and planting months need an extension officer
+## Later
+- Fix the failing style check (`initial-value: 0px` in `styles/theme.css`)
+- Forecasts and market comparison beyond Meru
+- Test whether the older price years hurt the forecast
+- KAMIS prices without manual work (no server route found)
+- News does not refresh by itself
 - Ask an expert: not implemented
+- Crop ranges and planting months need an extension officer
