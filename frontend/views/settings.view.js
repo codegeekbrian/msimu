@@ -16,8 +16,11 @@ export function renderSettings({ t, state }) {
   const places = `<label class="grid gap-1.5"><span class="text-xs text-soft">${t.place}</span><select data-set="place" class="min-h-11 rounded-full border border-line bg-card px-4">${Object.entries(
     PLACES,
   )
-    .map(([id, p]) => `<option value="${id}" ${id === state.place ? 'selected' : ''}>${p.name}</option>`)
-    .join('')}</select></label>`;
+    .sort(([, a], [, b]) => a.county.localeCompare(b.county) || a.name.localeCompare(b.name))
+    .map(([id, p]) => `<option value="${id}" ${id === state.place ? 'selected' : ''}>${p.county === p.name ? p.name : `${p.county}: ${p.name}`}</option>`)
+    .join('')}</select></label>
+    <button type="button" data-act="locate" data-id="go" class="min-h-11 rounded-full border border-line px-5">${state.lang === 'sw' ? 'Tumia mahali nilipo' : 'Use my location'}</button>
+    ${state.locateError ? `<p class="text-sm text-down">${state.lang === 'sw' ? 'Mahali hapakupatikana. Chagua mji.' : 'Location not found. Pick a town.'}</p>` : ''}`;
   return `<h2 class="wide font-head text-3xl">${t.menu.settings}</h2>
     ${card(
       x.look,

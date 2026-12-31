@@ -10,7 +10,9 @@ export const DATA_URLS = {
   crops: [LIVE.replace('/app/', '/tables/') + 'crops.json', './tables/crops.json'],
   rain: [LIVE.replace('/app/', '/tables/') + 'rain.json', './tables/rain.json'],
   prices: [LIVE + 'prices.json', './prices.json'],
+  shop: LIVE.replace('/app/', '/tables/') + 'shop.json',
 };
+export const SOIL_URL = LIVE.replace('/app/', '/tables/soil/');
 export const MAX_AGE_DAYS = 10;
 // Market prices arrive monthly, so they count as old much later.
 export const PRICE_AGE_DAYS = 35;

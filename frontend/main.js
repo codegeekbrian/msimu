@@ -27,7 +27,9 @@ import { renderPlanner } from './views/planner.view.js';
 import { renderSettings } from './views/settings.view.js';
 import { renderAbout } from './views/about.view.js';
 import { showField } from './components/field-3d.ui.js';
-import { PLACES } from './data/places.data.js';
+import { PLACES, HOME_COUNTY } from './data/places.data.js';
+import { getNearest } from './utils/place.util.js';
+import { loadSoil } from './services/soil.svc.js';
 import { getFree, fitLand } from './utils/land.util.js';
 import { getTheme } from './utils/theme.util.js';
 
@@ -99,6 +101,7 @@ const savePrefs = () =>
       order: state.order,
       soil: state.soil,
       water: state.water,
+      spot: state.spot,
       crop: state.crop,
       load: state.load,
       gameAcres: state.gameAcres,
@@ -137,9 +140,50 @@ const state = {
   gameAcres: prefs.gameAcres,
   draft: {},
   place: prefs.place in PLACES ? prefs.place : DEFAULT_PLACE,
+  spot: prefs.spot, // the phone's own position, kept on the phone
 };
 
+// Soil is read at the phone's position when known, otherwise at the town.
+async function refreshSoil() {
+  const at = state.spot || PLACES[state.place];
+  const soil = await loadSoil(at);
+  if (at !== (state.spot || PLACES[state.place])) return;
+  state.soilMap = soil;
+  render();
+}
+
+// A new place must not keep showing the old place's weather or soil.
+function applyPlace() {
+  state.prices = getHeadlines(state.published, state.markets, state.place);
+  state.sets.weather = readWeather();
+  state.soilMap = null;
+  refreshWeather();
+  refreshSoil();
+}
+
+function locate() {
+  const fail = () => {
+    state.locateError = true;
+    render();
+  };
+  if (!navigator.geolocation) return fail();
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      const spot = { lat: Math.round(coords.latitude * 100) / 100, lon: Math.round(coords.longitude * 100) / 100 };
+      const place = getNearest(spot.lat, spot.lon);
+      if (!place) return fail();
+      Object.assign(state, { place, spot, locateError: false });
+      savePrefs();
+      applyPlace();
+      render();
+    },
+    fail,
+    { timeout: 10000 },
+  );
+}
+
 const ACTIONS = {
+  locate,
   replay: id => {
     state.replay = id;
   },
@@ -313,6 +357,9 @@ function render() {
     ...flags.filter(f => f !== 'sample').map(f => t[FLAG_WORD[f]]),
     ...(state.route === 'home' && isPlantingRain(state.sets.weather?.data) ? [FARM_WORDS[state.lang].rain] : []),
     ...(state.saveError ? [t.notSaved] : []),
+    ...(PLACES[state.place].county !== HOME_COUNTY
+      ? [state.lang === 'sw' ? 'Bei na utabiri ni za Meru kwa sasa.' : 'Prices and forecasts are for Meru for now.']
+      : []),
   ]
     .map(renderNote)
     .join('');
@@ -412,11 +459,10 @@ $('view').addEventListener('change', e => {
     else state.costs[cost] = Math.max(0, Number(e.target.value) || 0);
   } else return;
   savePrefs();
-  // A new place must not keep showing the old place's weather.
   if (set === 'place') {
-    state.prices = getHeadlines(state.prices, state.markets, state.place);
-    state.sets.weather = readWeather();
-    refreshWeather();
+    Object.assign(state, { spot: undefined, locateError: false });
+    savePrefs();
+    applyPlace();
   }
   // Wait for focus to reach the next box, so redrawing does not drop it.
   if (crop || cost) return setTimeout(render);
@@ -456,8 +502,9 @@ Object.assign(state, { simRain: 'real', simHarvest: 100, simPrice: 100 });
 state.sets = await loadAll();
 state.sets.weather = readWeather();
 const published = await fetchFirst(DATA_URLS.prices).catch(() => null);
-const [crops, rain] = await Promise.all([DATA_URLS.crops, DATA_URLS.rain].map(u => fetchFirst(u).catch(() => null)));
-state.tables = { crops, rain };
+const [crops, rain, shop] = await Promise.all([DATA_URLS.crops, DATA_URLS.rain, DATA_URLS.shop].map(u => fetchFirst(u).catch(() => null)));
+state.tables = { crops, rain, shop };
+state.published = published;
 state.seasons = await fetchFirst('./data/maize-seasons.json').catch(() => null);
 [state.markets, state.scores] = await Promise.all(['markets', 'scores'].map(n => fetchFirst(`./data/${n}.json`).catch(() => null)));
 state.prices = getHeadlines(published, state.markets, state.place);
@@ -465,6 +512,7 @@ parseHash();
 render();
 playEnter();
 refreshWeather();
+refreshSoil();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshWeather();
 });

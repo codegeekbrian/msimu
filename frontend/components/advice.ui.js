@@ -2,13 +2,16 @@ import { PLACES } from '../data/places.data.js';
 import { PLANT_MONTHS, DAYS_TO_HARVEST } from '../data/farm.data.js';
 import { getAdvice, getNextPlanting } from '../utils/advice.util.js';
 import { getCropName } from '../utils/format.util.js';
+import { renderArea } from './area.ui.js';
 
 const WORDS = {
   en: { title: 'Water and soil', from: 'Planting', irrigate: 'Irrigate about', enough: 'Usual rain is enough', acre: 'litres per acre', acres: 'litres for your acres', rainfed: 'Rain-fed: usually short by', soil: 'Not ideal for your soil', none: 'No data', guide: 'A guide from usual rainfall. Confirm with your extension officer.' },
   sw: { title: 'Maji na udongo', from: 'Kupanda', irrigate: 'Mwagilia takriban', enough: 'Mvua ya kawaida inatosha', acre: 'lita kwa ekari', acres: 'lita kwa ekari zako', rainfed: 'Kwa mvua pekee: hupungua', soil: 'Udongo wako haufai sana', none: 'Hakuna data', guide: 'Makadirio kutoka mvua ya kawaida. Thibitisha na afisa kilimo.' },
 };
 
-export function renderAdvice({ t, lang, state }) {
+export const renderAdvice = view => renderWater(view) + renderArea(view);
+
+function renderWater({ t, lang, state }) {
   const { crops, rain } = state.tables || {};
   if (!crops || !rain) return '';
   const w = WORDS[lang];
@@ -17,7 +20,7 @@ export function renderAdvice({ t, lang, state }) {
   const mine = Object.keys(state.acres).length ? Object.keys(state.acres) : state.mine;
   const rows = mine.map(crop => {
     const acres = state.acres[crop] || 0;
-    const a = getAdvice({ need: crops.crops[crop], monthly, days: DAYS_TO_HARVEST[crop], start, acres: acres || 1, soil: state.soil });
+    const a = getAdvice({ need: crops.crops[crop], monthly, days: DAYS_TO_HARVEST[crop], start, acres: acres || 1, soil: state.soil === 'unsure' ? state.soilMap?.texture : state.soil });
     let text = w.none;
     if (a.short === 0) text = w.enough;
     else if (a.short) text = state.water === 'irrigate'

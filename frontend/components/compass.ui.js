@@ -6,12 +6,12 @@ export const KM_PER_LITRE = 8;
 export const DEFAULT_LOAD = 1000;
 const WORDS = {
   en: {
-    title: 'Soko compass', crop: 'Crop', load: 'Load (kg)', net: 'after diesel', km: 'km', far: 'Diesel at', none: 'No market prices yet.',
+    title: 'Soko compass', crop: 'Crop', load: 'Load (kg)', net: 'after diesel', km: 'km', far: 'Diesel at', none: 'No market prices yet.', meru: 'The compass covers Meru towns only for now.',
     note: 'Diesel only, 8 km per litre, both ways. Hire, driver and market fees are not counted. Check the price date.',
     range: 'Likely in 4 weeks',
   },
   sw: {
-    title: 'Dira ya soko', crop: 'Zao', load: 'Mzigo (kg)', net: 'baada ya dizeli', km: 'km', far: 'Dizeli', none: 'Hakuna bei za soko bado.',
+    title: 'Dira ya soko', crop: 'Zao', load: 'Mzigo (kg)', net: 'baada ya dizeli', km: 'km', far: 'Dizeli', none: 'Hakuna bei za soko bado.', meru: 'Dira inahusu miji ya Meru tu kwa sasa.',
     note: 'Dizeli tu, km 8 kwa lita, kwenda na kurudi. Kukodi, dereva na ada za soko hazijahesabiwa. Angalia tarehe ya bei.',
     range: 'Huenda wiki 4 zijazo',
   },
@@ -34,6 +34,7 @@ export function renderCompass({ t, lang, state }) {
   const crop = crops.includes(state.crop) ? state.crop : crops[0];
   const load = Number(state.load) > 0 ? Number(state.load) : DEFAULT_LOAD;
   const list = rankMarkets(state.markets, crop, state.place, load);
+  if (!list.length) return renderNote(w.meru);
   const top = Math.max(...list.map(r => r.net), 1);
   const range = state.scores?.range_4_weeks?.[crop];
   const rows = list
