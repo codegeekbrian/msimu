@@ -7,6 +7,13 @@ export const DATA_URLS = {
   history: [LIVE + 'history.json', './sample-data/history.sample.json'],
   weather: './sample-data/weather.sample.json',
   news: './news.json',
+  // built by notebook 3; the bundled copy is used until the server has one
+  ...Object.fromEntries(
+    [['seasons', 'maize-seasons'], ['markets', 'markets'], ['scores', 'scores']].map(([key, name]) => [
+      key,
+      [LIVE.replace('/app/', '/tables/') + name + '.json', `./data/${name}.json`],
+    ]),
+  ),
   crops: [LIVE.replace('/app/', '/tables/') + 'crops.json', './tables/crops.json'],
   rain: [LIVE.replace('/app/', '/tables/') + 'rain.json', './tables/rain.json'],
   prices: [LIVE + 'prices.json', './prices.json'],
