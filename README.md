@@ -17,6 +17,7 @@ npm start          # http://localhost:8000
 
 The advice is a guide until an extension officer has checked it.
 
+- [CHANGELOG.md](CHANGELOG.md): what I built and when
 - [PROJECT.md](PROJECT.md): where I am and what is left
 - [backend/README.md](backend/README.md): my notebooks and data
 - [frontend/assets/CREDITS.md](frontend/assets/CREDITS.md): photo credits

@@ -1,12 +1,16 @@
 # Project
 
-Version 1 is done and lives on `develop`. From here I only update, fix and upgrade.
+Version 1 is done. From here I only update, fix and upgrade. What I built is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Folders
 - `frontend/`: the app
 - `backend/notebooks/`: my three Kaggle notebooks
 - `backend/scripts/`: code the notebooks fetch from GitHub `develop`
 - `backend/tests/`, `frontend/checks/`: my checks
+
+## Branches
+- `main`: the release
+- `develop`: where I work. I never delete it, because the Kaggle notebooks fetch their scripts from it.
 
 ## Checks
 - In `frontend/`: `node checks/<name>.check.mjs`
@@ -19,15 +23,12 @@ Passing checks do not prove the app works. The new server files and the phone be
 1. Run the new notebook 3 on Kaggle, then schedule all three notebooks
 2. Remove the bundled data from the app once the server files exist (I keep the backup copies until then)
 3. Test on a real phone (county picker, location, 3D field)
-4. Merge `develop` into `main`
-
-I merge myself. `main` is 413 commits behind and has nothing of its own. I must not delete `develop` afterwards, because the Kaggle notebooks fetch their scripts from it.
 
 ## Later
-5. Fix the failing style check (`initial-value: 0px` in `styles/theme.css`)
-6. Forecasts and market comparison beyond Meru
-7. Test whether the older price years hurt the forecast
-8. KAMIS prices without manual work (no server route found, see `backend/README.md`)
+4. Fix the failing style check (`initial-value: 0px` in `styles/theme.css`)
+5. Forecasts and market comparison beyond Meru
+6. Test whether the older price years hurt the forecast
+7. KAMIS prices without manual work (no server route found, see `backend/README.md`)
 
 Also open:
 - News does not refresh by itself
