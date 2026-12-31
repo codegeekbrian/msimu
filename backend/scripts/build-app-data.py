@@ -2,6 +2,7 @@
 
 It lays the inputs out in a work folder the way the scripts expect, so the scripts themselves are unchanged.
 """
+import io
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -16,6 +17,23 @@ SOURCES = {
                       f"&end_date={date.today() - timedelta(days=7)}&daily=precipitation_sum&timezone=Africa%2FNairobi",
 }
 INPUTS = ["frontend/data/places.data.js", "frontend/data/crops.data.js", "backend/scripts/build-tables.py"]
+# Regulator (EPRA) pump prices, collected daily by a public MIT-licensed project
+PUMP_PRICES = "https://raw.githubusercontent.com/LEONARD-CCNA/kenya-fuel-tracker/HEAD/data/pump_prices.csv"
+DIESEL_HISTORY = "backend/scripts/diesel-history.csv"  # months before that project starts
+MAX_FUEL_AGE_DAYS = 45
+
+
+def read_diesel(fetch, today=None):
+    """Monthly Nairobi diesel price: the kept history, with newer months from the collected pump prices."""
+    pumps = pd.read_csv(io.BytesIO(fetch(PUMP_PRICES)))
+    pumps = pumps[pumps["town"].eq("Nairobi")].dropna(subset=["diesel"]).sort_values("start")
+    if pumps.empty or ((today or date.today()) - date.fromisoformat(pumps["end"].max())).days > MAX_FUEL_AGE_DAYS:
+        raise ValueError("The pump price source is empty or out of date")
+    new = pd.DataFrame({"month": pumps["start"].str[:7], "diesel": pumps["diesel"]})
+    old = pd.read_csv(io.BytesIO(fetch(REPO + DIESEL_HISTORY)))
+    return pd.concat([old, new]).drop_duplicates("month", keep="last").sort_values("month")
+
+
 JOBS = ["build-season-table.py", "build-markets.py", "train-jobs.py"]
 RESULTS = ["maize-seasons.json", "markets.json", "scores.json"]
 
@@ -32,10 +50,7 @@ def build(work, prices_csv, fetch, get_server_file):
     for name, url in SOURCES.items():
         print("Downloading", name, flush=True)
         (data / "sources" / name).write_bytes(fetch(url))
-    fuel = get_server_file("sources/fuel-knbs.csv")
-    if fuel is None:
-        raise FileNotFoundError("Upload fuel-knbs.csv to the Hugging Face model repo as sources/fuel-knbs.csv")
-    (data / "sources/fuel-knbs.csv").write_bytes(fuel)
+    read_diesel(fetch).to_csv(data / "sources/fuel-knbs.csv", index=False)
     # road distances already worked out are kept, so the map servers are not asked again
     old = get_server_file("tables/markets.json") or fetch(REPO + "frontend/data/markets.json")
     (app / "markets.json").write_bytes(old)
